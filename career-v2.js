@@ -419,7 +419,7 @@
   document.addEventListener("input",e=>{if(screen==="creator"&&e.target.id==="create-search"){const v=document.querySelector("#create-club");setTheme(v&&v.value!==""?teams[Number(v.value)]:null);}});
 
   // Update bridge: never reload during a live match or an unsaved player-creation form.
-  window.STARTELF_RELEASE="2.4.2";
+  window.STARTELF_RELEASE="2.4.3";
   window.STARTELF_UPDATE_CONTEXT=()=>({busy:screen==="creator"||(screen==="game"&&!!state.match&&!state.match.done),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;

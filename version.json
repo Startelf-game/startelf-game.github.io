@@ -1,9 +1,9 @@
 {
-  "version": "2.4.2",
-  "name": "Zielpfeil & Passannahme",
+  "version": "2.4.3",
+  "name": "Aufgeräumtes Spielfeld",
   "notes": [
-    "Der farbige Kraftpfeil erscheint wieder direkt am Ball, auch bei freier Ziehsteuerung.",
-    "Mitspieler halten ihre Position oder laufen gezielt in die tatsächliche Passbahn.",
-    "Verbesserte Annahme kurzer und flacher Zuspiele."
+    "Hinweisleiste und „Weiter simulieren“ in Schlüsselszenen entfernt.",
+    "Spielstand mit Vereinswappen in die untere linke Ecke des Spielfelds verschoben.",
+    "Freie Ziehsteuerung und Balltreffpunkt bleiben unverändert."
   ]
 }
