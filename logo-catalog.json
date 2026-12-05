@@ -2765,16 +2765,16 @@
    "path": "logos/austria/St_Pölten.svg",
    "sha": "f87c7e129fea74e546e1b18861763f13177eebb0",
    "method": "reviewed alias"
-  }
- ],
- "missing": [
+  },
   {
-   "name": "FC Südtirol",
    "country": "Italien",
-   "dir": "italy",
-   "candidates": []
+   "name": "FC Südtirol",
+   "url": "https://assets.footylogos.com/logos/fc-suditrol/fc-suditrol-logo-footylogos.svg",
+   "source": "https://www.footylogos.com/logos/fc-suditrol",
+   "method": "secondary source; image URL not independently fetched"
   }
  ],
+ "missing": [],
  "external": [
   {
    "name": "Al Hilal",
@@ -3015,6 +3015,12 @@
    "dir": "ukraine",
    "path": "logos/ukraine/Shakhtar.svg",
    "sha": "33517a5b46274933979c733cf43cf5b9808fd61f"
+  },
+  {
+   "name": "Olympiacos",
+   "dir": "greece",
+   "path": "logos/greece/Olympiacos.svg",
+   "sha": "231df13a5b4fb335f9983359074be1a314478b5e"
   }
  ],
  "externalMissing": [
@@ -3032,24 +3038,7 @@
    "name": "Rewa FC",
    "dir": "fiji",
    "candidates": []
-  },
-  {
-   "name": "Olympiacos",
-   "dir": "greece",
-   "candidates": [
-    {
-     "path": "logos/greece/Olympiacos.svg",
-     "sha": "231df13a5b4fb335f9983359074be1a314478b5e"
-    },
-    {
-     "path": "logos/greece/Olympiacos_Volou.svg",
-     "sha": "e0c20ab468b5753d3a03b7c61c9d4d4cf6526132"
-    },
-    {
-     "path": "logos/greece/Olympiakos_Kiminon.svg",
-     "sha": "5ce83df9b0770e4eea2c6d0bcddacc69ca03d1fb"
-    }
-   ]
   }
- ]
+ ],
+ "sourceCommit": "5ab11fed47427b3003f4b276554491fe683387b1"
 }
