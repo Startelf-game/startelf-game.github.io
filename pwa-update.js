@@ -3,7 +3,7 @@
  const CURRENT=document.documentElement.dataset.startelfBuild;
  const banner=document.getElementById("update-banner"),bannerText=document.getElementById("update-banner-text"),open=document.getElementById("update-open"),modal=document.getElementById("update-modal"),dialog=modal.querySelector(".update-dialog"),now=document.getElementById("update-now"),later=document.getElementById("update-later"),versions=document.getElementById("update-versions"),notes=document.getElementById("update-notes"),status=document.getElementById("update-status");
  const valid=v=>typeof v==="string"&&/^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(v);
- function cmp(a,b){if(!valid(a)||!valid(b))return 0;const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;}
+ function cmp(a,b){if(!valid(a))return -1;if(!valid(b))return 1;const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;}
  let registration=null,pending=null,dismissed="",applying=false,checking=false,lastFocus=null,approvedVersion=null,reloadIssued=false;
  const sw=navigator.serviceWorker;
  const context=()=>window.STARTELF_UPDATE_CONTEXT?.()||{busy:true,scene:false,creating:false};
@@ -13,9 +13,11 @@
    if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});lastFocus=null;
  }
  function show(){
-   if(!pending||context().busy||!modal.hidden)return;
+   if(!pending||context().busy||applying)return;
+   const alreadyOpen=!modal.hidden;
    versions.textContent="Version "+CURRENT+" → "+pending.version;
    notes.replaceChildren();for(const line of pending.notes||[]){const li=document.createElement("li");li.textContent=line;notes.appendChild(li);}
+   if(alreadyOpen)return;
    status.textContent="";now.disabled=false;later.disabled=false;now.textContent="Jetzt aktualisieren";
    lastFocus=document.activeElement;modal.hidden=false;document.body.classList.add("update-open");
    for(const el of [document.querySelector(".shell"),document.getElementById("nav")])if(el)el.inert=true;
@@ -30,7 +32,7 @@
    if(!c.busy&&!applying&&dismissed!==pending.version)show();
  }
  function offer(info){
-   if(!info||!valid(info.version)||cmp(info.version,CURRENT)<=0)return false;
+   if(!valid(CURRENT)||!info||!valid(info.version)||cmp(info.version,CURRENT)<=0)return false;
    if(!pending||cmp(info.version,pending.version)>0){pending={version:info.version,notes:Array.isArray(info.notes)?info.notes.filter(x=>typeof x==="string").slice(0,6):[]};}
    else if(pending.version===info.version&&Array.isArray(info.notes)&&info.notes.length){pending.notes=info.notes.filter(x=>typeof x==="string").slice(0,6);}
    refresh();return true;
@@ -61,8 +63,8 @@
    if(checking)return;checking=true;
    try{
      const url=new URL("./version.json",location.href);url.searchParams.set("_",String(Date.now()));
-     const response=await fetch(url.href,{cache:"no-store",credentials:"same-origin"});
-     if(response.ok){const data=await response.json();offer(data);}
+     const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),8000);
+     try{const response=await fetch(url.href,{cache:"no-store",credentials:"same-origin",signal:abort.signal});if(response.ok){const data=await response.json();offer(data);}}finally{clearTimeout(timeout);}
    }catch{/* Offline: keep the current career playable. */}
    try{
      if(registration){if(pending)await registration.update();await inspect(registration.waiting);}
