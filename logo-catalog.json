@@ -2774,5 +2774,180 @@
    "dir": "italy",
    "candidates": []
   }
+ ],
+ "external": [
+  {
+   "name": "Al Hilal",
+   "dir": "saudi-arabia",
+   "path": "logos/saudi-arabia/Al_Hilal.svg",
+   "sha": "28a9c693c2558f1cd07bd6aa834e8f931e9143f4"
+  },
+  {
+   "name": "Al Nassr",
+   "dir": "saudi-arabia",
+   "path": "logos/saudi-arabia/Al_Nassr.svg",
+   "sha": "fadc77ca043ac9159bf70c4280830bd2452eddeb"
+  },
+  {
+   "name": "Al Ahli",
+   "dir": "saudi-arabia",
+   "path": "logos/saudi-arabia/Al_Ahli.svg",
+   "sha": "b86805e68a87812e714be16ecafdf5e33fb7f146"
+  },
+  {
+   "name": "Al Ain FC",
+   "dir": "uae",
+   "path": "logos/uae/Al_Ain_FC.svg",
+   "sha": "f3ca7ff058af5d60558f8714085a193a26151be1"
+  },
+  {
+   "name": "Ulsan HD",
+   "dir": "south-korea",
+   "path": "logos/south-korea/Ulsan_HD_FC.svg",
+   "sha": "a6799c88ee36cde5962581f195343068e065da45"
+  },
+  {
+   "name": "Urawa Red Diamonds",
+   "dir": "japan",
+   "path": "logos/japan/Urawa_Reds.svg",
+   "sha": "839ed13316edd9f0425966bb1f8134b588c0e98a"
+  },
+  {
+   "name": "Kawasaki Frontale",
+   "dir": "japan",
+   "path": "logos/japan/Kawasaki_Frontale.svg",
+   "sha": "f42e2ae1b905cb3ea61688d13635600974c1b11c"
+  },
+  {
+   "name": "Vissel Kobe",
+   "dir": "japan",
+   "path": "logos/japan/Vissel_Kobe.svg",
+   "sha": "3d704074ca034b44a98214c3dfe6244e37327346"
+  },
+  {
+   "name": "Al Ahly FC",
+   "dir": "egypt",
+   "path": "logos/egypt/Al_Ahly_SC.svg",
+   "sha": "bed4be66fa6415fab93ba0fb06e7513000d669fc"
+  },
+  {
+   "name": "Pyramids FC",
+   "dir": "egypt",
+   "path": "logos/egypt/Pyramids_FC.svg",
+   "sha": "930dd618520cfbb68a071bc51611ea6e5e331c21"
+  },
+  {
+   "name": "Zamalek SC",
+   "dir": "egypt",
+   "path": "logos/egypt/Zamalek_SC.svg",
+   "sha": "41be9c6a71a046f6ac9e883c4978f104fd1d976d"
+  },
+  {
+   "name": "Espérance de Tunis",
+   "dir": "tunisia",
+   "path": "logos/tunisia/Espérance_Sportive_de_Tunis.svg",
+   "sha": "247b97ad9fab547cac44fed8781ffa6c703e1a80"
+  },
+  {
+   "name": "Mamelodi Sundowns",
+   "dir": "south-africa",
+   "path": "logos/south-africa/Mamelodi_Sundowns.svg",
+   "sha": "faca160e09964ffc8807a2435d8453800bab1f53"
+  },
+  {
+   "name": "Wydad AC",
+   "dir": "morocco",
+   "path": "logos/morocco/Wydad_AC.svg",
+   "sha": "462bd3792194639cf7544a6b6eb02d84f553186a"
+  },
+  {
+   "name": "Inter Miami CF",
+   "dir": "usa",
+   "path": "logos/usa/Inter_Miami_CF.svg",
+   "sha": "2d38959ab1eb375ebc35f1c3bb8f91824636f2e6"
+  },
+  {
+   "name": "Columbus Crew",
+   "dir": "usa",
+   "path": "logos/usa/Columbus_Crew.svg",
+   "sha": "97f20b18c94596b34b94b9e7e27d03e5908c96fc"
+  },
+  {
+   "name": "CF Monterrey",
+   "dir": "mexico",
+   "path": "logos/mexico/Monterrey.svg",
+   "sha": "ba0bd8e88262ce63c9ce7038f7db4bef14fe06f3"
+  },
+  {
+   "name": "CF Pachuca",
+   "dir": "mexico",
+   "path": "logos/mexico/Pachuca.svg",
+   "sha": "33cf5e888fb64c909441a9ff7decd361838179f2"
+  },
+  {
+   "name": "Club América",
+   "dir": "mexico",
+   "path": "logos/mexico/Club_America.svg",
+   "sha": "45e6088638d1b46c17494cc8b1439e3ef4f2259f"
+  },
+  {
+   "name": "Cruz Azul",
+   "dir": "mexico",
+   "path": "logos/mexico/Cruz_Azul.svg",
+   "sha": "79338c606563fe5c9b8d8e532f78397f42e5f69f"
+  },
+  {
+   "name": "Tigres UANL",
+   "dir": "mexico",
+   "path": "logos/mexico/Tigres_UANL.svg",
+   "sha": "e2930434751d0a58665f601841aedc5137f2411a"
+  },
+  {
+   "name": "Deportivo Saprissa",
+   "dir": "costa-rica",
+   "path": "logos/costa-rica/Deportivo_Saprissa.svg",
+   "sha": "6c2b1de4ef231f5036229485ce2d1e2ae4455da3"
+  },
+  {
+   "name": "Auckland City FC",
+   "dir": "new-zealand",
+   "path": "logos/new-zealand/Auckland_City_FC.svg",
+   "sha": "d4daa7aeeb8e5a58c72976996efa1d6816e666a4"
+  }
+ ],
+ "externalMissing": [
+  {
+   "name": "Los Angeles FC",
+   "dir": "usa",
+   "candidates": [
+    {
+     "path": "logos/usa/Los_Angeles_Football_Club.svg",
+     "sha": "69ba0dde669bd98e8509e86ebdb4b9d536553165"
+    },
+    {
+     "path": "logos/usa/Los_Angeles_Galaxy.svg",
+     "sha": "e03626eb8cd2e68fb934bb87dbdb1d05f24920a3"
+    }
+   ]
+  },
+  {
+   "name": "Seattle Sounders FC",
+   "dir": "usa",
+   "candidates": [
+    {
+     "path": "logos/usa/Seattle_Reign_FC.svg",
+     "sha": "7b89388c0f3877395f4754acd5185d0ebf756477"
+    },
+    {
+     "path": "logos/usa/Seattle_Sounders_FC.svg",
+     "sha": "62adee37ae656bbfe7cc935f3e86f2e60f615d08"
+    }
+   ]
+  },
+  {
+   "name": "Hekari United",
+   "dir": "papua-new-guinea",
+   "candidates": []
+  }
  ]
 }
