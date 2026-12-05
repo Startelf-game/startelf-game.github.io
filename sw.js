@@ -1,0 +1,41 @@
+(function serviceWorker(BUILD){
+ "use strict";
+ const PREFIX="startelf-pwa-shell-",CACHE=PREFIX+BUILD,root=self.registration.scope;
+ const url=p=>new URL(p,root).href;
+ const files=["index.html","world-data.js","world-data-extra.js","rating-data.js","world-engine.js","competitions.js","career-v2.js","pwa-update.js"].map(p=>url(p+"?v="+BUILD));
+ const shell=files[0];
+ const assets=new Set([...files,url("manifest.webmanifest"),url("icons/startelf-192.png"),url("icons/startelf-512.png")]);
+ self.addEventListener("install",e=>e.waitUntil((async()=>{
+   const cache=await caches.open(CACHE);
+   try{
+     const response=await fetch(shell,{cache:"reload",credentials:"same-origin"});
+     if(!response.ok||!(await response.clone().text()).includes('data-startelf-build="'+BUILD+'"'))throw new Error("STARTELF release not ready");
+     await cache.put(shell,response);
+     for(const asset of [...assets].filter(a=>a!==shell)){
+       const r=await fetch(asset,{cache:"reload",credentials:"same-origin"});
+       if(!r.ok)throw new Error("Asset unavailable: "+asset);
+       await cache.put(asset,r);
+     }
+   }catch(err){await caches.delete(CACHE);throw err;}
+   // Do not skip waiting automatically; the player chooses a safe moment.
+ })()));
+ self.addEventListener("activate",e=>e.waitUntil((async()=>{
+   const own=(await caches.keys()).filter(k=>k.startsWith(PREFIX)&&k!==CACHE);
+   // Keep one previous release for tabs that still use it; never delete unrelated caches.
+   for(const k of own.slice(0,-1))await caches.delete(k);
+   await self.clients.claim();
+ })()));
+ self.addEventListener("message",e=>{
+   if(e.data?.type==="STARTELF_GET_VERSION")e.ports?.[0]?.postMessage({version:BUILD});
+   if(e.data?.type==="STARTELF_ACTIVATE"&&e.data.version===BUILD)e.waitUntil(self.skipWaiting());
+ });
+ self.addEventListener("fetch",e=>{
+   const req=e.request,u=new URL(req.url);
+   if(req.method!=="GET"||u.origin!==new URL(root).origin||u.pathname===new URL("version.json",root).pathname||u.pathname===new URL("sw.js",root).pathname)return;
+   const isNavigation=req.mode==="navigate"&&(u.pathname===new URL(root).pathname||u.pathname===new URL("index.html",root).pathname);
+   if(isNavigation){e.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(shell)||fetch(req);})());return;}
+   if(assets.has(u.href)){e.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(req)||fetch(req);})());return;}
+   // Old tabs can still load their own versioned assets after another tab updates.
+   if(files.some(f=>new URL(f).pathname===u.pathname)&&u.searchParams.has("v")){e.respondWith((async()=>{const v=u.searchParams.get("v");if(/^\d+\.\d+\.\d+$/.test(v)){const old=await caches.open(PREFIX+v),hit=await old.match(req);if(hit)return hit;}return fetch(req);})());}
+ });
+})("2.4.0");

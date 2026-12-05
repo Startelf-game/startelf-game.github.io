@@ -418,6 +418,17 @@
   document.addEventListener("change",e=>{if(screen==="creator"&&["create-country","create-league","create-club"].includes(e.target.id)){const v=document.querySelector("#create-club");setTheme(v&&v.value!==""?teams[Number(v.value)]:null);}});
   document.addEventListener("input",e=>{if(screen==="creator"&&e.target.id==="create-search"){const v=document.querySelector("#create-club");setTheme(v&&v.value!==""?teams[Number(v.value)]:null);}});
 
-  window.STARTELF_RELEASE="2.3-club-crests";
+  // Update bridge: never reload during a live match or an unsaved player-creation form.
+  window.STARTELF_RELEASE="2.4.0";
+  window.STARTELF_UPDATE_CONTEXT=()=>({busy:screen==="creator"||(screen==="game"&&!!state.match&&!state.match.done),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
+  window.STARTELF_PREPARE_UPDATE=()=>{
+    if(window.STARTELF_UPDATE_CONTEXT().busy)return false;
+    try{if(screen==="game"){const json=JSON.stringify(state);localStorage.setItem(KEY,json);return localStorage.getItem(KEY)===json;}
+      // Main menu: leave the current career and all archives untouched.
+      localStorage.getItem(KEY);return true;
+    }catch{return false;}
+  };
+  const renderBeforeUpdates=render;
+  render=function(){renderBeforeUpdates();window.STARTELF_UPDATE_UI?.refresh();};
   render();
 })();

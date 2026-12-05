@@ -1,9 +1,14 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-startelf-build="2.4.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#141918">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/startelf-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="STARTELF">
 <title>STARTELF · Deine Fußballkarriere</title>
 <style>
 :root{color-scheme:dark;--bg:#141918;--panel:#1e2623;--line:#35423b;--green:#dcfc76;--muted:#b0bfb4;--white:#f5f8ee;--kit:#dcfc76;font:16px system-ui,sans-serif}
@@ -87,19 +92,35 @@ body.in-scene{background:#175b12!important}body.in-scene .top,body.in-scene #nav
 .club-theme .club-link .logo-frame{background:var(--crest)}.club-theme .club-link .logo-frame.logo-ready{background:#f3f5f6}.fixture-teams{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.fixture-teams>.logo-name{font-size:.8rem}
 @media(max-width:350px){.logo-frame.hub-crest{width:36px;height:39px}.logo-frame.club-emblem{width:53px;height:57px}}
 
+
+/* Update controls live outside the re-rendered career panels. */
+[hidden].update-banner,[hidden].update-backdrop{display:none!important}.update-banner{margin-top:10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--club-primary,#b5e56b) 55%,#687d78);border-radius:11px;background:linear-gradient(145deg,#2c3936,#202925);display:flex;align-items:center;gap:12px;justify-content:space-between;color:#f5f8ee}.update-banner strong,.update-banner small{display:block}.update-banner strong{font-size:.85rem}.update-banner small{font-size:.72rem;color:#c3d0c8;margin-top:3px}.update-banner button{flex:none}.in-scene .update-banner{display:none!important}
+.update-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#080e0cba;backdrop-filter:blur(8px);padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow-y:auto;touch-action:pan-y}.update-dialog{width:min(100%,390px);max-height:100%;overflow:auto;overscroll-behavior:contain;border-radius:20px;padding:24px 20px 19px;background:linear-gradient(155deg,#2d3b34,#151f1c);border:1px solid #6f8b77;box-shadow:0 20px 80px #000b;text-align:center;color:#f5f8ee}.update-symbol{display:grid;place-items:center;width:57px;height:57px;border-radius:18px;margin:0 auto 15px;color:#192419;background:#dcfc76;font-weight:950;font-size:2rem}.update-kicker{font-size:.65rem;color:#b9d1b4}.update-dialog h2{font-size:1.55rem;margin:6px 0 12px;letter-spacing:-.05em}.update-dialog p{font-size:.88rem;line-height:1.45;color:#d4dfd6}.update-dialog .update-versions{font-size:.76rem;color:#c8f49a;margin:13px 0;font-variant-numeric:tabular-nums}.update-notes{margin:8px 0 12px;padding:11px 12px 11px 29px;text-align:left;border-radius:10px;background:#ffffff0b;font-size:.81rem;line-height:1.45;color:#e1e9df}.update-notes:empty{display:none}.update-dialog #update-status{min-height:1em;font-size:.75rem;color:#d5e7cc}.update-dialog #update-now{background:#dcfc76;color:#192419;border-color:#dcfc76;min-height:49px}.update-dialog #update-later{min-height:44px;background:#303e36;color:#fff}.update-dialog button:disabled{opacity:.55}.update-dialog:focus{outline:none}body.update-open{overflow:hidden}.match-stage{touch-action:none}.scene-actions button{touch-action:manipulation}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="top"><div class="brand">STARTELF<span aria-hidden="true">.</span></div><small id="season-name">Fußballkarriere</small></header>
+<div id="update-banner" class="update-banner" hidden role="status"><div><strong>Update verfügbar</strong><small id="update-banner-text"></small></div><button id="update-open" type="button" class="compact">Ansehen</button></div>
 <main id="main"></main>
 </div>
 <nav aria-label="Spielmenü" id="nav"></nav>
-<script src="world-data.js"></script>
-<script src="world-data-extra.js"></script>
-<script src="rating-data.js"></script>
-<script src="world-engine.js"></script>
-<script src="competitions.js"></script>
+<div id="update-modal" class="update-backdrop" hidden>
+ <section class="update-dialog" role="dialog" aria-modal="true" aria-labelledby="update-title" aria-describedby="update-description" tabindex="-1">
+  <div class="update-symbol" aria-hidden="true">↻</div><div class="label update-kicker">STARTELF · NEUE VERSION</div>
+  <h2 id="update-title">Update verfügbar!</h2>
+  <p id="update-description">Eine neue Spielversion ist verfügbar. Dein gespeicherter Karrierefortschritt bleibt erhalten.</p>
+  <p id="update-versions" class="update-versions"></p><ul id="update-notes" class="update-notes"></ul>
+  <p id="update-status" class="tiny muted" role="status" aria-live="polite"></p>
+  <button type="button" id="update-now" class="primary wide">Jetzt aktualisieren</button>
+  <button type="button" id="update-later" class="wide">Später</button>
+ </section>
+</div>
+<script src="world-data.js?v=2.4.0"></script>
+<script src="world-data-extra.js?v=2.4.0"></script>
+<script src="rating-data.js?v=2.4.0"></script>
+<script src="world-engine.js?v=2.4.0"></script>
+<script src="competitions.js?v=2.4.0"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -324,7 +345,7 @@ function tick(force=false){
 }
 function simName(m,side,n){const names=['M. Berger','L. Weber','A. Silva','J. Santos','D. Costa','T. Keller','R. Fischer','N. Martin','E. Rossi','M. Demir','F. Braun'];return names[(m.seed+(side==='home'?0:7)+n)%names.length];}
 function next(){const m=state.match;if(!m||m.phase!=='preview')return;m.phase='scene';activeScene=null;save();render();}
-function sceneView(m,a,b){const k=m.scenes[m.index];return `<section class="match-stage"><div class="pitch-wrap"><canvas id="pitch" width="420" height="630" aria-label="Fußballfeld. Ziehe am Ball zum Schuss oder Pass. Beim Dribbeln in Laufrichtung ziehen." tabindex="0"></canvas><div class="corner-aim" id="corner-aim" hidden aria-hidden="true"><div class="corner-crosshair"><i></i><i></i><b></b></div><strong>FLANKE ZIELEN</strong><small>Hier in Gegenrichtung ziehen</small></div><div class="field-score"><b style="--team:${a.primary};--ink:${contrast(a.primary)}">${logoBadge(a,"field-crest",true)}<span class="field-team-name">${safe(a.name.toUpperCase())}</span>${m.home}</b><b style="--team:${b.primary};--ink:${contrast(b.primary)}">${logoBadge(b,"field-crest",true)}<span class="field-team-name">${safe(b.name.toUpperCase())}</span>${m.away}</b></div><div class="field-info"><strong>${m.minute}′ · ${m.rating.toFixed(1)}</strong>${k==='free'?'Freistoß':k==='penalty'?'Elfmeter':k==='corner'?'Eckball':'Schlüsselszene'}</div><div id="field-hint" class="field-hint">Ziehe den Ball nach hinten, um zu zielen.</div><button class="scene-exit" data-action="end-scene">Weiter simulieren</button><div class="strike-overlay" id="strike-overlay"><div class="strike-panel"><h2>Balltreffpunkt</h2><p>${k==='corner'?'Tippe unten auf den Ball für eine hohe Flanke, mittig für einen flachen Pass. Seitlich entsteht Effet.':'Tippe auf den Ball. Mitte = flach, unten = hoch, seitlich = Effet.'}</p><svg id="strike-ball" viewBox="0 0 220 220" role="button" aria-label="Treffpunkt am Fußball wählen" tabindex="0"><defs><radialGradient id="ballshine" cx="35%" cy="26%"><stop stop-color="#fff"/><stop offset=".8" stop-color="#e4e6e2"/><stop offset="1" stop-color="#a9b5b4"/></radialGradient></defs><circle cx="110" cy="110" r="97" fill="url(#ballshine)" stroke="#d5ded6" stroke-width="2"/><g fill="#253035" stroke="#536064" stroke-width="1.5"><path d="M110 69 148 96 133 142 87 142 72 96Z"/><path d="M110 13 83 21 75 43 110 69 145 43 137 21Z"/><path d="M203 78 193 48 170 46 148 96 179 119 207 105Z"/><path d="M164 188 188 163 179 119 133 142 137 177Z"/><path d="M56 188 32 163 41 119 87 142 83 177Z"/><path d="M17 78 27 48 50 46 72 96 41 119 13 105Z"/></g><g stroke="#6e7775" stroke-width="1.4" fill="none"><path d="M110 69 110 13M148 96 203 78M133 142 164 188M87 142 56 188M72 96 17 78M75 43 50 46M145 43 170 46M137 177 110 207 83 177"/></g><circle cx="110" cy="110" r="5" fill="#93e26b" stroke="#fff" stroke-width="1"/></svg>${button('Abbrechen','cancel-strike','compact')}</div></div></div><div class="scene-actions">${button('Dribbeln','act-dribble')}${button('Schuss','act-shot')}${button('Pass','act-pass')}</div></section>`;}
+function sceneView(m,a,b){const k=m.scenes[m.index];return `<section class="match-stage"><div class="pitch-wrap"><canvas id="pitch" width="420" height="630" aria-label="Fußballfeld. Beginne die Ziehbewegung an einer beliebigen freien Stelle. Für Schüsse und Pässe entgegen der Zielrichtung, für Dribblings in Laufrichtung." tabindex="0"></canvas><div class="field-score"><b style="--team:${a.primary};--ink:${contrast(a.primary)}">${logoBadge(a,"field-crest",true)}<span class="field-team-name">${safe(a.name.toUpperCase())}</span>${m.home}</b><b style="--team:${b.primary};--ink:${contrast(b.primary)}">${logoBadge(b,"field-crest",true)}<span class="field-team-name">${safe(b.name.toUpperCase())}</span>${m.away}</b></div><div class="field-info"><strong>${m.minute}′ · ${m.rating.toFixed(1)}</strong>${k==='free'?'Freistoß':k==='penalty'?'Elfmeter':k==='corner'?'Eckball':'Schlüsselszene'}</div><div id="field-hint" class="field-hint">Ziehe an einer beliebigen Stelle, um zu zielen.</div><button class="scene-exit" data-action="end-scene">Weiter simulieren</button><div class="strike-overlay" id="strike-overlay"><div class="strike-panel"><h2>Balltreffpunkt</h2><p>${k==='corner'?'Tippe unten auf den Ball für eine hohe Flanke, mittig für einen flachen Pass. Seitlich entsteht Effet.':'Tippe auf den Ball. Mitte = flach, unten = hoch, seitlich = Effet.'}</p><svg id="strike-ball" viewBox="0 0 220 220" role="button" aria-label="Treffpunkt am Fußball wählen" tabindex="0"><defs><radialGradient id="ballshine" cx="35%" cy="26%"><stop stop-color="#fff"/><stop offset=".8" stop-color="#e4e6e2"/><stop offset="1" stop-color="#a9b5b4"/></radialGradient></defs><circle cx="110" cy="110" r="97" fill="url(#ballshine)" stroke="#d5ded6" stroke-width="2"/><g fill="#253035" stroke="#536064" stroke-width="1.5"><path d="M110 69 148 96 133 142 87 142 72 96Z"/><path d="M110 13 83 21 75 43 110 69 145 43 137 21Z"/><path d="M203 78 193 48 170 46 148 96 179 119 207 105Z"/><path d="M164 188 188 163 179 119 133 142 137 177Z"/><path d="M56 188 32 163 41 119 87 142 83 177Z"/><path d="M17 78 27 48 50 46 72 96 41 119 13 105Z"/></g><g stroke="#6e7775" stroke-width="1.4" fill="none"><path d="M110 69 110 13M148 96 203 78M133 142 164 188M87 142 56 188M72 96 17 78M75 43 50 46M145 43 170 46M137 177 110 207 83 177"/></g><circle cx="110" cy="110" r="5" fill="#93e26b" stroke="#fff" stroke-width="1"/></svg>${button('Abbrechen','cancel-strike','compact')}</div></div></div><div class="scene-actions">${button('Dribbeln','act-dribble')}${button('Schuss','act-shot')}${button('Pass','act-pass')}</div></section>`;}
 const W=68,L=90,GW=7.6,GH=2.65; // wider, readable arcade goal, world coordinates
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const norm=(x,y)=>{const d=Math.hypot(x,y)||1;return [x/d,y/d];};
@@ -345,24 +366,37 @@ function generateScene(m){
  return {key:`${m.seed}:${m.index}`,kind:k,players,gk,b,owner:0,action:k==='corner'?'pass':'shot',motion:null,strike:null,drag:null,clock:0,elapsed:0,actions:0,random:r,lastPass:null,lastTouch:0,passChain:0,good:false,comment:'',shot:null,wait:0,view:{},phase:'aim'};
 }
 function isCornerAim(s){return s.kind==='corner'&&s.actions===0&&s.owner===0&&!s.motion&&!s.strike;}
-function dragAllowed(s,p){return isCornerAim(s)||s.action==='dribble'||dist(p,s.b)<=4.4;}
-function aimFromDrag(s,d){const dx=d.end.x-d.start.x,dy=d.end.y-d.start.y,len=Math.hypot(dx,dy);if(len<.5)return null;const [ux,uy]=norm(dx,dy),sign=s.action==='dribble'?1:-1;return {ux:ux*sign,uy:uy*sign,p:clamp(len/21,.03,1),action:s.action};}
-function updateControls(){const s=activeScene;if(!s)return;const pad=document.querySelector('#corner-aim');if(pad)pad.hidden=!isCornerAim(s);document.querySelectorAll('.scene-actions button').forEach(b=>{const a=b.dataset.action.slice(4);b.classList.toggle('selected',a===s.action);b.disabled=!!s.motion||!!s.strike||(a==='dribble'&&['free','penalty','corner'].includes(s.kind)&&s.actions===0)||(a==='pass'&&s.kind==='penalty'&&s.actions===0);});const hint=document.querySelector('#field-hint');if(hint)hint.textContent=s.comment||(s.motion?'Der Spielzug läuft …':isCornerAim(s)?'Eckball: Im freien Feld entgegen der Flankenrichtung ziehen. Danach Treffpunkt wählen.':s.action==='dribble'?'Ziehe in die gewünschte Laufrichtung.':'Am Ball ziehen und loslassen · danach Treffpunkt wählen');}
+function dragAllowed(s,p){return !!s&&s.owner===0&&!s.motion&&!s.strike&&Number.isFinite(p.x)&&Number.isFinite(p.y);}
+function aimFromDrag(s,d){const dx=d.end.x-d.start.x,dy=d.end.y-d.start.y,len=Math.hypot(dx,dy);if(len<.5)return null;const action=d.action||s.action,[ux,uy]=norm(dx,dy),sign=action==='dribble'?1:-1;return {ux:ux*sign,uy:uy*sign,p:clamp(len/21,.03,1),action};}
+function updateControls(){const s=activeScene;if(!s)return;document.querySelectorAll('.scene-actions button').forEach(b=>{const a=b.dataset.action.slice(4);b.classList.toggle('selected',a===s.action);b.disabled=!!s.motion||!!s.strike||(a==='dribble'&&['free','penalty','corner'].includes(s.kind)&&s.actions===0)||(a==='pass'&&s.kind==='penalty'&&s.actions===0);});const hint=document.querySelector('#field-hint');if(hint)hint.textContent=s.motion?(s.comment||'Der Spielzug läuft …'):s.strike?'Wähle den Balltreffpunkt.':s.owner===0?(s.action==='dribble'?'Überall auf dem Feld in Laufrichtung ziehen.':isCornerAim(s)?'Eckball: Überall entgegen der Flankenrichtung ziehen.':'Überall auf dem Feld entgegen der Zielrichtung ziehen · dann Treffpunkt wählen.'):(s.comment||'Der Spielzug läuft …');}
 function mountPitch(canvas){
  const m=state.match,key=`${m.seed}:${m.index}`;if(!activeScene||activeScene.key!==key)activeScene=generateScene(m);
  const s=activeScene;mountedCanvas=canvas;const ctx=canvas.getContext('2d',{alpha:false});
  let cssW=420,cssH=630,last=performance.now(),acc=0,fieldTex=null;
  function resize(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1);cssW=rect.width||420;cssH=rect.height||630;const pw=Math.max(1,Math.round(cssW*dpr)),ph=Math.max(1,Math.round(cssH*dpr));if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;fieldTex=null;}s.view.scale=cssW/68;s.view.scaleY=Math.max(s.view.scale,Math.min(s.view.scale*1.48,(cssH-78)/64));s.view.ox=cssW/2;s.view.oy=Math.min(88,cssH*.13);s.view.dpr=dpr;}
  function fromScreen(e){const rect=canvas.getBoundingClientRect();return {x:(e.clientX-rect.left-s.view.ox)/s.view.scale,y:(e.clientY-rect.top-s.view.oy)/s.view.scaleY};}
- function cancel(){s.drag=null;}
- canvas.addEventListener('pointerdown',e=>{if(s.motion||s.strike||s.owner!==0)return;e.preventDefault();const p=fromScreen(e);if(!dragAllowed(s,p))return;canvas.setPointerCapture(e.pointerId);s.drag={start:p,end:p,id:e.pointerId};});
- canvas.addEventListener('pointermove',e=>{if(s.drag?.id===e.pointerId){e.preventDefault();s.drag.end=fromScreen(e);}});
- canvas.addEventListener('pointercancel',cancel);canvas.addEventListener('lostpointercapture',cancel);
- canvas.addEventListener('pointerup',e=>{if(s.drag?.id!==e.pointerId)return;e.preventDefault();const d=s.drag;d.end=fromScreen(e);s.drag=null;const aim=aimFromDrag(s,d);if(!aim)return;if(s.action==='dribble'){startDribble(s,0,aim.ux,aim.uy,aim.p);return;}s.strike=aim;document.querySelector('#strike-overlay').classList.add('show');updateControls();});
+ // Relative drag gestures may start anywhere in the match screen except interactive controls.
+ const surface=canvas.closest('.match-stage')||canvas;
+ function cancel(e){if(!e||s.drag?.id===e.pointerId)s.drag=null;}
+ surface.addEventListener('pointerdown',e=>{
+   if(s.drag||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0)||e.target?.closest?.('button,input,select,textarea,a,[role="button"],.strike-overlay'))return;
+   const p=fromScreen(e);if(!dragAllowed(s,p))return;
+   e.preventDefault();try{surface.setPointerCapture(e.pointerId);}catch{}
+   s.drag={start:p,end:p,id:e.pointerId,action:s.action};
+ });
+ surface.addEventListener('pointermove',e=>{if(s.drag?.id===e.pointerId){e.preventDefault();s.drag.end=fromScreen(e);}});
+ surface.addEventListener('pointercancel',cancel);surface.addEventListener('lostpointercapture',cancel);
+ surface.addEventListener('pointerup',e=>{
+   if(s.drag?.id!==e.pointerId)return;e.preventDefault();const d=s.drag;d.end=fromScreen(e);s.drag=null;
+   try{if(surface.hasPointerCapture(e.pointerId))surface.releasePointerCapture(e.pointerId);}catch{}
+   if(!dragAllowed(s,d.end))return;const aim=aimFromDrag(s,d);if(!aim)return;
+   if(aim.action==='dribble'){startDribble(s,0,aim.ux,aim.uy,aim.p);return;}
+   s.strike=aim;document.querySelector('#strike-overlay').classList.add('show');updateControls();
+ });
  const sb=document.querySelector('#strike-ball');sb.addEventListener('pointerdown',e=>{if(!s.strike)return;e.preventDefault();const box=sb.getBoundingClientRect();let cx=((e.clientX-box.left)/box.width-.5)/.44,cy=((e.clientY-box.top)/box.height-.5)/.44;if(Math.hypot(cx,cy)>1.05)return;const strike=s.strike;s.strike=null;document.querySelector('#strike-overlay').classList.remove('show');kick(s,0,strike.ux,strike.uy,strike.p,clamp(cx,-1,1),clamp(cy,-1,1),strike.action);});
  sb.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&s.strike){e.preventDefault();const q=s.strike;s.strike=null;document.querySelector('#strike-overlay').classList.remove('show');kick(s,0,q.ux,q.uy,q.p,0,0,q.action);}});
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
- canvas.addEventListener('keydown',e=>{if(s.motion||s.strike||s.owner!==0)return;if(e.key==='Enter'){e.preventDefault();const corner=isCornerAim(s),[ux,uy]=corner?norm(-s.b.x,10-s.b.y):[0,-1];s.strike={ux,uy,p:corner?.83:.6,action:s.action==='dribble'?'pass':s.action};document.querySelector('#strike-overlay').classList.add('show');sb.focus();updateControls();}});
+ canvas.addEventListener('keydown',e=>{if(s.motion||s.strike||s.owner!==0)return;if(e.key==='Enter'){e.preventDefault();const corner=isCornerAim(s),[ux,uy]=corner?norm(-s.b.x,10-s.b.y):[0,-1];if(s.action==='dribble'){startDribble(s,0,ux,uy,.6);return;}s.strike={ux,uy,p:corner?.83:.6,action:s.action};document.querySelector('#strike-overlay').classList.add('show');sb.focus();updateControls();}});
  function loop(now){if(mountedCanvas!==canvas||state.match?.phase!=='scene')return;resize();const dt=Math.min(.05,(now-last)/1000);last=now;acc+=dt;while(acc>=1/120){stepScene(s,1/120);acc-=1/120;if(state.match?.phase!=='scene')return;}paintPitch(ctx,s,cssW,cssH);frame=requestAnimationFrame(loop);}
  updateControls();frame=requestAnimationFrame(loop);
 }
@@ -525,7 +559,7 @@ function paintPitch(c,s,w,h){
  for(const p of roster)drawPlayer(c,p,p.keeper?{primary:colorDist(kitA.primary,'#f3d731')<125||colorDist(kitB.primary,'#f3d731')<125?'#ef7f29':'#f3d731',secondary:'#242c26'}:p.team==='home'?kitA:kitB,p.id===0,s.owner===p.id);
  const b=s.b;c.fillStyle='#072a1266';c.beginPath();c.ellipse(b.x+.28,b.y+.24,.48,.28,0,0,7);c.fill();const by=b.y-b.z*.70;const shine=c.createRadialGradient(b.x-.12,by-.14,.03,b.x,by,.39);shine.addColorStop(0,'#ffffff');shine.addColorStop(.75,'#eef5ec');shine.addColorStop(1,'#8e9b90');c.fillStyle=shine;c.strokeStyle='#26362b';c.lineWidth=.07;c.beginPath();c.arc(b.x,by,.40,0,7);c.fill();c.stroke();c.fillStyle='#354139';c.beginPath();c.arc(b.x+.10,by-.04,.11,0,7);c.fill();
  if(!s.motion&&!s.strike&&s.owner===0){c.strokeStyle='#9bff807d';c.lineWidth=.20;c.beginPath();c.arc(b.x,b.y,1.35,0,7);c.stroke();c.fillStyle='#83ed702b';c.fill();}
- if(s.drag){let dx=s.drag.end.x-s.drag.start.x,dy=s.drag.end.y-s.drag.start.y;const len=Math.hypot(dx,dy);if(len>.3){const p=clamp(len/21,0,1),[ux,uy]=norm(dx,dy),sign=s.action==='dribble'?1:-1;const l=2+31*p;const endX=b.x+ux*l*sign,endY=b.y+uy*l*sign;const color=powerColor(p);c.strokeStyle='#0c2419aa';c.lineWidth=.65;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(endX,endY);c.stroke();c.strokeStyle=color;c.lineWidth=.42;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(endX,endY);c.stroke();const a=Math.atan2(endY-b.y,endX-b.x);c.fillStyle=color;c.beginPath();c.moveTo(endX,endY);c.lineTo(endX-2.0*Math.cos(a-.48),endY-2.0*Math.sin(a-.48));c.lineTo(endX-2.0*Math.cos(a+.48),endY-2.0*Math.sin(a+.48));c.fill();}}
+ if(s.drag){const a=aimFromDrag(s,s.drag);if(a){const {p,ux,uy}=a,l=2+31*p;const endX=b.x+ux*l,endY=b.y+uy*l;const color=powerColor(p);c.strokeStyle='#0c2419aa';c.lineWidth=.65;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(endX,endY);c.stroke();c.strokeStyle=color;c.lineWidth=.42;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(endX,endY);c.stroke();const a=Math.atan2(endY-b.y,endX-b.x);c.fillStyle=color;c.beginPath();c.moveTo(endX,endY);c.lineTo(endX-2.0*Math.cos(a-.48),endY-2.0*Math.sin(a-.48));c.lineTo(endX-2.0*Math.cos(a+.48),endY-2.0*Math.sin(a+.48));c.fill();}}
  c.restore();
 }
 function powerColor(p){const stops=[[65,220,70],[243,221,43],[232,112,25],[172,16,24]];const q=clamp(p,0,1)*3,i=Math.min(2,Math.floor(q)),t=q-i;return `rgb(${stops[i].map((v,j)=>Math.round(v+(stops[i+1][j]-v)*t)).join(',')})`;}
@@ -571,7 +605,7 @@ function actions(action) {
   if(typeAction(action,'speed-')){tickerSpeed=Number(action.slice(6));return render();}
   if(action==='continue-ticker')return next();
   if(action==='skip-intro'){tick(true);return;}
-  if(action==='act-dribble'||action==='act-shot'||action==='act-pass'){if(activeScene&&!activeScene.motion&&!activeScene.strike){activeScene.action=action.slice(4);updateControls();}return;}
+  if(action==='act-dribble'||action==='act-shot'||action==='act-pass'){if(activeScene&&!activeScene.motion&&!activeScene.strike&&!activeScene.drag){activeScene.action=action.slice(4);updateControls();}return;}
   if(action==='cancel-strike'){if(activeScene){activeScene.strike=null;document.querySelector('#strike-overlay')?.classList.remove('show');updateControls();}return;}
   if(action==='end-scene'&&activeScene&&!activeScene.motion){return endScene('Der Angriff wird neu aufgebaut.');}
   if(action==='resume') tab=state.match.mode==='daily'?'challenge':'career';
@@ -637,6 +671,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="career-v2.js?v=2.3"></script>
+<script src="career-v2.js?v=2.4.0"></script>
+<script src="pwa-update.js?v=2.4.0"></script>
 </body>
 </html>
