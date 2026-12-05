@@ -1,9 +1,9 @@
 {
-  "version": "2.4.3",
-  "name": "Aufgeräumtes Spielfeld",
+  "version": "2.5.0",
+  "name": "Spielerentwicklung",
   "notes": [
-    "Hinweisleiste und „Weiter simulieren“ in Schlüsselszenen entfernt.",
-    "Spielstand mit Vereinswappen in die untere linke Ecke des Spielfelds verschoben.",
-    "Freie Ziehsteuerung und Balltreffpunkt bleiben unverändert."
+    "Training heißt jetzt Entwicklung: sieben Attribute mit eigenen Fortschrittsbalken.",
+    "Gute Spielaktionen sammeln gezielt Fähigkeitspunkte; Fortschritt wird nach Abpfiff gutgeschrieben.",
+    "Zusätzliches individuelles Training bleibt möglich. Höhere Werte benötigen mehr Erfahrung."
   ]
 }
