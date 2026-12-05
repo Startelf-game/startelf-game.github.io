@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-startelf-build="2.4.0">
+<html lang="de" data-startelf-build="2.4.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -116,11 +116,11 @@ body.in-scene{background:#175b12!important}body.in-scene .top,body.in-scene #nav
   <button type="button" id="update-later" class="wide">Später</button>
  </section>
 </div>
-<script src="world-data.js?v=2.4.0"></script>
-<script src="world-data-extra.js?v=2.4.0"></script>
-<script src="rating-data.js?v=2.4.0"></script>
-<script src="world-engine.js?v=2.4.0"></script>
-<script src="competitions.js?v=2.4.0"></script>
+<script src="world-data.js?v=2.4.1"></script>
+<script src="world-data-extra.js?v=2.4.1"></script>
+<script src="rating-data.js?v=2.4.1"></script>
+<script src="world-engine.js?v=2.4.1"></script>
+<script src="competitions.js?v=2.4.1"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -398,7 +398,7 @@ function mountPitch(canvas){
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('keydown',e=>{if(s.motion||s.strike||s.owner!==0)return;if(e.key==='Enter'){e.preventDefault();const corner=isCornerAim(s),[ux,uy]=corner?norm(-s.b.x,10-s.b.y):[0,-1];if(s.action==='dribble'){startDribble(s,0,ux,uy,.6);return;}s.strike={ux,uy,p:corner?.83:.6,action:s.action};document.querySelector('#strike-overlay').classList.add('show');sb.focus();updateControls();}});
  function loop(now){if(mountedCanvas!==canvas||state.match?.phase!=='scene')return;resize();const dt=Math.min(.05,(now-last)/1000);last=now;acc+=dt;while(acc>=1/120){stepScene(s,1/120);acc-=1/120;if(state.match?.phase!=='scene')return;}paintPitch(ctx,s,cssW,cssH);frame=requestAnimationFrame(loop);}
- updateControls();frame=requestAnimationFrame(loop);
+ resize();updateControls();frame=requestAnimationFrame(loop);
 }
 function offsideSnapshot(s,id,exempt=false){
  if(exempt)return {line:0,ids:[],by:id,exempt:true};
@@ -671,7 +671,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="career-v2.js?v=2.4.0"></script>
-<script src="pwa-update.js?v=2.4.0"></script>
+<script src="career-v2.js?v=2.4.1"></script>
+<script src="pwa-update.js?v=2.4.1"></script>
 </body>
 </html>
