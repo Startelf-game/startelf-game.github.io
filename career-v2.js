@@ -161,6 +161,127 @@
   document.addEventListener("submit",e=>{if(e.target.id!=="create-career")return;e.preventDefault();startNew(e.target);});
   document.addEventListener("change",e=>{const id=e.target.id;if(id==="create-country"){updateCreator(true);}else if(id==="create-league"){updateCreator();}else if(id==="create-club"){creatorPreview();}else if(id==="world-country"){worldCountry=e.target.value;worldLeague="";worldClub=null;render();}else if(id==="world-league"){worldLeague=e.target.value;worldClub=null;render();}});
   document.addEventListener("input",e=>{if(e.target.id==="create-search")updateCreator();if(e.target.id==="world-search"){const q=e.target.value.toLowerCase();document.querySelectorAll(".world-team").forEach(el=>{el.hidden=!el.dataset.name.includes(q);});}});
-  window.STARTELF_RELEASE="2.0-career";
+  if(window.StartelfCompetitionEngine){
+
+  const C=window.StartelfCompetitionEngine(E);
+  nationalities.splice(0,nationalities.length,...Object.values(C.nations).map(x=>x.name).sort((a,b)=>a.localeCompare(b,"de")));
+  const leagueMigrate=migrate,leagueBegin=begin,leagueFinish=finishLeague,leagueAdvance=advanceTime,leagueCareerView=careerView,leagueWorldView=worldView,leagueActions=actions,leagueRender=render,leagueManagementView=managementView;
+  let compFilter="Alle",compDetail="",nationFilter="Alle",nationDetail="";
+  function ensureComp(){
+    if(!state.comp||state.comp.version!==1)state.comp=C.create(state.world);
+    state.nationalChoice=state.nationalChoice||state.meta?.nationality||"Österreich";
+    state.nationalTrust=state.nationalTrust??45;state.nationalAssists=state.nationalAssists||0;
+    state.youthCaps=state.youthCaps||0;state.youthInternationalGoals=state.youthInternationalGoals||0;
+    state.compParticipation=state.compParticipation||{};
+  }
+  migrate=function(data){leagueMigrate(data);ensureComp();};
+  function nationId(){return C.nationKey(state.nationalChoice);}
+  function ageAt(d){const a=new Date(d*86400000),b=new Date((state.meta?.birth||E.date(2010,7,1))*86400000);return a.getUTCFullYear()-b.getUTCFullYear()-(a.getUTCMonth()<b.getUTCMonth()||a.getUTCMonth()===b.getUTCMonth()&&a.getUTCDate()<b.getUTCDate()?1:0);}
+  function nationalQualified(f){
+    const id=nationId();if(!id||![f.home,f.away].includes(id)||state.energy<15||state.injuryUntil>f.day)return false;
+    const t=C.team(state.world,state.comp,id),a=ageAt(f.day);
+    if(f.age)return a<=f.age&&a>=15&&overall()>=Math.max(28,Math.round(t.rating*.51)-5)&&state.form>=48&&(state.matches+state.youthMatches>=2);
+    return a>=16&&overall()>=Math.max(32,t.rating-14)&&state.form>=54&&state.matches>=3;
+  }
+  function relevant(f){return f.type==="club"? !state.freeAgent&&[f.home,f.away].includes("c:"+state.club):nationalQualified(f);}
+  function nextComp(limit){ensureComp();return C.peek(state.world,state.comp,limit,relevant);}
+  function compTeam(id){return C.team(state.world,state.comp,id)||{id,name:"Noch offen",rating:0,primary:"#70828a",secondary:"#ffffff"};}
+  function resultName(id){return id?compTeam(id).name:"—";}
+  function nextCompHorizon(){const f=nextFixture();return f?Math.max(state.world.day,f.day-1):state.world.day+35;}
+  function applyCompAwards(){for(const h of state.comp.history.slice(0,100)){const p=state.compParticipation[h.id];if(p?.minutes>0&&h.winner===p.side&&!h.key.startsWith("qual:"))award(h.name+" gewonnen","cup:"+h.id);}}
+  function openTournament(f){
+    const own=f.type==="club"?"c:"+state.club:nationId();if(!own||![f.home,f.away].includes(own))return;
+    if(f.day<state.world.day){notice="Der Termin liegt bereits im laufenden Kalender. Bitte öffne den nächsten Spieltag.";render();return;}
+    const oldDay=state.world.day;if(f.day>state.world.day)E.advance(state.world,f.day-1);state.world.day=f.day;ageUpdates(oldDay);
+    if(f.type==="club"&&(state.freeAgent||own!=="c:"+state.club)){persist();render();return;}
+    const other=f.home===own?f.away:f.home,home=compTeam(own),away=compTeam(other),r=E.rng(E.hash(state.name+":"+f.id));
+    let role=f.type==="club"?selectedRole(f):{role:state.nationalTrust>=62||f.age?"starter":"bench",minutes:state.nationalTrust>=62||f.age?90:Math.floor(20+r()*32),start:0,end:90};
+    if(f.type==="nation"&&role.role==="bench")role.start=90-role.minutes;
+    if(role.role==="youth")role={role:"none",minutes:0,start:0,end:0};
+    const count=role.minutes>0?clamp(Math.round(role.minutes/90*(2.2+(home.rating-away.rating)/45+(state.form-50)/75)+r()*2),0,6):0;
+    const std=["free","penalty","corner"].filter((_,i)=>state.standards[i]>=Math.max(30,(f.age?Math.min(52,home.rating*.67):home.rating-13)));
+    const scenes=Array.from({length:count},()=>std.length&&r()<.21?std[Math.floor(r()*std.length)]:"open");
+    const span=Math.max(1,role.end-role.start-4),sceneMinutes=scenes.map((_,i)=>clamp(Math.floor(role.start+3+span*(i+r()*.7)/count),role.start+1,Math.min(89,role.end-1)));
+    state.match={mode:"league",kind:f.type==="nation"?"national":"cup",tournament:true,competition:f.name,fixture:f,ownSide:own,teams:{home,away},seed:E.hash(state.name+":"+f.id),club:state.club,rival:other.startsWith("c:")?+other.slice(2):state.club,week:f.round,scenes,sceneMinutes,starter:role.role==="starter",role:role.role,subIn:role.role==="bench"&&role.minutes?role.start:null,subOut:role.role==="starter"&&role.end<90?role.end:null,minutes:role.minutes,index:0,minute:0,home:0,away:0,goals:0,assists:0,successes:0,chances:0,passes:0,rating:6,phase:"ticker",done:false,events:[],resolved:0};
+    if(f.type==="nation"){event(0,"Du wurdest für "+home.name+(f.age?" · U"+f.age:"")+" nominiert.","home","chance","NATIONALMANNSCHAFT");}
+    event(0,roleLabel(role)+" · "+f.name,"home","normal","Aufstellung");event(0,"Der Schiedsrichter gibt die Partie frei.","neutral","normal","Anpfiff");tab="career";activeScene=null;persist();render();
+  }
+  begin=function(mode){if(mode==="daily")return leagueBegin(mode);if(state.match||state.energy<15)return;ensureComp();const f=nextFixture(),limit=f?f.day-1:state.world.day+35;
+    if(limit>=state.comp.day){const p=C.advance(state.world,state.comp,limit,relevant);if(p){openTournament(p);return;}}
+    if(f)return leagueBegin(mode);
+    if(!state.freeAgent){const l=E.leagueFor(state.world,state.club);if(l&&l.rollover>=state.world.day){advanceTime(l.rollover);persist();render();}} 
+  };
+  advanceTime=function(target){
+    ensureComp();const f=nextFixture();const cap=f&&f.day<=target?Math.max(state.world.day,f.day-1):target;
+    const p=C.advance(state.world,state.comp,cap,relevant);
+    const allowed=p?Math.max(state.world.day,p.day-1):cap;
+    if(allowed>=state.world.day)leagueAdvance(allowed);
+    if(p)notice="Ein wichtiges Turnierspiel steht an: "+p.name+".";
+    applyCompAwards();persist();
+  };
+  finishLeague=function(m){
+    ensureComp();
+    if(!m.tournament){leagueFinish(m);applyCompAwards();return;}
+    const f=m.fixture,minutes=m.minutes??0,old=state.world.day,score=f.home===m.ownSide?[m.home,m.away]:[m.away,m.home];
+    E.advance(state.world,f.day);
+    const supplied={id:f.id,score};C.advance(state.world,state.comp,f.day,null,supplied);
+    const t=state.comp.active[f.competitionId],entry=t?.matches.find(x=>x.day===f.day&&x.home===f.home&&x.away===f.away&&x.round===f.round);
+    if(entry?.pen){const p=f.home===m.ownSide?entry.pen:[entry.pen[1],entry.pen[0]];event(90,"Entscheidung im Elfmeterschießen: "+p[0]+":"+p[1]+".",entry.winner===m.ownSide?"home":"away","goal",entry.winner===m.ownSide?"Weiter!":"Ausgeschieden");m.penaltyResult=p;}
+    const earned=18+(minutes>0?Math.round(minutes*.2)+m.successes*10:0)+(m.home>m.away?8:0);
+    if(f.type==="club"){recordPersonal(m,minutes,false);state.training=false;state.points=E.leagueFor(state.world,state.club)?.table[state.club]?.pts||0;}
+    else if(minutes>0){if(f.age){state.youthCaps++;state.youthInternationalGoals+=m.goals;}
+      else {state.caps++;state.internationalGoals+=m.goals;state.nationalAssists+=m.assists;if(state.caps===1){award("Erstes A-Länderspiel","first-cap");news("Dein Debüt in der A-Nationalmannschaft!");}if(m.goals>0)award("Erstes Länderspieltor","first-intl-goal");}
+      state.nationalTrust=clamp(Math.round(state.nationalTrust+(m.rating-6.2)*4+m.goals+m.assists),0,100);
+      state.form=clamp(Math.round(state.form+(m.rating-6.2)*3),0,100);state.energy=clamp(state.energy-Math.round(minutes*.28)-m.scenes.length*2,0,100);
+    }
+    if(minutes>0){const p=state.compParticipation[f.competitionId]??={side:m.ownSide,minutes:0,matches:0,goals:0,assists:0};p.minutes+=minutes;p.matches++;p.goals+=m.goals;p.assists+=m.assists;}
+    state.xp+=earned;state.last={home:m.home,away:m.away,goals:m.goals,assists:m.assists,rating:minutes?m.rating.toFixed(1):"—",minutes,youth:!!f.age,earned,interview:false,competition:f.name};ageUpdates(old);applyCompAwards();
+  };
+  careerView=function(){
+    const html=leagueCareerView();if(state.match||!state.comp)return html;
+    const f=nextComp(nextCompHorizon());
+    if(!f)return html;
+    const own=f.type==="club"?"c:"+state.club:nationId(),rival=f.home===own?f.away:f.home;
+    const card=`<section class="card offer-card"><div class="label">${safe(f.name)} · ${dateText(f.day)}</div><h2>${f.type==="nation"?"Nationalmannschaft":"Pokalspiel"}</h2><p>${safe(resultName(own))} – ${safe(resultName(rival))}</p><p class="tiny muted">${f.type==="nation"?"Du bist für dieses Spiel nominiert.":"Dieses Spiel steht vor deinem nächsten Ligatermin an."}</p>${button("Turnierspiel starten","play-comp","primary wide",state.energy<15)}</section>`;
+    return card+html;
+  };
+  worldView=function(){return `<section class="card"><div class="row">${button("Wettbewerbe","open-competitions","compact")}${button("Nationalmannschaften","open-nations","compact")}</div></section>`+leagueWorldView();};
+  managementView=function(){return leagueManagementView()+`<section class="card"><h2>Nationalmannschaft</h2><p>${safe(state.nationalChoice)} · ${state.caps} A-Länderspiele · ${state.internationalGoals} Tore · ${state.nationalAssists} Assists</p><p class="muted">Nachwuchs: ${state.youthCaps} Länderspiele · ${state.youthInternationalGoals} Tore · Nationaltrainervertrauen ${state.nationalTrust}/100</p>${button("Nationalmannschaft ansehen","open-nations","wide")}</section>`;};
+  function matchRows(t){return t.matches.slice().reverse().slice(0,72).map(m=>`<div class="history-line"><span>${dateText(m.day)} · ${safe(resultName(m.home))}</span><b>${m.g}:${m.h}${m.pen?" ("+m.pen.join(":")+" i.E.)":""}</b><span>${safe(resultName(m.away))}</span></div>`).join("")||"<p class='muted'>Noch keine Ergebnisse.</p>";}
+  function tableFor(t,ids){return `<div class="table-scroll"><table class="league-table"><thead><tr><th>#</th><th>Mannschaft</th><th>Sp</th><th>TD</th><th>PKT</th></tr></thead><tbody>${C.rank(Object.fromEntries(ids.filter(id=>t.table[id]).map(id=>[id,t.table[id]]))).map((x,i)=>`<tr><td>${i+1}</td><td>${safe(resultName(x.id))}</td><td>${x.mp}</td><td>${x.gf-x.ga}</td><td><b>${x.pts}</b></td></tr>`).join("")}</tbody></table></div>`;}
+  function compView(){
+    const specs=C.specs.filter(s=>compFilter==="Alle"||compFilter==="Vereine"&&s.type==="club"||compFilter==="Nationen"&&s.type==="nation"||compFilter===s.conf);
+    if(compDetail){const s=C.map[compDetail];const t=Object.values(state.comp.active).filter(t=>t.key===s.key).sort((a,b)=>b.year-a.year)[0],hist=state.comp.history.filter(x=>x.key===s.key);
+      return heading(s.name,"Turnier · vereinfachtes Simulationsformat")+`<section class="card">${button("Zurück zu Wettbewerben","comp-back","compact")}<p class="muted">Austragungsrhythmus: ${s.cycle===1?"jährlich":s.cycle+" Jahre"}. Reale Verbandsnamen; Qualifikation und einzelne Formate sind ein Spielmodell.</p>${t?`<h2>${t.year} · ${t.finished?"Abgeschlossen":"Laufend"}</h2><p>${t.participants.length} Mannschaften · ${t.finished?"Sieger: "+safe(resultName(t.winner)):"Nächster Termin: "+dateText(t.nextDay)}</p>${t.groups?.length?t.groups.map((g,i)=>`<h3 style="margin-top:12px">${t.mode==="league36"?"Ligaphase":"Gruppe "+String.fromCharCode(65+i)}</h3>${tableFor(t,g)}`).join(""):""}${!t.finished?`<h3 style="margin-top:12px">Nächste Runde · ${dateText(t.nextDay)}</h3>${t.pairs.map(([a,b])=>`<div class="history-line"><span>${safe(resultName(a))}</span><b>–</b><span>${safe(resultName(b))}</span></div>`).join("")}`:""}<h3 style="margin-top:12px">Ergebnisse / Turnierbaum</h3>${matchRows(t)}`:"<p>Noch keine Ausgabe im aktuellen Karrierezeitraum.</p>"}<h3 style="margin-top:14px">Siegerhistorie</h3>${hist.map(x=>`<div class="history-line"><span>${x.year}</span><b>${x.winner?"🏆 "+safe(resultName(x.winner)):"Abgeschlossen"}</b></div>`).join("")||"<p class='muted'>Noch keine Sieger.</p>"}</section>`;
+    }
+    return heading("Wettbewerbe","Nationale und internationale Pokale")+`<section class="card"><label>Wettbewerbsauswahl<select id="comp-filter">${options(["Alle","Vereine","Nationen","UEFA","CONMEBOL","AFC","CAF","CONCACAF","OFC",...countries],compFilter)}</select></label><p class="tiny muted">${C.specs.length} Wettbewerbsmodelle · reale Namen, vereinfachte Teilnehmerfelder und Regeln.</p></section><section class="card">${specs.map(s=>{const t=Object.values(state.comp.active).filter(x=>x.key===s.key).sort((a,b)=>b.year-a.year)[0];return `<div class="history-line"><div><b>${safe(s.name)}</b><p class="tiny muted">${t?t.finished?"Sieger: "+safe(resultName(t.winner)):t.year+" · Laufend":"Noch nicht gestartet"}</p></div>${button("Ansehen","comp-"+encodeURIComponent(s.key),"compact")}</div>`;}).join("")}</section>`;
+  }
+  function flag(iso){if(!iso)return "";return String.fromCodePoint(...[...iso].map(x=>127397+x.charCodeAt(0)));}
+  function nationView(){
+    const id=nationId(),own=id?compTeam(id):null;
+    const chosen=nationDetail?compTeam(nationDetail):null;
+    if(chosen)return heading(flag(chosen.iso)+" "+safe(chosen.name),"Nationalmannschaft · "+safe(chosen.conf))+`<section class="card"><div class="club-preview" style="--team:${chosen.primary}">${emblem(chosen)}<div><h2>${chosen.rating}/100</h2><p>Simulierter Leistungswert</p></div></div><p class="muted">Die Ausgangsstärke ist geschätzt; sie entwickelt sich durch Länderspielresultate.</p><h3>Turnierhistorie</h3>${state.comp.history.filter(x=>x.type==="nation"&&x.winner===chosen.id).map(x=>`<div class="history-line"><span>${x.year}</span><b>🏆 ${safe(x.name)}</b></div>`).join("")||"<p>Noch keine Turniersiege.</p>"}${button("Zurück","nation-back","wide")}</section>`;
+    const rows=Object.values(C.nations).filter(n=>nationFilter==="Alle"||n.conf===nationFilter).sort((a,b)=>compTeam(b.id).rating-compTeam(a.id).rating||a.name.localeCompare(b.name));
+    return heading("Nationalmannschaften","211 FIFA-Mitglieder · dynamische Spielrangliste")+`<section class="card"><h2>Deine Nationalmannschaft</h2><p>${own?flag(own.iso)+" "+safe(own.name):"Keine Zuordnung"} · ${state.caps} A-Länderspiele · ${state.internationalGoals} Tore</p><p class="muted">Nachwuchs: ${state.youthCaps} Spiele · ${state.youthInternationalGoals} Tore. Nominierungen richten sich nach Alter, Stärke, Form und Einsatzpraxis.</p>${state.meta.second&&state.meta.second!==state.nationalChoice&&state.caps===0?button("Verband wählen: "+safe(state.meta.second),"switch-nationality","wide"):""}</section><section class="card"><h2>Weltrangliste</h2><label>Verband<select id="nation-filter">${options(["Alle","UEFA","CAF","AFC","CONCACAF","CONMEBOL","OFC"],nationFilter)}</select></label><input id="nation-search" placeholder="Nation suchen" autocomplete="off" style="margin:10px 0"><div id="nation-list">${rows.map((n,i)=>`<div class="history-line nation-row" data-name="${safe(n.name.toLowerCase())}"><div><button class="club-link" data-action="nation-${n.code}">${i+1}. ${flag(n.iso)} ${safe(n.name)}</button><p class="tiny muted">${safe(n.conf)}</p></div><b>${compTeam(n.id).rating.toFixed(1)}</b></div>`).join("")}</div></section>`;
+  }
+  render=function(){if(screen==="game"&&(tab==="cups"||tab==="nations")){main.innerHTML="";leagueRender();main.innerHTML=tab==="cups"?compView():nationView();if(notice)main.insertAdjacentHTML("beforeend",`<p class="notice">${safe(notice)}</p>`);return;}leagueRender();};
+  actions=function(action){
+    if(screen==="game"){
+      if(action==="open-competitions"){tab="cups";compDetail="";render();return;}
+      if(action==="open-nations"){tab="nations";nationDetail="";render();return;}
+      if(action==="comp-back"){compDetail="";render();return;}
+      if(action.startsWith("comp-")&&C.map[decodeURIComponent(action.slice(5))]){compDetail=decodeURIComponent(action.slice(5));tab="cups";render();return;}
+      if(action==="nation-back"){nationDetail="";render();return;}
+      if(action.startsWith("nation-")&&C.nations["n:"+action.slice(7)]){nationDetail="n:"+action.slice(7);tab="nations";render();return;}
+      if(action==="switch-nationality"&&state.caps===0){const alt=state.nationalChoice===state.meta.nationality?state.meta.second:state.meta.nationality;if(alt&&C.nationKey(alt)){state.nationalChoice=alt;state.nationalTrust=45;persist();render();}return;}
+      if(action==="play-comp")return begin("league");
+    }
+    return leagueActions(action);
+  };
+  document.addEventListener("change",e=>{if(e.target.id==="comp-filter"){compFilter=e.target.value;render();}if(e.target.id==="nation-filter"){nationFilter=e.target.value;render();}});
+  document.addEventListener("input",e=>{if(e.target.id==="nation-search"){const q=e.target.value.toLowerCase();document.querySelectorAll(".nation-row").forEach(el=>{el.hidden=!el.dataset.name.includes(q);});}});
+
+  }
+  window.STARTELF_RELEASE="2.1-competitions";
   render();
 })();
