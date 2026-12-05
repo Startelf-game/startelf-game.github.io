@@ -2913,41 +2913,143 @@
    "dir": "new-zealand",
    "path": "logos/new-zealand/Auckland_City_FC.svg",
    "sha": "d4daa7aeeb8e5a58c72976996efa1d6816e666a4"
-  }
- ],
- "externalMissing": [
+  },
   {
    "name": "Los Angeles FC",
    "dir": "usa",
-   "candidates": [
-    {
-     "path": "logos/usa/Los_Angeles_Football_Club.svg",
-     "sha": "69ba0dde669bd98e8509e86ebdb4b9d536553165"
-    },
-    {
-     "path": "logos/usa/Los_Angeles_Galaxy.svg",
-     "sha": "e03626eb8cd2e68fb934bb87dbdb1d05f24920a3"
-    }
-   ]
+   "path": "logos/usa/Los_Angeles_Football_Club.svg",
+   "sha": "69ba0dde669bd98e8509e86ebdb4b9d536553165"
   },
   {
    "name": "Seattle Sounders FC",
    "dir": "usa",
-   "candidates": [
-    {
-     "path": "logos/usa/Seattle_Reign_FC.svg",
-     "sha": "7b89388c0f3877395f4754acd5185d0ebf756477"
-    },
-    {
-     "path": "logos/usa/Seattle_Sounders_FC.svg",
-     "sha": "62adee37ae656bbfe7cc935f3e86f2e60f615d08"
-    }
-   ]
+   "path": "logos/usa/Seattle_Sounders_FC.svg",
+   "sha": "62adee37ae656bbfe7cc935f3e86f2e60f615d08"
   },
+  {
+   "name": "Peñarol",
+   "dir": "uruguay",
+   "path": "logos/uruguay/Peñarol.svg",
+   "sha": "55de876adcf2ecb09d4ab29562780d11fd01fa6c"
+  },
+  {
+   "name": "Nacional",
+   "dir": "uruguay",
+   "path": "logos/uruguay/Nacional.svg",
+   "sha": "2167e8a6c67f7423e7673dc45a33b9dd191b59bc"
+  },
+  {
+   "name": "LDU Quito",
+   "dir": "ecuador",
+   "path": "logos/ecuador/Liga_de_Quito.svg",
+   "sha": "3de42f2b7262239fa4e24bb680f42e887f73296f"
+  },
+  {
+   "name": "Independiente del Valle",
+   "dir": "ecuador",
+   "path": "logos/ecuador/Independiente_del_Valle.svg",
+   "sha": "726b72d4b1c8500f5f9ea43b0142217211797fbb"
+  },
+  {
+   "name": "Atlético Nacional",
+   "dir": "colombia",
+   "path": "logos/colombia/Atlético_Nacional.svg",
+   "sha": "c92b10e02dd17a4759a973e84f387b674a8c4b02"
+  },
+  {
+   "name": "Millonarios",
+   "dir": "colombia",
+   "path": "logos/colombia/Millonarios.svg",
+   "sha": "0f9da05c91aa71a1ebf8eec8e046cf456e81a216"
+  },
+  {
+   "name": "Colo-Colo",
+   "dir": "chile",
+   "path": "logos/chile/Colo_Colo.svg",
+   "sha": "14dbfc52c4d03eb5fe98a02af3bd6a582c1accbd"
+  },
+  {
+   "name": "Olimpia",
+   "dir": "paraguay",
+   "path": "logos/paraguay/Olimpia.svg",
+   "sha": "05979eb8e4a84ad574e66b8c36014e701769f1fa"
+  },
+  {
+   "name": "Celtic FC",
+   "dir": "scotland",
+   "path": "logos/scotland/Celtic.svg",
+   "sha": "6f5f691709d66591fbe7b5c52cc53b799a625ba6"
+  },
+  {
+   "name": "Rangers FC",
+   "dir": "scotland",
+   "path": "logos/scotland/Rangers.svg",
+   "sha": "41f34a0e40e882f85111c95768ecb36b6c5ef0cd"
+  },
+  {
+   "name": "Galatasaray",
+   "dir": "turkey",
+   "path": "logos/turkey/Galatasaray.svg",
+   "sha": "9d3364a4095f3568823a576621954a24fa715949"
+  },
+  {
+   "name": "Fenerbahçe",
+   "dir": "turkey",
+   "path": "logos/turkey/Fenerbahçe.svg",
+   "sha": "5d519239a14a5ff7516ddc557e8788f6eb3ec852"
+  },
+  {
+   "name": "FC København",
+   "dir": "denmark",
+   "path": "logos/denmark/F.C._Copenhagen.svg",
+   "sha": "13a7a16c634d0f6791139ddb5284745caca46511"
+  },
+  {
+   "name": "FC Basel",
+   "dir": "switzerland",
+   "path": "logos/switzerland/Basel.svg",
+   "sha": "740972780497f8d7591653f30d415967be500e26"
+  },
+  {
+   "name": "Shakhtar Donetsk",
+   "dir": "ukraine",
+   "path": "logos/ukraine/Shakhtar.svg",
+   "sha": "33517a5b46274933979c733cf43cf5b9808fd61f"
+  }
+ ],
+ "externalMissing": [
   {
    "name": "Hekari United",
    "dir": "papua-new-guinea",
    "candidates": []
+  },
+  {
+   "name": "AS Pirae",
+   "dir": "tahiti",
+   "candidates": []
+  },
+  {
+   "name": "Rewa FC",
+   "dir": "fiji",
+   "candidates": []
+  },
+  {
+   "name": "Olympiacos",
+   "dir": "greece",
+   "candidates": [
+    {
+     "path": "logos/greece/Olympiacos.svg",
+     "sha": "231df13a5b4fb335f9983359074be1a314478b5e"
+    },
+    {
+     "path": "logos/greece/Olympiacos_Volou.svg",
+     "sha": "e0c20ab468b5753d3a03b7c61c9d4d4cf6526132"
+    },
+    {
+     "path": "logos/greece/Olympiakos_Kiminon.svg",
+     "sha": "5ce83df9b0770e4eea2c6d0bcddacc69ca03d1fb"
+    }
+   ]
   }
  ]
 }
