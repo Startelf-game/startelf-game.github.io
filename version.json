@@ -1,8 +1,9 @@
 {
-  "version": "2.4.1",
+  "version": "2.4.2",
+  "name": "Zielpfeil & Passannahme",
   "notes": [
-    "Schüsse, Pässe und Dribblings: Ziehen auf der gesamten freien Spielfläche.",
-    "Neue PWA-Updateanzeige mit sicherer Spielstandspeicherung."
-  ],
-  "name": "Steuerung & PWA"
+    "Der farbige Kraftpfeil erscheint wieder direkt am Ball, auch bei freier Ziehsteuerung.",
+    "Mitspieler halten ihre Position oder laufen gezielt in die tatsächliche Passbahn.",
+    "Verbesserte Annahme kurzer und flacher Zuspiele."
+  ]
 }
