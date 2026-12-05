@@ -101,14 +101,14 @@ window.StartelfCompetitionEngine = function StartelfCompetitionEngine(E){
     return t;
   }
   function create(w){return {version:1,day:w.day-1,ratings:Object.fromEntries([...Object.values(nations),...Object.values(extras)].map(x=>[x.id,x.baseRating])),active:{},history:[],created:{}};}
-  function ensure(w,c,target){const year=new Date(target*86400000).getUTCFullYear(),from=new Date(Math.max(E.date(2025,7,1),c.day)*86400000).getUTCFullYear()-1;for(let y=Math.max(2025,from);y<=year+1;y++)for(const s of specs){if((y-s.anchor)%s.cycle||y<s.anchor)continue;const [d,end]=dates(s,y),id=s.key+":"+y;if(end<E.date(2025,7,1)||end<c.day||d>target||c.created[id])continue;const t=make(w,c,s,y);c.created[id]=1;if(!t)continue;if(t.nextDay<c.day)t.nextDay=c.day+1;c.active[id]=t;}}
+  function nextCreation(w,c,limit){const year=new Date(limit*86400000).getUTCFullYear(),from=new Date(Math.max(E.date(2025,7,1),c.day)*86400000).getUTCFullYear()-1;let best=null;for(let y=Math.max(2025,from);y<=year;y++)for(const s of specs){if((y-s.anchor)%s.cycle||y<s.anchor)continue;const [d,end]=dates(s,y),id=s.key+":"+y;if(end<E.date(2025,7,1)||end<c.day||d>limit||c.created[id])continue;const start=Math.max(d,c.day);if(start<=limit&&(!best||start<best.day||start===best.day&&id.localeCompare(best.id)<0))best={s,y,id,day:start};}return best;}
   function poisson(mu,r){const p=Math.exp(-mu);let n=0,v=1;do{n++;v*=r();}while(v>p&&n<10);return n-1;}
   function score(w,c,t,a,b){const r=E.rng(E.hash(t.id+":"+t.round+":"+a+":"+b)),d=clamp((strength(w,c,a)-strength(w,c,b))/28,-2.5,2.5);return [poisson(clamp(1.33*Math.exp(.6*d),.14,6),r),poisson(clamp(1.15*Math.exp(-.6*d),.14,6),r)];}
   function match(t,p){return {id:t.id+":"+t.round+":"+p[0]+":"+p[1],competitionId:t.id,key:t.key,year:t.year,day:t.nextDay,round:t.round,home:p[0],away:p[1],name:t.name,type:t.type,age:t.age,phase:t.phase};}
-  function complete(w,c,t,winner,qualified=[]){t.finished=true;t.winner=winner;t.qualified=qualified;const rec={id:t.id,key:t.key,name:t.name,year:t.year,type:t.type,winner,qualified,day:t.nextDay,participants:t.participants.length};c.history.unshift(rec);if(c.history.length>1600)c.history.length=1600;if(winner&&(winner.startsWith("n:")||winner.startsWith("x:")))c.ratings[winner]=clamp((c.ratings[winner]||50)+1,5,99);if(winner?.startsWith("c:")){const id=+winner.slice(2);w.ratings[id]=clamp(w.ratings[id]+1,8,99);}}
+  function complete(w,c,t,winner,qualified=[]){t.finished=true;t.winner=winner;t.qualified=qualified;const rec={id:t.id,key:t.key,name:t.name,year:t.year,type:t.type,winner,qualified,day:t.nextDay,participants:t.participants.length};c.history.unshift(rec);if(c.history.length>1600)c.history.length=1600;if(winner&&((winner.startsWith("n:")&&t.age===0)||winner.startsWith("x:")))c.ratings[winner]=clamp((c.ratings[winner]||50)+1,5,99);if(winner?.startsWith("c:")){const id=+winner.slice(2);w.ratings[id]=clamp(w.ratings[id]+1,8,99);}}
   function finishRound(w,c,t,provided){const s=map[t.key],wins=t.byes.slice();let applied=false;for(const p of t.pairs){const f=match(t,p);let g,h;if(provided&&provided.id===f.id){[g,h]=provided.score;provided.applied=true;applied=true;}else [g,h]=score(w,c,t,...p);
       let winner=null,pen=null;if(t.phase==="ko"){if(g===h){const r=E.rng(E.hash(f.id+":pens"));winner=r()<.5+(strength(w,c,p[0])-strength(w,c,p[1]))/240?p[0]:p[1];pen=winner===p[0]?[5,4]:[4,5];}else winner=g>h?p[0]:p[1];wins.push(winner);}else add(t.table,...p,g,h);
-      t.matches.push({...f,g,h,winner,pen});if(t.matches.length>1500)t.matches.shift();
+      t.matches.push({day:f.day,round:f.round,home:f.home,away:f.away,g,h,phase:f.phase,winner,pen});if(t.matches.length>1500)t.matches.shift();
       for(const [a,b,x,y] of [[p[0],p[1],g,h],[p[1],p[0],h,g]])if(a.startsWith("n:")&&t.age===0){const expected=1/(1+Math.pow(10,(strength(w,c,b)-strength(w,c,a))/40));c.ratings[a]=clamp(Math.round((c.ratings[a]+((x>y?1:x===y?.5:0)-expected)*1.5)*10)/10,5,99);}
     }
     if(t.phase==="friendly"){complete(w,c,t,null);return applied;}
@@ -119,12 +119,13 @@ window.StartelfCompetitionEngine = function StartelfCompetitionEngine(E){
     if(adv.length<2){complete(w,c,t,adv[0]);return applied;}const q=koPairs(adv,E.hash(t.id+":ko"));t.phase="ko";t.byes=q.byes;t.pairs=q.pairs;t.nextDay+=t.step;t.step=Math.max(1,Math.floor((t.end-t.nextDay)/Math.max(1,Math.ceil(Math.log2(adv.length))-1)));return applied;
   }
   function peek(w,c,limit,filter){if(!c)return null;const clone=JSON.parse(JSON.stringify(c)),wc={...w,ratings:{...w.ratings}};return advance(wc,clone,limit,filter);}
-  function advance(w,c,limit,filter=null,provided=null){if(limit<c.day)return null;ensure(w,c,limit);let guard=0;while(guard++<12000){const t=Object.values(c.active).filter(x=>!x.finished&&x.nextDay<=limit).sort((a,b)=>a.nextDay-b.nextDay||a.id.localeCompare(b.id))[0];if(!t)break;
+  function advance(w,c,limit,filter=null,provided=null){if(limit<c.day)return null;let guard=0;while(guard++<16000){const t=Object.values(c.active).filter(x=>!x.finished&&x.nextDay<=limit).sort((a,b)=>a.nextDay-b.nextDay||a.id.localeCompare(b.id))[0];const creation=nextCreation(w,c,limit);if(creation&&(!t||creation.day<=t.nextDay)){const n=make(w,c,creation.s,creation.y);c.created[creation.id]=1;if(n){n.nextDay=Math.max(n.nextDay,creation.day,E.date(2025,7,1));c.active[creation.id]=n;}continue;}if(!t)break;
       if(filter&&!provided){const p=t.pairs.find(p=>filter(match(t,p),team(w,c,p[0]),team(w,c,p[1])));if(p){c.day=Math.max(c.day,t.nextDay-1);return match(t,p);}}
-      finishRound(w,c,t,provided);c.day=Math.max(c.day,t.nextDay-1);
-      if(t.finished){const retain=Object.values(c.active).filter(x=>x.finished&&x.key===t.key).sort((a,b)=>b.year-a.year);for(const old of retain.slice(0,1).length?retain.slice(1):[])delete c.active[old.id];}
+      const playedDay=t.nextDay;finishRound(w,c,t,provided);c.day=Math.max(c.day,playedDay);
+      if(t.finished){const retain=Object.values(c.active).filter(x=>x.finished&&x.key===t.key).sort((a,b)=>b.year-a.year);for(const old of retain.slice(1))delete c.active[old.id];t.rounds=[];t.pairs=[];t.byes=[];}
+      if(provided?.applied)return null;
     }
-    if(guard>=12000)throw Error("Tournament simulation limit");c.day=limit;if(provided&&!provided.applied)throw Error("Tournament match not applied");return null;
+    if(guard>=16000)throw Error("Tournament simulation limit");c.day=limit;if(provided&&!provided.applied)throw Error("Tournament match not applied");return null;
   }
   function nationKey(name){const aliases={"Kapverden":"Kap Verde","Jamaica":"Jamaika","Tschechische Republik":"Tschechien","Vereinigte Staaten":"USA","Korea":"Südkorea"};return Object.values(nations).find(x=>x.name===(aliases[name]||name))?.id||null;}
   return {nations,extras,specs,map,create,team,advance,peek,nationKey,rank:ranking,nationalPool};
