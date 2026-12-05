@@ -282,6 +282,142 @@
   document.addEventListener("input",e=>{if(e.target.id==="nation-search"){const q=e.target.value.toLowerCase();document.querySelectorAll(".nation-row").forEach(el=>{el.hidden=!el.dataset.name.includes(q);});}});
 
   }
-  window.STARTELF_RELEASE="2.1-competitions";
+
+  const previousRender=render,previousView=careerView,previousActions=actions,previousMigrate=migrate,previousFinish=finishLeague,previousNews=news;
+  const MAX_POSTS=96, types=["Alle","Fans","Nachrichten","Verein"];
+  let feedFilter="Alle",feedLimit=18;
+  function post(kind,key,author,title,message,when=state.world.day,club=state.club,weight=1){
+    const social=state.social;if(!social)return;
+    const id=String(E.hash(key+"|"+kind+"|"+when+"|"+club));if(social.posts.some(p=>p.id===id))return;
+    const r=E.rng(E.hash(id)),reach=clamp(Math.round((clubOf(club).rating||40)/25),1,4);
+    social.posts.unshift({id,kind,author:String(author),title:String(title||""),message:String(message),day:when,club,likes:Math.max(1,Math.round((8+r()*54)*reach*weight)),comments:Math.max(0,Math.round((1+r()*10)*reach*weight)),shares:Math.max(0,Math.round(r()*10*reach*weight)),liked:false});
+    social.posts=social.posts.slice(0,MAX_POSTS);
+  }
+  function officialName(id){return clubOf(id).name+" · Offiziell";}
+  function firstFan(id,i){const handles=["Kurve","Tribuenenblick","Matchday","Flutlicht","Auswaertsblock","Fussballherz","Stadionstimme","TaktikFan","Supporter","Block11"];return "@"+handles[i%handles.length]+"_"+initials(clubOf(id)).replace(/[^a-z0-9]/gi,"")+(10+(E.hash(id+":"+i)%89));}
+  function ensureSocial(){
+    if(!state.world)return;
+    if(state.social?.version===1&&Array.isArray(state.social.posts))return;
+    state.social={version:1,posts:[],matches:0};
+    const t=currentClub(),history=(state.news||[]).slice(0,12).reverse();
+    if(state.matches||state.youthMatches){post("official","intro",officialName(t.id),"Karriere im Überblick",state.name+" steht bei "+t.name+" unter Vertrag. Die weitere Entwicklung verfolgen wir hier.",state.world.day,t.id);}
+    else{post("fan","intro-fan",firstFan(t.id,0),"","Bin gespannt, wie sich "+state.name+" bei uns entwickelt. Jeder fängt mal klein an!",state.world.day,t.id,.7);post("official","intro",officialName(t.id),"Ein neues Talent",state.name+" gehört jetzt zu unserem Verein. Willkommen bei "+t.name+"!",state.world.day,t.id,1);}
+    for(const n of history){post("official","legacy:"+n.text,officialName(t.id),"Vereinsnachricht",n.text,n.day,t.id,.6);}
+  }
+  migrate=function(data){previousMigrate(data);ensureSocial();};
+  news=function(message){previousNews(message);ensureSocial();if(!state.social)return;
+    const t=currentClub(),kind=/wechsel|leihe|vertrag|angebot|vereinslos/i.test(message)?"Transfer & Vertrag":/trainer|einsatz/i.test(message)?"Aus der Vereinszentrale":/auszeichnung|meister|debüt/i.test(message)?"Karriere-News":"Vereinsnachricht";
+    post("official","clubnews:"+message,officialName(t.id),kind,message,state.world.day,t.id,.9);
+  };
+  function socialWorldNews(){
+    if(!state.social||!state.world)return;const c=E.leagueFor(state.world,state.club);if(!c)return;
+    const result=c.results?.find(x=>x.home!==state.club&&x.away!==state.club);
+    if(result){const a=clubOf(result.home),b=clubOf(result.away),winner=result.g===result.h?null:result.g>result.h?a:b;
+      post("news",`league:${c.key}:${c.year}:${result.day}:${result.home}:${result.away}`,"STARTELF Sport",winner?winner.name+" gewinnt": "Punkteteilung in der "+E.specs[c.key].name,`${a.name} – ${b.name} ${result.g}:${result.h}. ${E.specs[c.key].name} · aktueller Ligaspieltag.`,result.day,state.club,.8);}
+    if(c.round>0){const leader=E.rank(c)[0];if(leader?.mp&&c.round%4===0)post("news",`leader:${c.key}:${c.year}:${c.round}`,"STARTELF Sport","Blick auf die Tabelle",`${clubOf(leader.id).name} steht mit ${leader.pts} Punkten an der Tabellenspitze.`,state.world.day,state.club,.8);}
+  }
+  finishLeague=function(m){
+    ensureSocial();const beforeClub=m.club,own=teamFor(m,"home"),opp=teamFor(m,"away"),when=state.world?.day,minutes=m.minutes??90;
+    previousFinish(m);
+    ensureSocial();const id=m.fixture?.id||[m.seed,m.fixture?.key,m.fixture?.year,m.fixture?.round,m.week].join(":"),whenDay=when??state.world.day;
+    const name=state.name,last=state.meta?.last||name.split(" ").slice(-1)[0]||name,score=`${m.home}:${m.away}`;
+    const national=m.kind==="national",youth=m.kind==="youth"||national&&m.fixture?.age>0,comp=m.competition||own.league||"Spiel",result=m.home>m.away?"Sieg":m.home===m.away?"Unentschieden":"Niederlage";
+    const teamLabel=national?own.name:clubOf(beforeClub).name;
+    const mediaTitle=minutes>0&&m.goals>=2?`${last} trifft ${m.goals===2?"doppelt":m.goals+"-mal"}`:minutes>0&&m.goals+m.assists>0?`${last} setzt ein Ausrufezeichen`:result==="Sieg"?`${teamLabel} jubelt`:result==="Niederlage"?`Rückschlag für ${teamLabel}`:`${teamLabel} teilt die Punkte`;
+    const detail=minutes>0?`${name} spielt ${minutes} Minuten, erzielt ${m.goals||0} Tore und bereitet ${m.assists||0} vor. Spielnote ${Number(m.rating||6).toFixed(1)}.`:`${name} kam heute nicht zum Einsatz.`;
+    const weight=1+(m.goals||0)*.35+(m.assists||0)*.16;
+    post("official",id+":result",national?own.name+" · Verband":officialName(beforeClub),"Endstand · "+comp,`${own.name} – ${opp.name} ${score}. ${result}${youth?" im Nachwuchs":""}. ${detail}`,whenDay,beforeClub,weight);
+    post("news",id+":story","STARTELF Sport",mediaTitle,`${comp}: ${own.name} ${score} ${opp.name}. ${detail}${m.penaltyResult?" Entscheidung im Elfmeterschießen: "+m.penaltyResult.join(":")+".":""}`,whenDay,beforeClub,weight);
+    const good=minutes>0&&(m.goals+m.assists>0||m.rating>=7.4),bad=minutes>0&&m.rating<5.9;
+    const positive=m.goals>0?[`${last} hat heute geliefert! ${m.goals===1?"Dieses Tor":"Diese Tore"} können richtig wichtig werden.`,`${last} vor dem Tor – so will ich das sehen!`]:m.assists>0?[`Was für eine Vorlage von ${last}! Genau solche Pässe brauchen wir.`,`Mehr davon, ${last}! Die Übersicht war klasse.`]:[`Starker Auftritt von ${last}. Man sieht die Entwicklung!`,`Heute hat ${last} richtig gut mitgespielt.`];
+    const neutral=[`Nicht jede Partie kann perfekt laufen. Weiterarbeiten, ${last}!`,`Ich bin gespannt, welche Rolle ${last} in den nächsten Spielen bekommt.`];
+    const critical=[`${last} hatte heute Probleme. Hoffentlich läuft es beim nächsten Mal besser.`,`Da war heute mehr drin. ${last} muss seine Chancen besser nutzen.`];
+    const absent=youth?[`Spielpraxis im Nachwuchs ist wichtig. Die Zeit von ${last} wird kommen.`]:[`Schade, dass ${last} heute nicht zum Einsatz gekommen ist.`,`Ich hoffe, der Trainer gibt ${last} bald eine Chance.`];
+    let pool=minutes===0?absent:good?positive:bad?critical:neutral;
+    const rr=E.rng(E.hash(id+":fans")),count=good?3:2;
+    for(let i=0;i<count;i++){const text=pool[i%pool.length];post("fan",id+":fan:"+i,firstFan(beforeClub,Math.floor(rr()*90)+i),"",i===2?neutral[0]:text,whenDay,beforeClub,good?weight:.65);}
+    if(m.ownOffsides>0)post("fan",id+":offside",firstFan(beforeClub,6),"",`Schade um den Angriff. ${m.ownOffsides===1?"Einmal":"Mehrmals"} Abseits – beim nächsten Zuspiel besser auf die Linie achten.`,whenDay,beforeClub,.55);
+    state.social.matches=(state.social.matches||0)+1;socialWorldNews();
+    state.totalOffsides=(state.totalOffsides||0)+(m.ownOffsides||0);
+  };
+  function colourVars(t){
+    if(!t)return null;const p=/^#[0-9a-f]{6}$/i.test(t.primary)?t.primary:"#587e47",q=/^#[0-9a-f]{6}$/i.test(t.secondary)?t.secondary:"#e9f2e4";
+    const rgb=hexRGB(p),other=hexRGB(q),luma=v=>v[0]*.2126+v[1]*.7152+v[2]*.0722;
+    const buttonColor=luma(rgb)<42&&luma(other)>70?q:p;
+    const c=hexRGB(buttonColor),blend=c.map(v=>Math.round(v+(255-v)*.34));
+    const accent=luma(c)>140?buttonColor:"#"+blend.map(v=>v.toString(16).padStart(2,"0")).join("");
+    return {p,q,ink:contrast(p),buttonColor,buttonInk:contrast(buttonColor),accent};
+  }
+  function setTheme(t){
+    const vars=colourVars(t),root=document.documentElement.style;
+    document.body.classList.toggle("club-theme",!!vars);
+    if(vars){for(const [k,v] of Object.entries({"--club-primary":vars.p,"--club-secondary":vars.q,"--club-ink":vars.ink,"--club-button":vars.buttonColor,"--club-button-ink":vars.buttonInk,"--club-accent":vars.accent,"--green":vars.accent}))root.setProperty(k,v);}
+    else root.setProperty("--green","#dcfc76");
+  }
+  function crest(t,cls=""){return `<span class="hub-crest ${cls}" style="--crest:${t.primary};--crest2:${t.secondary};--crest-ink:${contrast(t.primary)}">${safe(initials(t))}</span>`;}
+  function header(){const top=document.querySelector(".top");if(!top)return;
+    if(screen==="game"){const t=currentClub();top.innerHTML=`<div class="club-heading">${crest(t)}<div><div class="brand">${safe(state.freeAgent?"Vereinslos":t.name)}</div><small>STARTELF · Karrieremodus</small></div></div><div class="hub-profile"><strong>${safe(state.name)}</strong><small id="season-name">${dateText(state.world.day)}</small></div>`;}
+    else top.innerHTML=`<div class="brand">STARTELF<span aria-hidden="true">.</span></div><small id="season-name">${screen==="creator"?"Spieler-Ersteller":"Fußballkarriere"}</small>`;
+  }
+  function postHTML(p,compact=false){const t=clubOf(p.club),kind=p.kind==="fan"?"Fan":p.kind==="news"?"Sportnachrichten":"Verein",short=p.kind==="fan"?p.author.replace(/^@/,"").slice(0,2).toUpperCase():p.kind==="news"?"SE":initials(t);
+    return `<article class="social-post ${p.kind}${compact?" compact-post":""}"><div class="social-avatar" style="--avatar:${p.kind==="news"?"#536a79":t.primary};--avatar-ink:${p.kind==="news"?"#ffffff":contrast(t.primary)}">${safe(short)}</div><div class="social-body"><div class="social-meta"><b>${safe(p.author)}${p.kind==="official"?'<span class="official-mark" title="Simulierter Vereinskanal"> ✓</span>':""}</b><time>${dateText(p.day)}</time></div><span class="social-kind">${kind}</span>${p.title?`<h3>${safe(p.title)}</h3>`:""}<p>${safe(p.message)}</p><div class="social-engagement"><button class="social-like${p.liked?" liked":""}" data-action="social-like-${p.id}" aria-pressed="${p.liked?"true":"false"}" aria-label="${p.liked?"Gefällt mir zurücknehmen":"Gefällt mir"}"><span aria-hidden="true">${p.liked?"♥":"♡"}</span> ${p.likes+(p.liked?1:0)}</button><span title="Simulierte Kommentare">◯ ${p.comments}</span><span title="Simulierte geteilte Beiträge">↗ ${p.shares}</span></div></div></article>`;
+  }
+  const filtered=()=>state.social.posts.filter(p=>feedFilter==="Alle"||feedFilter==="Fans"&&p.kind==="fan"||feedFilter==="Nachrichten"&&p.kind==="news"||feedFilter==="Verein"&&p.kind==="official");
+  function feedView(){ensureSocial();const list=filtered();return heading("Social Feed","Deine Fußballwelt · Fans, Sportmeldungen und Vereinsnachrichten")+`<section class="card feed-card"><div class="hub-section-head"><div><span class="live-dot"></span> SOCIAL LIVE</div><small>${dateText(state.world.day)}</small></div><div class="feed-tabs" role="group" aria-label="Feed filtern">${types.map((x,i)=>button(x,"social-filter-"+i,feedFilter===x?"selected":"")).join("")}</div><div class="social-list">${list.slice(0,feedLimit).map(p=>postHTML(p)).join("")||'<p class="muted social-empty">Noch keine Beiträge in diesem Bereich. Neue Meldungen entstehen mit deiner Karriere.</p>'}</div>${list.length>feedLimit?button("Weitere Beiträge","social-more","wide"):""}<p class="tiny muted social-disclaimer">Alle Beiträge, Konten und Reaktionen werden im Spiel simuliert. Keine Verbindung zu echten sozialen Netzwerken.</p></section>`;}
+  function feedPreview(){ensureSocial();const posts=state.social.posts,top=posts.find(p=>p.kind==="news")||posts.find(p=>p.kind==="official"),recent=posts.filter(p=>p.id!==top?.id).slice(0,3);
+    return `<section class="hub-feed card"><div class="hub-section-head"><div><span class="live-dot"></span> NEWS &amp; FANS</div><small>LIVE</small></div>${top?`<div class="hub-story"><div class="story-art" aria-hidden="true"><div class="story-field"></div><span>STARTELF <b>SPORT</b></span></div><div class="story-copy"><div class="label">TOP-STORY · ${dateText(top.day)}</div><h2>${safe(top.title||"Vereinsnews")}</h2><p>${safe(top.message)}</p></div></div>`:""}<div class="social-list">${recent.map(p=>postHTML(p,true)).join("")||'<p class="muted social-empty">Dein Feed füllt sich nach den ersten Spielen.</p>'}</div>${button("Alle Nachrichten & Fans","open-social","primary wide")}</section>`;
+  }
+  function leaguePanel(){const c=E.leagueFor(state.world,state.club);if(!c||state.freeAgent)return "";const spec=E.specs[c.key],rows=E.rank(c),idx=rows.findIndex(x=>x.id===state.club),shown=rows.map((r,i)=>({...r,rank:i+1})).filter((r,i)=>i<8||i===idx);
+    const fixtures=[];for(let i=c.round;i<c.rounds.length&&fixtures.length<2;i++){const f=c.rounds[i],p=f.pairs.find(x=>x.includes(state.club));if(p)fixtures.push({day:f.day,home:p[0],away:p[1]});}
+    return `<aside class="hub-table"><section class="card"><div class="hub-section-head"><div>TABELLE</div><small>${safe(spec.name)}</small></div><div class="hub-table-wrap"><table class="mini-table"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th>Pkt</th></tr></thead><tbody>${shown.map(r=>`<tr class="${r.id===state.club?"my-club":""}"><td>${r.rank}</td><td><span class="mini-club">${crest(clubOf(r.id),"mini-crest")}<span>${safe(clubOf(r.id).name)}</span></span></td><td>${r.mp}</td><td><b>${r.pts}</b></td></tr>`).join("")}</tbody></table></div>${button("Ganze Tabelle","open-world","wide compact")}</section><section class="card"><div class="hub-section-head"><div>NÄCHSTE LIGASPIELE</div></div>${fixtures.map(f=>`<div class="mini-fixture"><span class="label">${dateText(f.day)} · ${f.home===state.club?"HEIM":"AUSWÄRTS"}</span><div>${crest(clubOf(f.home),"mini-crest")}<span>${safe(clubOf(f.home).name)}</span></div><div>${crest(clubOf(f.away),"mini-crest")}<span>${safe(clubOf(f.away).name)}</span></div></div>`).join("")||'<p class="muted">Saison beendet.</p>'}</section></aside>`;
+  }
+  careerView=function(){
+    ensureSocial();const t=currentClub(),source=previousView();
+    // Existing career controls remain intact: game, contract, training, calendar and statistics.
+    const panels=source.replace('<section class="card"><div class="label">','<section class="card hub-next"><div class="label">').replace(/<section class="card"><h2>Aktuelles<\/h2>[\s\S]*?<\/section>$/,"");
+    const top=state.social.posts.find(p=>p.kind==="news"||p.kind==="official");
+    const ticker=top?`<div class="hub-ticker"><b>FUSSBALL LIVE</b><span>${safe(top.title||top.message)} · ${dateText(top.day)}</span></div>`:"";
+    return `${ticker}<div class="hub-grid"><div class="hub-main">${panels}</div>${feedPreview()}${leaguePanel()}</div>`;
+  };
+  function moreView(){return heading("Weitere Bereiche","Deine Karriere verwalten")+`<section class="card more-grid">${[["▤","Vereinszentrale","open-manage"],["◎","Tagesaufgabe","hub-daily"],["◇","Battle Pass","hub-pass"],["◉","Wettbewerbe","open-competitions"],["⚑","Nationalmannschaften","open-nations"],["⌂","Hauptmenü","main-menu"]].map(([icon,label,action])=>`<button data-action="${action}"><span aria-hidden="true">${icon}</span><b>${label}</b></button>`).join("")}</section>`;}
+  function updateNav(){const primary=[["career","⌂","Karriere"],["training","↗","Training"],["feed","●","Social Feed"],["world","◉","Fußballwelt"],["more","☰","Mehr"]],active=["manage","challenge","pass","cups","nations"].includes(tab)?"more":tab;
+    nav.innerHTML=primary.map(([key,icon,label])=>`<button data-tab="${key}" ${active===key?'aria-current="page"':''}><span aria-hidden="true">${icon}</span>${label}</button>`).join("");
+  }
+  render=function(){
+    const t=screen==="game"?currentClub():screen==="menu"&&validSave(saved)?teams[saved.club]:null;
+    setTheme(t);
+    const shell=screen==="game"&&!state.match;
+    document.body.classList.toggle("hub-shell",shell);
+    if(screen==="game"&&(tab==="feed"||tab==="more"))main.innerHTML="";
+    previousRender();header();
+    if(shell){updateNav();if(tab==="feed")main.innerHTML=feedView();else if(tab==="more")main.innerHTML=moreView();}
+    if(screen==="creator"){const v=document.querySelector("#create-club");if(v&&v.value!=="")setTheme(teams[Number(v.value)]);}
+  };
+  actions=function(action){
+    if(screen==="game"&&!state.match){
+      ensureSocial();
+      if(action==="open-social"){tab="feed";feedFilter="Alle";feedLimit=18;notice="";render();window.scrollTo(0,0);return;}
+      if(action.startsWith("social-filter-")){feedFilter=types[Number(action.slice(14))]||"Alle";feedLimit=18;render();return;}
+      if(action==="social-more"){feedLimit+=18;render();return;}
+      if(action.startsWith("social-like-")){const p=state.social.posts.find(p=>p.id===action.slice(12));if(p){p.liked=!p.liked;persist();render();}return;}
+      if(action==="hub-daily"||action==="hub-pass"){tab=action==="hub-daily"?"challenge":"pass";render();window.scrollTo(0,0);return;}
+      if(action==="talk-perspective"){
+        previousActions(action);if(notice){post("official","trainer:"+state.world.day+":"+notice,"Trainer · "+currentClub().name,"Persönliche Nachricht",notice,state.world.day,state.club,.5);persist();render();}return;
+      }
+    }
+    const beforeDay=screen==="game"?state.world?.day:null,beforeTraining=state.training,beforeClub=state.club;
+    const out=previousActions(action);
+    if(screen==="game"&&!state.match&&state.social){
+      let dirty=false;
+      if(state.world.day!==beforeDay||state.club!==beforeClub){socialWorldNews();dirty=true;}
+      if(action.startsWith("train-")&&!beforeTraining&&state.training){const name=["Abschluss","Passspiel","Stellungsspiel","Freistöße","Elfmeter","Eckbälle"][Number(action.slice(6))]||"Technik";post("official","training:"+state.world.day+":"+name,officialName(state.club),"Trainingsbericht",`${state.name} hat eine individuelle Einheit im Bereich ${name} abgeschlossen.`,state.world.day,state.club,.4);dirty=true;}
+      if(dirty){persist();render();}
+    }
+    return out;
+  };
+  document.addEventListener("change",e=>{if(screen==="creator"&&["create-country","create-league","create-club"].includes(e.target.id)){const v=document.querySelector("#create-club");setTheme(v&&v.value!==""?teams[Number(v.value)]:null);}});
+  document.addEventListener("input",e=>{if(screen==="creator"&&e.target.id==="create-search"){const v=document.querySelector("#create-club");setTheme(v&&v.value!==""?teams[Number(v.value)]:null);}});
+
+  window.STARTELF_RELEASE="2.2-club-hub";
   render();
 })();
