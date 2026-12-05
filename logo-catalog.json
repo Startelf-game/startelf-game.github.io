@@ -1,0 +1,4136 @@
+{
+ "source": "JoseArroyave/football-logos",
+ "entries": [
+  {
+   "country": "England",
+   "name": "Liverpool FC",
+   "path": "logos/england/Liverpool_FC.svg",
+   "sha": "3820de6aea079a0f476e6efdc38c4c0c777f04ec",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "AFC Bournemouth",
+   "path": "logos/england/Bournemouth.svg",
+   "sha": "8e2d52e1107e998fa14c32108f7eeb5f65747011",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Aston Villa FC",
+   "path": "logos/england/Aston_Villa.svg",
+   "sha": "343eca36377419050e08d9262e4eb6006abdba55",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Newcastle United FC",
+   "path": "logos/england/Newcastle_United.svg",
+   "sha": "90fe108ddf53b71c4226e13d4357ffee109bf100",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Fulham FC",
+   "path": "logos/england/Fulham.svg",
+   "sha": "010887d351d94bf907522cbdb720579a0ff79657",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Sunderland AFC",
+   "path": "logos/england/Sunderland.svg",
+   "sha": "d11a076b3bc7c6c98977674864b6a0e6ed830373",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Burnley FC",
+   "path": "logos/england/Burnley.svg",
+   "sha": "3d1144fa7aac3e4bfcc2d98c2f6fb3041dc34159",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Wolverhampton Wanderers FC",
+   "path": "logos/england/Wolverhampton_Wanderers.svg",
+   "sha": "9500757fc6f73952666ae5ca2c1803b211cdd25c",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Manchester City FC",
+   "path": "logos/england/Manchester_City.svg",
+   "sha": "999b93a75f72169ad51214de7a9be72005b82b3a",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Nottingham Forest FC",
+   "path": "logos/england/Nottingham_Forest.svg",
+   "sha": "ee90f5dc401b42eb2cb48d9025331b2e74610bd2",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Brentford FC",
+   "path": "logos/england/Brentford.svg",
+   "sha": "ee292543a2ea9ea7beeb95e620bb7436c4226e46",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Chelsea FC",
+   "path": "logos/england/Chelsea.svg",
+   "sha": "df6156ab1b7c92c05db3052fef084ad9f0b8178c",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Crystal Palace FC",
+   "path": "logos/england/Crystal_Palace.svg",
+   "sha": "0f63943bd8fed9ceb5328f5702ab1df66f0173a0",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Manchester United FC",
+   "path": "logos/england/Manchester_United.svg",
+   "sha": "e682df65bd8bdb96b2119c7a98ad90ba06c99e38",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Arsenal FC",
+   "path": "logos/england/Arsenal.svg",
+   "sha": "09d8d921c8533800a4d1b3be2c641b3554a6fe6e",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Leeds United FC",
+   "path": "logos/england/Leeds_United.svg",
+   "sha": "abd4e830b1bff00ce1a7a2926468225f6762ec4f",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Everton FC",
+   "path": "logos/england/Everton.svg",
+   "sha": "52c42d8ddd1ba1783249a16fbaebd2fccca3d995",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Birmingham City FC",
+   "path": "logos/england/Birmingham_City.svg",
+   "sha": "78574db8a076cced0891a72a19f251f8a0698817",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Charlton Athletic FC",
+   "path": "logos/england/Charlton_Athletic.svg",
+   "sha": "7569af85b3969be07e410a091097c1ac508a9ed6",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Watford FC",
+   "path": "logos/england/Watford.svg",
+   "sha": "052211751c7df3639500841447e2c33f04f0dc97",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Coventry City FC",
+   "path": "logos/england/Coventry_City.svg",
+   "sha": "a76e7f7f70c844624d3e38eab791db8abba3eda4",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Hull City AFC",
+   "path": "logos/england/Hull_City.svg",
+   "sha": "d07f0de3a3e21e3b05609a2ac225372d012a5299",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Southampton FC",
+   "path": "logos/england/Southampton.svg",
+   "sha": "d408e10ca89a736ba8292f59c27647eafb7ba904",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Wrexham AFC",
+   "path": "logos/england/Wrexham_AFC.svg",
+   "sha": "030c986b84a4db8b2810b7483ad99ae24c403cdc",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Middlesbrough FC",
+   "path": "logos/england/Middlesbrough.svg",
+   "sha": "0a933147e24266c42a808bf7d56c55ba567dcb39",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Swansea City AFC",
+   "path": "logos/england/Swansea_City.svg",
+   "sha": "0e042169755afa3e47f5e3c228b678ed20623c26",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Norwich City FC",
+   "path": "logos/england/Norwich_City.svg",
+   "sha": "620aa1d363709e39bb529c909dd5664796f257ce",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Millwall FC",
+   "path": "logos/england/Millwall.svg",
+   "sha": "61a4071e289247b27503294392378c212a1cafc9",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Oxford United FC",
+   "path": "logos/england/Oxford_United.svg",
+   "sha": "70436f6b9041c27a9c554509940a59b2e2c67b17",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Portsmouth FC",
+   "path": "logos/england/Portsmouth.svg",
+   "sha": "77d97a6966d8ab4e73aed0bfcc25c0cfe0862960",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Queens Park Rangers FC",
+   "path": "logos/england/Queens_Park_Rangers.svg",
+   "sha": "b42765687c4a37f7bd1d9a141915959ad59ee4a3",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Preston North End FC",
+   "path": "logos/england/Preston_North_End.svg",
+   "sha": "13d4f08f95ef04c066fd3feec4265d42c8f6044c",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Stoke City FC",
+   "path": "logos/england/Stoke_City.svg",
+   "sha": "cfce6bd00a845cd03033ded99adeab9c2f786ad4",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Derby County FC",
+   "path": "logos/england/Derby_County.svg",
+   "sha": "953671ca6e81cdd3e58834ec2510363d753c8aaa",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "West Bromwich Albion FC",
+   "path": "logos/england/West_Bromwich_Albion.svg",
+   "sha": "e6451abb1bf447dd90d90ae415316bd5f3e6804b",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Blackburn Rovers FC",
+   "path": "logos/england/Blackburn_Rovers.svg",
+   "sha": "f24040aa7ed6b326cc714389c3f1a24693076310",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Sheffield United FC",
+   "path": "logos/england/Sheffield_United.svg",
+   "sha": "eeb25c10eba7a94cb556d5878ae869f3a482c41e",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Bristol City FC",
+   "path": "logos/england/Bristol_City.svg",
+   "sha": "2bc414fced7a625d6a25df31ed9d777106818aea",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Sheffield Wednesday FC",
+   "path": "logos/england/Sheffield_Wednesday.svg",
+   "sha": "576dfb2e5e971a37d690264c8e09cbca4d32e1f1",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Luton Town",
+   "path": "logos/england/Luton_Town.svg",
+   "sha": "661ed052fbbcb9f4d7e8b751d7b9255a57da7a8c",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "AFC Wimbledon",
+   "path": "logos/england/AFC_Wimbledon.svg",
+   "sha": "23841447412fd681df3c1617c49079647e0edc4e",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Cardiff City",
+   "path": "logos/england/Cardiff_City.svg",
+   "sha": "a09d2cec8a04ad06b105b8cb3f1d6dde382cf7d8",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Peterborough United",
+   "path": "logos/england/Peterborough_United.svg",
+   "sha": "cd7d629eadf53a91bdbffc22509fd2d9923f0424",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Blackpool FC",
+   "path": "logos/england/Blackpool.svg",
+   "sha": "a15883993c1e8940290c35d70538b01feccc8ba7",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Stevenage FC",
+   "path": "logos/england/Stevenage.svg",
+   "sha": "89d30e3424888faf0eb66a8b76bcce4a5ad51261",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Bradford City",
+   "path": "logos/england/Bradford_City.svg",
+   "sha": "2ef96aeba72d6d69df8735b1258f1ed52ae9be99",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Wycombe Wanderers",
+   "path": "logos/england/Wycombe_Wanderers.svg",
+   "sha": "bf4ce1b6c59ee79983c64e5e55ecd20ddfb2a7f8",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Burton Albion",
+   "path": "logos/england/Burton_Albion.svg",
+   "sha": "006aff18b014befc6f701018c8f4187ebb766634",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Mansfield Town",
+   "path": "logos/england/Mansfield_Town.svg",
+   "sha": "1225f64263e5672157c1763cc44287cabb6be23f",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Doncaster Rovers",
+   "path": "logos/england/Doncaster_Rovers.svg",
+   "sha": "ea36103710c36f92859a1d73af6b582c9b5c7e8a",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Exeter City",
+   "path": "logos/england/Exeter_City.svg",
+   "sha": "6256483323d8541140e3f822696cb9f83dba0dcb",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Huddersfield Town",
+   "path": "logos/england/Huddersfield_Town.svg",
+   "sha": "78d80013ee5a98c60780d97aa5c783de77562253",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Leyton Orient",
+   "path": "logos/england/Leyton_Orient.svg",
+   "sha": "66dcb5e1e979b41edc78055ca89bfc175ab2b2d4",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Lincoln City",
+   "path": "logos/england/Lincoln_City.svg",
+   "sha": "5d28809ec596331dbffee1077fa6de640cc75ce9",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Reading FC",
+   "path": "logos/england/Reading.svg",
+   "sha": "b8770fb1f626f6d652846b5ee854c31f32e99954",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Plymouth Argyle",
+   "path": "logos/england/Plymouth_Argyle.svg",
+   "sha": "86295b36651b10474a950a4db1996e508e4b8818",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Barnsley FC",
+   "path": "logos/england/Barnsley.svg",
+   "sha": "04b785b9cf825cbf063497428da9483adb19ed6d",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Rotherham United",
+   "path": "logos/england/Rotherham_United.svg",
+   "sha": "a6c870622ce2ba0615ab3196d94e3df78c004109",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Port Vale FC",
+   "path": "logos/england/Port_Vale_FC.svg",
+   "sha": "5d7773ebce9203301c8bc85ab20ffbd74a115fa9",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Wigan Athletic",
+   "path": "logos/england/Wigan_Athletic.svg",
+   "sha": "600eee6981634280c7a075d17180cb566b0d3765",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Northampton Town",
+   "path": "logos/england/Northampton_Town.svg",
+   "sha": "83cf99d96b6cf7647763f425ecae984cb430b02f",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Stockport County",
+   "path": "logos/england/Stockport_County.svg",
+   "sha": "8f61feb15581fa313fb686f5cc5fdb4a83fef206",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Bolton Wanderers",
+   "path": "logos/england/Bolton_Wanderers.svg",
+   "sha": "6f6711c80813474eec64a3ccc7d2256eecf7ec6c",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Accrington Stanley",
+   "path": "logos/england/Accrington_Stanley.svg",
+   "sha": "750a29eea133c5984d051b30ab2248c49d3bc34a",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Gillingham FC",
+   "path": "logos/england/Gillingham.svg",
+   "sha": "f8836b54da246c4686127063828bca507fd19b4c",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Bristol Rovers",
+   "path": "logos/england/Bristol_Rovers.svg",
+   "sha": "700c6e9cb505c64ddeb3ea19a75c21114355f31a",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Harrogate Town",
+   "path": "logos/england/Harrogate_Town.svg",
+   "sha": "2efef2041a554082ec64abdbdbe1beed9a722ae7",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Cambridge United",
+   "path": "logos/england/Cambridge_United.svg",
+   "sha": "6d63ca06250893869bc00ef9d88626f04f6cfa50",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Cheltenham Town",
+   "path": "logos/england/Cheltenham_Town.svg",
+   "sha": "9c388857e7517a1e5d08927025326d8caed01314",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Colchester United",
+   "path": "logos/england/Colchester_United.svg",
+   "sha": "da763deccee3202efeb9260167ed7e0ddd9e62f4",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Tranmere Rovers",
+   "path": "logos/england/Tranmere_Rovers.svg",
+   "sha": "f6e3ce2bb16413f191eba5280e172331d29016c1",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Barnet FC",
+   "path": "logos/england/Barnet.svg",
+   "sha": "8fc9ff1035e6721c21d452bb53fd7804f71a2803",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Fleetwood Town",
+   "path": "logos/england/Fleetwood_Town.svg",
+   "sha": "43be7dd5841a3227557addd878baddc9f0bd69ce",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Chesterfield FC",
+   "path": "logos/england/Chesterfield.svg",
+   "sha": "228cd7aed505bebff2a05ed7c933291f4e8f6d41",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Barrow AFC",
+   "path": "logos/england/Barrow_AFC.svg",
+   "sha": "76c1fdc1ef4f16397a8f0f7fa4beae7fa3c93810",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Grimsby Town",
+   "path": "logos/england/Grimsby_Town.svg",
+   "sha": "0806190c66df65d1183da702b25ffeeff9231d62",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Crawley Town",
+   "path": "logos/england/Crawley_Town.svg",
+   "sha": "3e84d62a115d2a1a554ae47df3528c5ecb22bfc9",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Milton Keynes Dons",
+   "path": "logos/england/Milton_Keynes_Dons.svg",
+   "sha": "53574698f68274a2bd5e93c9d84f693a87383200",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Oldham Athletic",
+   "path": "logos/england/Oldham_Athletic.svg",
+   "sha": "97e4ae710b5b91b6e5c7e3f7db3efaa52cf4aeb6",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Newport County",
+   "path": "logos/england/Newport_County.svg",
+   "sha": "0ef93328b273b10c7cca514df243496fee1ec92e",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Notts County",
+   "path": "logos/england/Notts_County.svg",
+   "sha": "00071ef4fd41ae56756beab7b0a969f42270db3f",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Salford City",
+   "path": "logos/england/Salford_City.svg",
+   "sha": "bbfd037bf4253f5687194a03cbf0ee901223f689",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Crewe Alexandra",
+   "path": "logos/england/Crewe_Alexandra.svg",
+   "sha": "0a0394985d567c74214fc4b98657f0f4107e85c9",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Shrewsbury Town",
+   "path": "logos/england/Shrewsbury_Town.svg",
+   "sha": "e3c76aab43f2d422de2fb821b9a2b8f225702533",
+   "method": "exact"
+  },
+  {
+   "country": "England",
+   "name": "Bromley FC",
+   "path": "logos/england/Bromley.svg",
+   "sha": "e5404768b1266ad3bc23d53900b369cb93cb0576",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Walsall FC",
+   "path": "logos/england/Walsall.svg",
+   "sha": "3feddcd2f941a6c4f7dad9f6ba55ec7258ea6a8f",
+   "method": "normalized"
+  },
+  {
+   "country": "England",
+   "name": "Swindon Town",
+   "path": "logos/england/Swindon_Town.svg",
+   "sha": "b63aad70bbc03e2d718e22907d6f91371918e07e",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "FC Bayern München",
+   "path": "logos/germany/Bayern_München.svg",
+   "sha": "c0fc8a0c829cfe7f6203b4311a7d1f2341003208",
+   "method": "normalized"
+  },
+  {
+   "country": "Deutschland",
+   "name": "RB Leipzig",
+   "path": "logos/germany/RB_Leipzig.svg",
+   "sha": "3b0b8d81f5691f7fea8801ab5a6da18d4561db63",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Eintracht Frankfurt",
+   "path": "logos/germany/Eintracht_Frankfurt.svg",
+   "sha": "27f7511dc0eb80079101e25474d0aa7a643fa56a",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "SV Werder Bremen",
+   "path": "logos/germany/Werder_Bremen.svg",
+   "sha": "7a51a9ad5f911fa725468b1b2c64d431295b7e35",
+   "method": "normalized"
+  },
+  {
+   "country": "Deutschland",
+   "name": "TSG 1899 Hoffenheim",
+   "path": "logos/germany/Hoffenheim.svg",
+   "sha": "cc8f2d0750744560e898a3b57104a6f5b288c102",
+   "method": "normalized"
+  },
+  {
+   "country": "Deutschland",
+   "name": "SC Freiburg",
+   "path": "logos/germany/Freiburg.svg",
+   "sha": "015d023de9d08b70253a965fb851ddbc8f81caa0",
+   "method": "normalized"
+  },
+  {
+   "country": "Deutschland",
+   "name": "FC Augsburg",
+   "path": "logos/germany/Augsburg.svg",
+   "sha": "34180fae280e9f86c7039ecec48227efb2d988cc",
+   "method": "normalized"
+  },
+  {
+   "country": "Deutschland",
+   "name": "1. FC Union Berlin",
+   "path": "logos/germany/Union_Berlin.svg",
+   "sha": "9cbb283e70faad9059c9626d2a2e5a22c645df71",
+   "method": "normalized"
+  },
+  {
+   "country": "Deutschland",
+   "name": "VfB Stuttgart",
+   "path": "logos/germany/VfB_Stuttgart.svg",
+   "sha": "825847f5011b036c0dbdf02a873ef7e1e76ddb0f",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "1. FC Heidenheim 1846",
+   "path": "logos/germany/FC_Heidenheim.svg",
+   "sha": "3ca55adb7f015577e4d7e02a12b846faeb5d5d40",
+   "method": "normalized"
+  },
+  {
+   "country": "Deutschland",
+   "name": "VfL Wolfsburg",
+   "path": "logos/germany/Wolfsburg.svg",
+   "sha": "21deba6ebeec1d3849f3cba7621fa14c6a3006dd",
+   "method": "normalized"
+  },
+  {
+   "country": "Deutschland",
+   "name": "FC St. Pauli 1910",
+   "path": "logos/germany/St_Pauli.svg",
+   "sha": "35e363fe27154c3386933086b6da1227ef1d99d0",
+   "method": "normalized"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Borussia Dortmund",
+   "path": "logos/germany/Borussia_Dortmund.svg",
+   "sha": "0d7aae80bc558f55a458d7042c58b580ea647ef3",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Borussia Mönchengladbach",
+   "path": "logos/germany/Borussia_Mönchengladbach.svg",
+   "sha": "b8b76a6c0e2bf35277a970c2f17dcdf9856a2fb1",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Hamburger SV",
+   "path": "logos/germany/Hamburger_SV.svg",
+   "sha": "93e3f7088054d82ea0a4619a8bf59dc5481236fb",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "FC Schalke 04",
+   "path": "logos/germany/Schalke_04.svg",
+   "sha": "2cffdee5431afcd844bf7f21c06f6163e370e078",
+   "method": "normalized"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Hertha BSC",
+   "path": "logos/germany/Hertha_BSC.svg",
+   "sha": "c116ec394ce1e7d2cadfa085915ea9d3fd3bbe48",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "1. FC Nürnberg",
+   "path": "logos/germany/FC_Nürnberg.svg",
+   "sha": "d2bce98203219ac5ff38b9577da53cbc44ce02cc",
+   "method": "normalized"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Holstein Kiel",
+   "path": "logos/germany/Holstein_Kiel.svg",
+   "sha": "c3d43e8e9fcf7212a5b8e027fc25ed576566d0d7",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Karlsruher SC",
+   "path": "logos/germany/Karlsruher_SC.svg",
+   "sha": "1d8ef53986ccffba80359b4fc7b8a7da2b7e379a",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Preußen Münster",
+   "path": "logos/germany/Preußen_Münster.svg",
+   "sha": "e99b516092f5df10a7c79f0966a2fd2bda4a079e",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "SV Darmstadt 98",
+   "path": "logos/germany/SV_Darmstadt_98.svg",
+   "sha": "c98dd7de8ce533d5fc99263b18b1b8be59aec55f",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "VfL Bochum",
+   "path": "logos/germany/VfL_Bochum.svg",
+   "sha": "38190f9cc03cf2f22c0156f43bac4783ca177f05",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Arminia Bielefeld",
+   "path": "logos/germany/Arminia_Bielefeld.svg",
+   "sha": "e9eda3c54e53c9ed7c7d8ec2c2b8aefaa43cfdd0",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Fortuna Düsseldorf",
+   "path": "logos/germany/Fortuna_Düsseldorf.svg",
+   "sha": "29eb7b554ee99cf9399cba1d0612558994512912",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "1. FC Magdeburg",
+   "path": "logos/germany/1._FC_Magdeburg.svg",
+   "sha": "a1523aaabae524f372b179d29a7f969925e7a155",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Eintracht Braunschweig",
+   "path": "logos/germany/Eintracht_Braunschweig.svg",
+   "sha": "190cc5a1f48eef3e5045cc0e1477139aa710ba27",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Hannover 96",
+   "path": "logos/germany/Hannover_96.svg",
+   "sha": "73dfcd5789fd3b71cdc4187f78f2d5944d3930a3",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "1. FC Kaiserslautern",
+   "path": "logos/germany/FC_Kaiserslautern.svg",
+   "sha": "fdd287d419f1fa040a96b6dfa43e0b4b7bf69ce8",
+   "method": "normalized"
+  },
+  {
+   "country": "Deutschland",
+   "name": "SpVgg Greuther Fürth",
+   "path": "logos/germany/SpVgg_Greuther_Fürth.svg",
+   "sha": "0ab2449e84023559353fdf9c5724e7c137a28ce0",
+   "method": "exact"
+  },
+  {
+   "country": "Deutschland",
+   "name": "Dynamo Dresden",
+   "path": "logos/germany/Dynamo_Dresden.svg",
+   "sha": "e305c7e4ddfcd8eb491823bf69f5972d3f130c66",
+   "method": "exact"
+  },
+  {
+   "country": "Spanien",
+   "name": "Girona FC",
+   "path": "logos/spain/Girona.svg",
+   "sha": "0fdb9a60802c67412ccbf1c02a838c6a4523f7cd",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Villarreal CF",
+   "path": "logos/spain/Villarreal.svg",
+   "sha": "5f63b72efa934988fa52a939237c227690e0d9d0",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "RCD Mallorca",
+   "path": "logos/spain/Mallorca.svg",
+   "sha": "26a1c7dcffad5f76c467141c1fc1d33045930f06",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "FC Barcelona",
+   "path": "logos/spain/Barcelona.svg",
+   "sha": "6a3f91ba246425fdd18a0283b566d00ce200b84f",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Deportivo Alavés",
+   "path": "logos/spain/Deportivo_Alavés.svg",
+   "sha": "7f13565a6f5f9a86d7e42080728c3bc571570ee2",
+   "method": "exact"
+  },
+  {
+   "country": "Spanien",
+   "name": "Levante UD",
+   "path": "logos/spain/Levante.svg",
+   "sha": "f69a359ac0bed9e3aa7c7ace1d95bdbbe452f3e1",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Valencia CF",
+   "path": "logos/spain/Valencia.svg",
+   "sha": "bbc71f1552644f1f4a0251900a42869833b8ffac",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Real Sociedad de Fútbol",
+   "path": "logos/spain/Real_Sociedad.svg",
+   "sha": "de8bc8e1d3b1945f99c34e181363658043c6a47c",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Getafe CF",
+   "path": "logos/spain/Getafe.svg",
+   "sha": "a396ffef9d033c54cdb4c8a7aa21585a32b6c2b1",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Sevilla FC",
+   "path": "logos/spain/Sevilla.svg",
+   "sha": "72f78afcf0e5c2f964fa127f7b73d13bbad3ffe2",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Club Atlético de Madrid",
+   "path": "logos/spain/Atletico_Madrid.svg",
+   "sha": "a62892a7def82850082775227e4d37be7de52a6c",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Elche CF",
+   "path": "logos/spain/Elche.svg",
+   "sha": "a45e147ac1cd74de35057b95caad3436355659f4",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Real Madrid CF",
+   "path": "logos/spain/Real_Madrid.svg",
+   "sha": "fc2dfec81bfbfe4e9bf6504cc5e563b31a59abf7",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "CA Osasuna",
+   "path": "logos/spain/Osasuna.svg",
+   "sha": "1b5bf5ee95656c56dc3100d4a68bfec6211d0447",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Burgos CF",
+   "path": "logos/spain/Burgos_CF.svg",
+   "sha": "57aab6b0ef0d4eedcdcba2c1cebfe266c2158d83",
+   "method": "exact"
+  },
+  {
+   "country": "Spanien",
+   "name": "Cultural Leonesa",
+   "path": "logos/spain/Cultural_Leonesa.svg",
+   "sha": "01e9fcd74d4d09b2df58815bf10422e6bdab28c2",
+   "method": "exact"
+  },
+  {
+   "country": "Spanien",
+   "name": "Real Valladolid",
+   "path": "logos/spain/Real_Valladolid.svg",
+   "sha": "38c79023d116dfda4e0e34b43679bdc0bb54da69",
+   "method": "exact"
+  },
+  {
+   "country": "Spanien",
+   "name": "Racing Santander",
+   "path": "logos/spain/Racing_Santander.svg",
+   "sha": "3815f2e332eb1acad0c35ee73a04c22d8e82b1bb",
+   "method": "exact"
+  },
+  {
+   "country": "Spanien",
+   "name": "CD Castellón",
+   "path": "logos/spain/Castellón.svg",
+   "sha": "4026f9385eb6296391e80ddb70db33e628acbb75",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Málaga CF",
+   "path": "logos/spain/Málaga.svg",
+   "sha": "b5ed49a6eafbdefe613ceb7eb724ef24bbbf518c",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "SD Eibar",
+   "path": "logos/spain/Eibar.svg",
+   "sha": "0a8e13c7aaa1b00c325a9ff2297fd7dd5ff0d2bb",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Granada CF",
+   "path": "logos/spain/Granada.svg",
+   "sha": "4bf96388faf194ba382e7f03f06692e99b385f60",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Deportivo La Coruña",
+   "path": "logos/spain/Deportivo_La_Coruña.svg",
+   "sha": "f15931d7b6dde65320ce92507743ce0219ad4c76",
+   "method": "exact"
+  },
+  {
+   "country": "Spanien",
+   "name": "Real Zaragoza",
+   "path": "logos/spain/Real_Zaragoza.svg",
+   "sha": "39bc7804bd4ee8066299deb0122bb56fa5f28c60",
+   "method": "exact"
+  },
+  {
+   "country": "Spanien",
+   "name": "Cádiz CF",
+   "path": "logos/spain/Cádiz_CF.svg",
+   "sha": "5d2f6d393d526875047c223dd6be36cd267adcd3",
+   "method": "exact"
+  },
+  {
+   "country": "Spanien",
+   "name": "CD Mirandés",
+   "path": "logos/spain/Mirandés.svg",
+   "sha": "b9afab61655f3a9b22695794d9d399d8b1ff1803",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "SD Huesca",
+   "path": "logos/spain/Huesca.svg",
+   "sha": "8003fb16867e5020e3714f98dba47928d61ee18f",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "CD Leganés",
+   "path": "logos/spain/Leganés.svg",
+   "sha": "336b8e2aba0f4bcf22b2aecc3c549b5127c18ebf",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "UD Las Palmas",
+   "path": "logos/spain/Las_Palmas.svg",
+   "sha": "81a30425776c15ebc77a685eb6678f309a1501f6",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "FC Andorra",
+   "path": "logos/spain/FC_Andorra.svg",
+   "sha": "4794e590758f95dbb59f019eaba077834c6a3a70",
+   "method": "exact"
+  },
+  {
+   "country": "Spanien",
+   "name": "Sporting Gijón",
+   "path": "logos/spain/Sporting_Gijón.svg",
+   "sha": "6021afc9fa952f67bec936323c1a6ea77023734d",
+   "method": "exact"
+  },
+  {
+   "country": "Spanien",
+   "name": "Córdoba CF",
+   "path": "logos/spain/Córdoba.svg",
+   "sha": "d214b34728e32c50462fd28f785bcc8aee9fb7df",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "UD Almería",
+   "path": "logos/spain/Almería.svg",
+   "sha": "ff537edd8b8d725fe137b09816bc8080844a6637",
+   "method": "normalized"
+  },
+  {
+   "country": "Spanien",
+   "name": "Albacete",
+   "path": "logos/spain/Albacete.svg",
+   "sha": "3bef19ecb624577744f80cf239d9c898c0c58d84",
+   "method": "exact"
+  },
+  {
+   "country": "Italien",
+   "name": "US Lecce",
+   "path": "logos/italy/Lecce.svg",
+   "sha": "77fb956b7e2b91e3dbefb37dc932117c294a1275",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "US Sassuolo Calcio",
+   "path": "logos/italy/Sassuolo.svg",
+   "sha": "b67f1c7b763d7aff1ee4b79380a82ae05ef17941",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "SSC Napoli",
+   "path": "logos/italy/Napoli.svg",
+   "sha": "50288eea240439970413c2a50499dd7ca7742206",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "AC Milan",
+   "path": "logos/italy/Milan.svg",
+   "sha": "2dc4bef8f4d5ee2abaa4c8363a09cd73800b68d0",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "US Cremonese",
+   "path": "logos/italy/Cremonese.svg",
+   "sha": "b5fde6cf4da3c2af35c635d0cdc6300550ebfbce",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "AS Roma",
+   "path": "logos/italy/AS_Roma.svg",
+   "sha": "803d8b300d7f9b285f1aa4e89bd32bfcd80674d9",
+   "method": "exact"
+  },
+  {
+   "country": "Italien",
+   "name": "Bologna FC 1909",
+   "path": "logos/italy/Bologna.svg",
+   "sha": "4a8faead3623ad75edf6f50d3ccbf0ba12989856",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Cagliari Calcio",
+   "path": "logos/italy/Cagliari.svg",
+   "sha": "7352131509e3d3430550eba414650b8fc40c4db1",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Como 1907",
+   "path": "logos/italy/Como_1907.svg",
+   "sha": "7466baf1c434dabdf1bf4fa1ad0d3891d6179801",
+   "method": "exact"
+  },
+  {
+   "country": "Italien",
+   "name": "SS Lazio",
+   "path": "logos/italy/Lazio.svg",
+   "sha": "007127ff05c7f740198d35bcc9d0e9f42acbde5f",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Atalanta BC",
+   "path": "logos/italy/Atalanta.svg",
+   "sha": "45a841855a653fbd327990662043baeb84941156",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "AC Pisa 1909",
+   "path": "logos/italy/Pisa.svg",
+   "sha": "1db647be3b82ebac37b855edef61fde43e8aecf2",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Juventus FC",
+   "path": "logos/italy/Juventus.svg",
+   "sha": "8b2a9efbedee26688920fc4fc982a678024939d6",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Parma Calcio 1913",
+   "path": "logos/italy/Parma.svg",
+   "sha": "104df817f9d18691feca57122149bbc51e1c226b",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Udinese Calcio",
+   "path": "logos/italy/Udinese.svg",
+   "sha": "07037bc36d5be21dc216c455b40a6cfa460ded0c",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Hellas Verona FC",
+   "path": "logos/italy/Hellas_Verona.svg",
+   "sha": "9398e246b5c10da1eaa253c44913924d37ebb777",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Torino FC",
+   "path": "logos/italy/Torino.svg",
+   "sha": "896e35ab3626a760087a24e9d8d224ccb0224fc0",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Cesena FC",
+   "path": "logos/italy/Cesena_FC.svg",
+   "sha": "8e1a208675f60921f013d6c9b9e7e7b4cbc743df",
+   "method": "exact"
+  },
+  {
+   "country": "Italien",
+   "name": "Empoli FC",
+   "path": "logos/italy/Empoli.svg",
+   "sha": "a975e9cd7d28fc8e4889a36476fd12851b494e08",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Calcio Padova",
+   "path": "logos/italy/Padova.svg",
+   "sha": "ee2f1b4283387573e3e1d6652521be79b0840e3f",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Virtus Entella",
+   "path": "logos/italy/Virtus_Entella.svg",
+   "sha": "13ca01c6ad5ba35841acee447479abc69578dfab",
+   "method": "exact"
+  },
+  {
+   "country": "Italien",
+   "name": "Juve Stabia",
+   "path": "logos/italy/Juve_Stabia.svg",
+   "sha": "d772e10c6debbd201a6d8ebe42a24c9d1a1fdd74",
+   "method": "exact"
+  },
+  {
+   "country": "Italien",
+   "name": "AC Monza",
+   "path": "logos/italy/AC_Monza.svg",
+   "sha": "3c31e201d3c275c5f36d33bc5b04194e7ce9158e",
+   "method": "exact"
+  },
+  {
+   "country": "Italien",
+   "name": "Palermo FC",
+   "path": "logos/italy/Palermo.svg",
+   "sha": "e92ecaf6f01d9ccf3f82a6938afc0280e9e9a72a",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "AC Reggiana 1919",
+   "path": "logos/italy/Reggiana.svg",
+   "sha": "9e6075220178032d002cbb55446c9cf8ddb97e15",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Spezia Calcio",
+   "path": "logos/italy/Spezia.svg",
+   "sha": "b0df6038fb3a71ca02a2badb206af201479c8951",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Carrarese Calcio",
+   "path": "logos/italy/Carrarese_Calcio.svg",
+   "sha": "6bf4120426b475114512fd7aaf11737ff6a43e73",
+   "method": "exact"
+  },
+  {
+   "country": "Italien",
+   "name": "Venezia FC",
+   "path": "logos/italy/Venezia.svg",
+   "sha": "349ebabc791cec47075ef1fd004a82c6a17213b0",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "SSC Bari",
+   "path": "logos/italy/Bari.svg",
+   "sha": "7c72aa4a36c579a443dd847200f9c736c386f6d4",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "US Catanzaro",
+   "path": "logos/italy/Catanzaro.svg",
+   "sha": "413b82513f46d310e73e3669d22f2a6a9eb51465",
+   "method": "normalized"
+  },
+  {
+   "country": "Italien",
+   "name": "Frosinone Calcio",
+   "path": "logos/italy/Frosinone_Calcio.svg",
+   "sha": "91a3de1a0a100ee64c92de50d01f921545d035f5",
+   "method": "exact"
+  },
+  {
+   "country": "Italien",
+   "name": "Sampdoria",
+   "path": "logos/italy/Sampdoria.svg",
+   "sha": "7bb3d2e1b62539b65de5bf7e16fefe13c4151267",
+   "method": "exact"
+  },
+  {
+   "country": "Italien",
+   "name": "Modena FC",
+   "path": "logos/italy/Modena.svg",
+   "sha": "f2073496116774ea729bbb3b1571d6696efcb8d6",
+   "method": "normalized"
+  },
+  {
+   "country": "Frankreich",
+   "name": "Olympique Lyonnais",
+   "path": "logos/france/Olympique_Lyonnais.svg",
+   "sha": "b8f755c1ea5afbbce8db499738633f00b4bb8088",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "AS Monaco FC",
+   "path": "logos/france/AS_Monaco.svg",
+   "sha": "c95ef076f79a561aca2168c2c7de1f285e47a23d",
+   "method": "normalized"
+  },
+  {
+   "country": "Frankreich",
+   "name": "Le Havre AC",
+   "path": "logos/france/Le_Havre_AC.svg",
+   "sha": "3bfe7bf1865fec9a8232dacacc62f87edb8396cd",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "Toulouse FC",
+   "path": "logos/france/Toulouse.svg",
+   "sha": "ea90ba9fd0e22ff1a357156b6f41e39170ce3a49",
+   "method": "normalized"
+  },
+  {
+   "country": "Frankreich",
+   "name": "FC Lorient",
+   "path": "logos/france/Lorient_FC.svg",
+   "sha": "a00efc8458d9f538b54692843d60f4f082d61714",
+   "method": "normalized"
+  },
+  {
+   "country": "Frankreich",
+   "name": "FC Metz",
+   "path": "logos/france/FC_Metz.svg",
+   "sha": "86a3d309e496b2524318c116db5f2e1bdc2fc943",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "RC Strasbourg Alsace",
+   "path": "logos/france/RC_Strasbourg_Alsace.svg",
+   "sha": "983ef60e522258157c3e71cf2b8594f8481572a0",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "Paris FC",
+   "path": "logos/france/Paris_FC.svg",
+   "sha": "847bb63d50fb9ad7ce42780321d72931c1fc378d",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "FC Nantes",
+   "path": "logos/france/Nantes.svg",
+   "sha": "58e73b040bd5b104fa8a7f84c9ad412d44bf0209",
+   "method": "normalized"
+  },
+  {
+   "country": "Frankreich",
+   "name": "EA Guingamp",
+   "path": "logos/france/EA_Guingamp.svg",
+   "sha": "8c8a21f7c6e186ae5463ca76498fd0f1ebd5e6ce",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "Le Mans FC",
+   "path": "logos/france/Le_Mans_FC.svg",
+   "sha": "09861b0491bac9767c2277fea180de30134af88d",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "Grenoble Foot 38",
+   "path": "logos/france/Grenoble_Foot_38.svg",
+   "sha": "1a4b5870d42a9d921cf74408a94a723b8366277b",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "Pau FC",
+   "path": "logos/france/Pau_FC.svg",
+   "sha": "8168c0e2fdd7ddd067cf4fabd70f22ecf7105762",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "FC Annecy",
+   "path": "logos/france/Annecy.svg",
+   "sha": "7947edbbb16c5a62402532697e4c409444193192",
+   "method": "normalized"
+  },
+  {
+   "country": "Frankreich",
+   "name": "Red Star FC",
+   "path": "logos/france/Red_Star_FC.svg",
+   "sha": "aa244d5bf94e564d5eb36613b5ff9eddc0eb02fa",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "Rodez AF",
+   "path": "logos/france/Rodez_AF.svg",
+   "sha": "18b26ffdb3b96cbdcbcded02a6fb4c2fbd728dc3",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "AS Nancy Lorraine",
+   "path": "logos/france/Nancy_Lorraine.svg",
+   "sha": "f6178d78734f806c6d995c3ef3519043f6dbc355",
+   "method": "normalized"
+  },
+  {
+   "country": "Frankreich",
+   "name": "Stade Lavallois",
+   "path": "logos/france/Stade_Lavallois.svg",
+   "sha": "889764cb05ca543c35993fe4c0a314a71e6f2dfa",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "AS Saint-Étienne",
+   "path": "logos/france/AS_Saint-Étienne.svg",
+   "sha": "7491895d56e4936bd7a5c05ab74b9fd61b932ae9",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "Amiens SC",
+   "path": "logos/france/Amiens_SC.svg",
+   "sha": "4c6c86dbfde59eccc0fb5a015227630fb28cd911",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "Stade de Reims",
+   "path": "logos/france/Stade_de_Reims.svg",
+   "sha": "4674930f21e26267fb304affe1715ba77f53af73",
+   "method": "exact"
+  },
+  {
+   "country": "Frankreich",
+   "name": "US Boulogne",
+   "path": "logos/france/Boulogne.svg",
+   "sha": "0e38bbef3f4ee7bff3f6452d939abd7ece82bc72",
+   "method": "normalized"
+  },
+  {
+   "country": "Frankreich",
+   "name": "SC Bastia",
+   "path": "logos/france/SC_Bastia.svg",
+   "sha": "c0216f7e132dbb745fb9b3aa170b340eee722558",
+   "method": "exact"
+  },
+  {
+   "country": "Belgien",
+   "name": "Royal Antwerp FC",
+   "path": "logos/belgium/Royal_Antwerp_FC.svg",
+   "sha": "504a675a2411de3eeaa775c8495c4499a4feefb3",
+   "method": "exact"
+  },
+  {
+   "country": "Belgien",
+   "name": "Union Saint-Gilloise",
+   "path": "logos/belgium/Union_Saint-Gilloise.svg",
+   "sha": "219cc7c6fd75869e01a972fb348b13e3dbb80285",
+   "method": "exact"
+  },
+  {
+   "country": "Belgien",
+   "name": "FCV Dender EH",
+   "path": "logos/belgium/FCV_Dender_EH.svg",
+   "sha": "0542aa82d0a27d76c62babee0967d20b831d49d1",
+   "method": "exact"
+  },
+  {
+   "country": "Belgien",
+   "name": "SV Zulte Waregem",
+   "path": "logos/belgium/Zulte_Waregem.svg",
+   "sha": "fbe5df21f86bdd9873c3986487ab46c91736cc64",
+   "method": "normalized"
+  },
+  {
+   "country": "Belgien",
+   "name": "KV Mechelen",
+   "path": "logos/belgium/KV_Mechelen.svg",
+   "sha": "29d682cb2f3dad44194a653f64b3b3213e69c9ef",
+   "method": "exact"
+  },
+  {
+   "country": "Belgien",
+   "name": "RAAL La Louviére",
+   "path": "logos/belgium/RAAL_La_Louvière.svg",
+   "sha": "fe6413befdb15b90320c64f73414ad691d9a9014",
+   "method": "exact"
+  },
+  {
+   "country": "Belgien",
+   "name": "Standard Liège",
+   "path": "logos/belgium/Standard_Liège.svg",
+   "sha": "ecf249cf9dcf6b436ad3ff1b43e5bf087650440d",
+   "method": "exact"
+  },
+  {
+   "country": "Belgien",
+   "name": "RSC Anderlecht",
+   "path": "logos/belgium/RSC_Anderlecht.svg",
+   "sha": "92b443fad029a0624d4d728113f6f8dc8d23e01e",
+   "method": "exact"
+  },
+  {
+   "country": "Belgien",
+   "name": "KVC Westerlo",
+   "path": "logos/belgium/KVC_Westerlo.svg",
+   "sha": "b0e15d54fc1827e804ef61deeac4029012820421",
+   "method": "exact"
+  },
+  {
+   "country": "Belgien",
+   "name": "Oud-Heverlee Leuven",
+   "path": "logos/belgium/Oud-Heverlee_Leuven.svg",
+   "sha": "feec11b892be73e5d8bd265c6c9a4f10ef09da6c",
+   "method": "exact"
+  },
+  {
+   "country": "Belgien",
+   "name": "Club Brugge KV",
+   "path": "logos/belgium/Club_Brugge.svg",
+   "sha": "3c7f2674190ff180d0f8c4bbe1b936b6ded3c323",
+   "method": "normalized"
+  },
+  {
+   "country": "Belgien",
+   "name": "KRC Genk",
+   "path": "logos/belgium/KRC_Genk.svg",
+   "sha": "dfde7dc20fbdc6c2b1e18b94ed56bbd24f6001b5",
+   "method": "exact"
+  },
+  {
+   "country": "Belgien",
+   "name": "Sint-Truidense VV",
+   "path": "logos/belgium/Sint-Truidense_VV.svg",
+   "sha": "8b5d7f7c0c3dc701ad06456346caed30a266a870",
+   "method": "exact"
+  },
+  {
+   "country": "Belgien",
+   "name": "KAA Gent",
+   "path": "logos/belgium/KAA_Gent.svg",
+   "sha": "fc93f9aeecb65a1588caab57f6d8ef4c126c897c",
+   "method": "exact"
+  },
+  {
+   "country": "Portugal",
+   "name": "Casa Pia AC",
+   "path": "logos/portugal/Casa_Pia_AC.svg",
+   "sha": "44c2a49aec6864e4bee78619e2ef3a6226660d88",
+   "method": "exact"
+  },
+  {
+   "country": "Portugal",
+   "name": "Gil Vicente FC",
+   "path": "logos/portugal/Gil_Vicente.svg",
+   "sha": "b5ac62021fb8708ca480f0986fb4f0cca8feda0a",
+   "method": "normalized"
+  },
+  {
+   "country": "Portugal",
+   "name": "FC Arouca",
+   "path": "logos/portugal/Arouca.svg",
+   "sha": "ab991a2c6fc6a96a4cb64a1a6e60748d3bd6b281",
+   "method": "normalized"
+  },
+  {
+   "country": "Portugal",
+   "name": "FC Famalicão",
+   "path": "logos/portugal/Famalicao.svg",
+   "sha": "4c823a4a09f2c247800f3e3abe30a4141e2feb71",
+   "method": "normalized"
+  },
+  {
+   "country": "Portugal",
+   "name": "CD Santa Clara",
+   "path": "logos/portugal/Santa_Clara.svg",
+   "sha": "cc4182f6d5c20da7d34e1b2b7bc09e740a05e00a",
+   "method": "normalized"
+  },
+  {
+   "country": "Portugal",
+   "name": "CD Tondela",
+   "path": "logos/portugal/Tondela.svg",
+   "sha": "413927b041a2cd143056a93830d0ef29352be442",
+   "method": "normalized"
+  },
+  {
+   "country": "Portugal",
+   "name": "Moreirense FC",
+   "path": "logos/portugal/Moreirense.svg",
+   "sha": "d7aae7ecdbf340fa165ed736cd976cfd12a4fea0",
+   "method": "normalized"
+  },
+  {
+   "country": "Portugal",
+   "name": "FC Alverca",
+   "path": "logos/portugal/Alverca.svg",
+   "sha": "cdc36256433a36dc0e2cc05218eeb41f65359c4c",
+   "method": "normalized"
+  },
+  {
+   "country": "Portugal",
+   "name": "CF Estrela da Amadora",
+   "path": "logos/portugal/Estrela_da_Amadora.svg",
+   "sha": "41e360d3290392ecdbb99218a03705321fed4776",
+   "method": "normalized"
+  },
+  {
+   "country": "Portugal",
+   "name": "FC Porto",
+   "path": "logos/portugal/FC_Porto.svg",
+   "sha": "8a2932066a62bbd55bc4fefa81cd9d004b30996d",
+   "method": "exact"
+  },
+  {
+   "country": "Portugal",
+   "name": "Vitória Guimarães",
+   "path": "logos/portugal/Vitória_de_Guimarães.svg",
+   "sha": "d2770518217621122778190410635ec2ad8ac354",
+   "method": "normalized"
+  },
+  {
+   "country": "Portugal",
+   "name": "Rio Ave FC",
+   "path": "logos/portugal/Rio_Ave.svg",
+   "sha": "f6155207c710a751dcbb886894936acf67c2106a",
+   "method": "normalized"
+  },
+  {
+   "country": "Niederlande",
+   "name": "Fortuna Sittard",
+   "path": "logos/netherlands/Fortuna_Sittard.svg",
+   "sha": "16ea8c2ee36a84ed6f18d1f6ba556d9d96b77c3b",
+   "method": "exact"
+  },
+  {
+   "country": "Niederlande",
+   "name": "Go Ahead Eagles",
+   "path": "logos/netherlands/Go_Ahead_Eagles.svg",
+   "sha": "7c6f5f6807f041e0b17e848fea0847df390dc4f0",
+   "method": "exact"
+  },
+  {
+   "country": "Niederlande",
+   "name": "NAC Breda",
+   "path": "logos/netherlands/NAC_Breda.svg",
+   "sha": "bb14572f7c5cad8e59ca195dd239cb8f16bcbfa8",
+   "method": "exact"
+  },
+  {
+   "country": "Niederlande",
+   "name": "SC Heerenveen",
+   "path": "logos/netherlands/sc_Heerenveen.svg",
+   "sha": "c2bf5eff34ac04fc62791f1fd5667c997d31480d",
+   "method": "exact"
+  },
+  {
+   "country": "Niederlande",
+   "name": "FC Volendam",
+   "path": "logos/netherlands/Volendam.svg",
+   "sha": "4bb13fcb6a63e79cc371a4e327f71fd7456eb535",
+   "method": "normalized"
+  },
+  {
+   "country": "Niederlande",
+   "name": "Sparta Rotterdam",
+   "path": "logos/netherlands/Sparta_Rotterdam.svg",
+   "sha": "61f579e8640dbfdbc2747ef9425e3e3013e85b75",
+   "method": "exact"
+  },
+  {
+   "country": "Niederlande",
+   "name": "PEC Zwolle",
+   "path": "logos/netherlands/PEC_Zwolle.svg",
+   "sha": "642983f12b3fe584c7f92fd00a023db8246e7077",
+   "method": "exact"
+  },
+  {
+   "country": "Niederlande",
+   "name": "AFC Ajax",
+   "path": "logos/netherlands/Ajax.svg",
+   "sha": "6108b3c1a17f4dc76b32168d0b1298705a3ff2b0",
+   "method": "normalized"
+  },
+  {
+   "country": "Niederlande",
+   "name": "Telstar 1963",
+   "path": "logos/netherlands/Telstar.svg",
+   "sha": "8ee712fdee0da0ccd641902171514ce0de538bfb",
+   "method": "normalized"
+  },
+  {
+   "country": "Niederlande",
+   "name": "FC Groningen",
+   "path": "logos/netherlands/FC_Groningen.svg",
+   "sha": "74c44b19224dc4ee2a790d7458461901c9545841",
+   "method": "exact"
+  },
+  {
+   "country": "Niederlande",
+   "name": "FC Utrecht",
+   "path": "logos/netherlands/FC_Utrecht.svg",
+   "sha": "84200ae8d44af3ee1c0a1b4ab608d1b2ff2810af",
+   "method": "exact"
+  },
+  {
+   "country": "Niederlande",
+   "name": "Heracles Almelo",
+   "path": "logos/netherlands/Heracles_Almelo.svg",
+   "sha": "6b0be90dc312437259186044b149cfc0e41ae57b",
+   "method": "exact"
+  },
+  {
+   "country": "Brasilien",
+   "name": "São Paulo FC",
+   "path": "logos/brazil/São_Paulo.svg",
+   "sha": "f010a00499a4571679f9cb48094f2e76cbc76769",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Cruzeiro EC",
+   "path": "logos/brazil/Cruzeiro.svg",
+   "sha": "ed6b10751487f347db34fa099cb5a69655ba9bca",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Mirassol FC",
+   "path": "logos/brazil/Mirassol.svg",
+   "sha": "4a51af0c519512a96a94699e756da6696ee3dff5",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Grêmio FBPA",
+   "path": "logos/brazil/Grêmio.svg",
+   "sha": "d2b0344b708a56d38656b3fed99136ee01ddb346",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Fortaleza EC",
+   "path": "logos/brazil/Fortaleza.svg",
+   "sha": "c76d7af167659ead1706c16aaee35404ac1d74b2",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Fluminense FC",
+   "path": "logos/brazil/Fluminense.svg",
+   "sha": "ff525ca6284a983ad6d213fd35ea2e2ab02a826d",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "EC Juventude",
+   "path": "logos/brazil/Juventude.svg",
+   "sha": "9091e0167319c69ae81c248303831c8faed72d2d",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "EC Vitória",
+   "path": "logos/brazil/Vitória.svg",
+   "sha": "b7a70d6cf585ca2fc961304fa9c7b1e93fc2eaad",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "CR Flamengo",
+   "path": "logos/brazil/Flamengo.svg",
+   "sha": "461938778f0386f5d5db234e640aeb176eb117fb",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "SC Internacional",
+   "path": "logos/brazil/Internacional.svg",
+   "sha": "d8d9eff6a0dd98b8497eb6174facc8d6ee2708a3",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Botafogo FR",
+   "path": "logos/brazil/Botafogo_FR.svg",
+   "sha": "b0051e8d3eb861b7da911d67ee9bc85cf1341f88",
+   "method": "exact"
+  },
+  {
+   "country": "Brasilien",
+   "name": "CR Vasco da Gama",
+   "path": "logos/brazil/Vasco_da_Gama.svg",
+   "sha": "1f1c32df3ec8df470a82a6a61fdc2f559d9c7d4a",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Santos FC",
+   "path": "logos/brazil/Santos_FC.svg",
+   "sha": "0a76bbddb03bda8fa0e418d3b27f97aff288823f",
+   "method": "exact"
+  },
+  {
+   "country": "Brasilien",
+   "name": "EC Bahia",
+   "path": "logos/brazil/Bahia.svg",
+   "sha": "040db49d9849a2c0ed58f32bbf64699f87a29a56",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "RB Bragantino",
+   "path": "logos/brazil/RB_Bragantino.svg",
+   "sha": "4cb75bfa0d1d7945760b8e7e60711fe1680ecb1c",
+   "method": "exact"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Ceará SC",
+   "path": "logos/brazil/Ceará.svg",
+   "sha": "d687b5f76968f46e5d5544be19455b35b719c8fe",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Goiás GO",
+   "path": "logos/brazil/Goiás.svg",
+   "sha": "96628bd15c18876c1adecea53095986d961f5e8a",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Amazonas FC AM",
+   "path": "logos/brazil/Amazonas.svg",
+   "sha": "a60094ec1b2369650179f296b1285d3492fe5fa9",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Paysandu PA",
+   "path": "logos/brazil/Paysandu.svg",
+   "sha": "76e97e42dd4a6d4da764fdee2198a2f1c0688745",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Athletico Paranaense",
+   "path": "logos/brazil/Athletico_Paranaense.svg",
+   "sha": "172a033a11451c6a455e3f914446aa11247a5c11",
+   "method": "exact"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Criciúma SC",
+   "path": "logos/brazil/Criciúma.svg",
+   "sha": "049236b5a4adeee56e61c6199cb219a8e9c0334e",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Operário Ferroviário PR",
+   "path": "logos/brazil/Operário_Ferroviário.svg",
+   "sha": "db68d6a412686deb74710a3e172ccb53d255cf0e",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Coritiba PR",
+   "path": "logos/brazil/Coritiba.svg",
+   "sha": "e590b986fdc68a343d16a36d1f58a7e93ab76923",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Vila Nova GO",
+   "path": "logos/brazil/Vila_Nova.svg",
+   "sha": "76439983d89056bf4173fa586ce8a7b97a3636b0",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Chapecoense",
+   "path": "logos/brazil/Chapecoense.svg",
+   "sha": "7f73def400ee91bf258eb68d2cb8a085b0efa573",
+   "method": "exact"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Botafogo SP",
+   "path": "logos/brazil/Botafogo_SP.svg",
+   "sha": "fd2b60d58faf821fb0e1d9ef652ec12d493126b2",
+   "method": "exact"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Ferroviária SP",
+   "path": "logos/brazil/Ferroviaria.svg",
+   "sha": "88b897ccf2a093264f8e2e4a7dc938a6993e01ea",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Volta Redonda RJ",
+   "path": "logos/brazil/Volta_Redonda.svg",
+   "sha": "7eb98cb1af99f7e563b7ebac3ba922b77681f3b6",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Cuiabá MT",
+   "path": "logos/brazil/Cuiabá.svg",
+   "sha": "9e83da072a61f749952cb29338cd17b336c81e92",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Avaí SC",
+   "path": "logos/brazil/Avai.svg",
+   "sha": "8375e796eac256373b6faa9d712b27f94d1c8737",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Grêmio Novorizontino SP",
+   "path": "logos/brazil/Grêmio_Novorizontino.svg",
+   "sha": "4a41614d194ec29f49af289778c2512040e622b9",
+   "method": "normalized"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Atlético Goianiense",
+   "path": "logos/brazil/Atlético_Goianiense.svg",
+   "sha": "789225bd6864a780d9903643a8bebf2b10eb1e12",
+   "method": "exact"
+  },
+  {
+   "country": "Brasilien",
+   "name": "Athletic MG",
+   "path": "logos/brazil/Athletic.svg",
+   "sha": "8fbb80ddaaba89c1c3b2d6f8dc21e5fdc8df58a5",
+   "method": "normalized"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Tigre",
+   "path": "logos/argentina/Tigre.svg",
+   "sha": "0159ef74c87fdc3b3d1059a1b1bab7a60cd42565",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Vélez Sarsfield",
+   "path": "logos/argentina/Vélez_Sarsfield.svg",
+   "sha": "34e832b46cca3045fea68ba562ce9a274b9803f8",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Godoy Cruz",
+   "path": "logos/argentina/Godoy_Cruz.svg",
+   "sha": "0e92b698cdc4d81167ceb4fcf3394f109121b151",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Rosario Central",
+   "path": "logos/argentina/Rosario_Central.svg",
+   "sha": "94ffb687b2ffa02d520db33fab395234cf1c43de",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Newell's Old Boys",
+   "path": "logos/argentina/Newell's_Old_Boys.svg",
+   "sha": "7b1b6595bd058809bff366ee876ef66b9dc75f96",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Independiente Rivadavia",
+   "path": "logos/argentina/Independiente_Rivadavia.svg",
+   "sha": "48cd06b287e2589c6ec46942d6d2464996c4ab82",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Defensa y Justicia",
+   "path": "logos/argentina/Defensa_y_Justicia.svg",
+   "sha": "dcf3365957c7051cde9d3098a595de1b6380edf9",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Banfield",
+   "path": "logos/argentina/Banfield.svg",
+   "sha": "0762cf8b8b2720413a2d65fbf0d3efdac8efe572",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Lanús",
+   "path": "logos/argentina/Lanús.svg",
+   "sha": "7903125754385344f7aafaebcabb5109fdb88a57",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Deportivo Riestra",
+   "path": "logos/argentina/Deportivo_Riestra.svg",
+   "sha": "94ab0d798aa77f77715407efa113494c57c2edb7",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Barracas Central",
+   "path": "logos/argentina/Barracas_Central.svg",
+   "sha": "6d2efa749a1c24aaf3d594adf32aee48608c7b53",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Racing Club",
+   "path": "logos/argentina/Racing_Club.svg",
+   "sha": "1ee90c5aabd12d869c7f793a242d4b176247cbad",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Independiente",
+   "path": "logos/argentina/Independiente.svg",
+   "sha": "a8a722863abf15628aa02a90f25f7a86abc1d425",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Huracán",
+   "path": "logos/argentina/CA_Huracán.svg",
+   "sha": "8266f6a0f2c2b17ad3bb20c119215c6cebdfea2e",
+   "method": "normalized"
+  },
+  {
+   "country": "Argentinien",
+   "name": "San Martín de San Juan",
+   "path": "logos/argentina/San_Martín_San_Juan.svg",
+   "sha": "b53c6c9f15b0cc9307d7b066c5cfc90f800be292",
+   "method": "normalized"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Atlético Tucumán",
+   "path": "logos/argentina/Atlético_Tucumán.svg",
+   "sha": "1069ea4610b2c7f1c73fa87d729473932672a367",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Instituto de Córdoba",
+   "path": "logos/argentina/Instituto_Córdoba.svg",
+   "sha": "d5cd0c9c9e92e639b2675705e29210011ea31a4d",
+   "method": "normalized"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Platense",
+   "path": "logos/argentina/Platense.svg",
+   "sha": "c8f0d102dd88e479f0c5f2bc3d3cd56a110631ef",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "River Plate",
+   "path": "logos/argentina/River_Plate.svg",
+   "sha": "ef14797d99c3e9974ffc8be076443b05c9ded0cb",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Boca Juniors",
+   "path": "logos/argentina/Boca_Juniors.svg",
+   "sha": "29e1d4ab6b35ffc64bd3e9b66ac8fa4383692a22",
+   "method": "exact"
+  },
+  {
+   "country": "Argentinien",
+   "name": "Aldosivi",
+   "path": "logos/argentina/Aldosivi.svg",
+   "sha": "2f3dc1cf0d9b198dd3505ea0912919f7c5e8b96a",
+   "method": "exact"
+  },
+  {
+   "country": "Österreich",
+   "name": "LASK",
+   "path": "logos/austria/LASK.svg",
+   "sha": "33fb4ca8e012174a03189653b87a82df457b59ed",
+   "method": "exact"
+  },
+  {
+   "country": "Österreich",
+   "name": "Sturm Graz",
+   "path": "logos/austria/Sturm_Graz.svg",
+   "sha": "c93efafb3e0b2f97945519b2e1740304baaa77b5",
+   "method": "exact"
+  },
+  {
+   "country": "Österreich",
+   "name": "SV Ried",
+   "path": "logos/austria/Ried.svg",
+   "sha": "a5aeec5fa8640dfbe7462bf0b5a5c8ed585f9503",
+   "method": "normalized"
+  },
+  {
+   "country": "Österreich",
+   "name": "FC Blau Weiß Linz",
+   "path": "logos/austria/FC_Blau-Weiß_Linz.svg",
+   "sha": "a6311a7ccd7e16dbdfcd6779ea34ae5336269b50",
+   "method": "exact"
+  },
+  {
+   "country": "Österreich",
+   "name": "Grazer AK",
+   "path": "logos/austria/Grazer_AK.svg",
+   "sha": "6a333814682dc1819ba679f29bfd241f9f1f44fd",
+   "method": "exact"
+  },
+  {
+   "country": "Österreich",
+   "name": "Austria Wien",
+   "path": "logos/austria/Austria_Wien.svg",
+   "sha": "14c2ebeedc664bcceff275467ea2349428a72bc7",
+   "method": "exact"
+  },
+  {
+   "country": "Österreich",
+   "name": "FC Liefering",
+   "path": "logos/austria/FC_Liefering.svg",
+   "sha": "a5effd98e70e6f7619a49a6c05b4669684218f25",
+   "method": "exact"
+  },
+  {
+   "country": "Österreich",
+   "name": "First Vienna FC",
+   "path": "logos/austria/First_Vienna.svg",
+   "sha": "ce4e567c1885429e3c84d0cd561377081df8e0dc",
+   "method": "normalized"
+  },
+  {
+   "country": "Österreich",
+   "name": "Austria Salzburg",
+   "path": "logos/austria/SV_Austria_Salzburg.svg",
+   "sha": "fd1a3ddfbb28166a8698d3659654bbfac8a7abfb",
+   "method": "normalized"
+  },
+  {
+   "country": "Österreich",
+   "name": "FC Hertha Wels",
+   "path": "logos/austria/FC_Hertha_Wels.svg",
+   "sha": "dfa513cb67c67a3532fa3a75c6ff497133738eb0",
+   "method": "exact"
+  },
+  {
+   "country": "Österreich",
+   "name": "Floridsdorfer AC",
+   "path": "logos/austria/Floridsdorfer_AC.svg",
+   "sha": "ecd6812c2d8f9efa04acd5e061716b887aaf3524",
+   "method": "exact"
+  }
+ ],
+ "missing": [
+  {
+   "name": "Brighton & Hove Albion FC",
+   "country": "England",
+   "dir": "england",
+   "candidates": [
+    {
+     "name": "Brighton",
+     "path": "logos/england/Brighton.svg",
+     "sha": "43cd0df8e26c0739a8682f3ff73d7261a168301c",
+     "score": 8
+    },
+    {
+     "name": "Burton_Albion",
+     "path": "logos/england/Burton_Albion.svg",
+     "sha": "006aff18b014befc6f701018c8f4187ebb766634",
+     "score": 6
+    },
+    {
+     "name": "West_Bromwich_Albion",
+     "path": "logos/england/West_Bromwich_Albion.svg",
+     "sha": "e6451abb1bf447dd90d90ae415316bd5f3e6804b",
+     "score": 6
+    },
+    {
+     "name": "Bishop_Auckland",
+     "path": "logos/england/Bishop_Auckland.svg",
+     "sha": "222342c0cfe6ac3ccee496f35d14bd1449771d71",
+     "score": 3
+    },
+    {
+     "name": "Bolton_Wanderers",
+     "path": "logos/england/Bolton_Wanderers.svg",
+     "sha": "6f6711c80813474eec64a3ccc7d2256eecf7ec6c",
+     "score": 3
+    }
+   ]
+  },
+  {
+   "name": "West Ham United FC",
+   "country": "England",
+   "dir": "england",
+   "candidates": [
+    {
+     "name": "Westbury_United",
+     "path": "logos/england/Westbury_United.svg",
+     "sha": "0e408bd6b920e10c2a30e42a6b52b2cef616744d",
+     "score": 10
+    },
+    {
+     "name": "Chesham_United",
+     "path": "logos/england/Chesham_United.svg",
+     "sha": "b934b76f1c491b584844f3d8b26825ca27437526",
+     "score": 9
+    },
+    {
+     "name": "Evesham_United",
+     "path": "logos/england/Evesham_United.svg",
+     "sha": "ff475362c04570cdbce2c42240b1d765c27e5534",
+     "score": 9
+    },
+    {
+     "name": "Rotherham_United",
+     "path": "logos/england/Rotherham_United.svg",
+     "sha": "a6c870622ce2ba0615ab3196d94e3df78c004109",
+     "score": 9
+    },
+    {
+     "name": "Thame_United",
+     "path": "logos/england/Thame_United.svg",
+     "sha": "dcb3eee62d19e9789ca6eaf68831676ec2bd656a",
+     "score": 9
+    }
+   ]
+  },
+  {
+   "name": "Tottenham Hotspur FC",
+   "country": "England",
+   "dir": "england",
+   "candidates": [
+    {
+     "name": "Tottenham",
+     "path": "logos/england/Tottenham.svg",
+     "sha": "9a2c2d1305a2cc5f141cf002d50a433d37cb34e9",
+     "score": 9
+    }
+   ]
+  },
+  {
+   "name": "Ipswich Town FC",
+   "country": "England",
+   "dir": "england",
+   "candidates": [
+    {
+     "name": "Ipswich",
+     "path": "logos/england/Ipswich.svg",
+     "sha": "358245eefa496b058829e600d1e7c84e781cc321",
+     "score": 7
+    },
+    {
+     "name": "Aldershot_Town",
+     "path": "logos/england/Aldershot_Town.svg",
+     "sha": "3126e8e6dc661cda866b8fced47d11e04e2741b4",
+     "score": 4
+    },
+    {
+     "name": "Alfreton_Town",
+     "path": "logos/england/Alfreton_Town.svg",
+     "sha": "75b44b654551921c8fc469a6ff58b844b3a79770",
+     "score": 4
+    },
+    {
+     "name": "Ashford_Town_(Middlesex)",
+     "path": "logos/england/Ashford_Town_(Middlesex).svg",
+     "sha": "f62a85853f5294eeb7799a085f4b207eeadba8c2",
+     "score": 4
+    },
+    {
+     "name": "Barton_Town",
+     "path": "logos/england/Barton_Town.svg",
+     "sha": "c8e1f3c4158e217551083f821d1613457dd7e802",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "Leicester City FC",
+   "country": "England",
+   "dir": "england",
+   "candidates": [
+    {
+     "name": "Leicester",
+     "path": "logos/england/Leicester.svg",
+     "sha": "dfd49a6fe69b2890f78758374c966e9a2529b3d1",
+     "score": 9
+    },
+    {
+     "name": "Bath_City",
+     "path": "logos/england/Bath_City.svg",
+     "sha": "c54799e026a63b3302cabc7c968330ecb93bfb41",
+     "score": 4
+    },
+    {
+     "name": "Birmingham_City",
+     "path": "logos/england/Birmingham_City.svg",
+     "sha": "78574db8a076cced0891a72a19f251f8a0698817",
+     "score": 4
+    },
+    {
+     "name": "Bradford_City",
+     "path": "logos/england/Bradford_City.svg",
+     "sha": "2ef96aeba72d6d69df8735b1258f1ed52ae9be99",
+     "score": 4
+    },
+    {
+     "name": "Bristol_City",
+     "path": "logos/england/Bristol_City.svg",
+     "sha": "2bc414fced7a625d6a25df31ed9d777106818aea",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "Bayer 04 Leverkusen",
+   "country": "Deutschland",
+   "dir": "germany",
+   "candidates": [
+    {
+     "name": "Bayer_Leverkusen",
+     "path": "logos/germany/Bayer_Leverkusen.svg",
+     "sha": "e7ddb37ff466624b47de5116b9d0c2f6fec871df",
+     "score": 15
+    },
+    {
+     "name": "Bayern_Munich",
+     "path": "logos/germany/Bayern_Munich.svg",
+     "sha": "1e2dda0173faf699ecbd392416a7292e10497520",
+     "score": 5
+    },
+    {
+     "name": "Bayern_München",
+     "path": "logos/germany/Bayern_München.svg",
+     "sha": "c0fc8a0c829cfe7f6203b4311a7d1f2341003208",
+     "score": 5
+    },
+    {
+     "name": "FC_Bayern_Alzenau",
+     "path": "logos/germany/FC_Bayern_Alzenau.svg",
+     "sha": "ea4083a39380c811b1dd78edba2f6dffff8d694d",
+     "score": 5
+    },
+    {
+     "name": "Regionalliga_Bayern",
+     "path": "logos/germany/Regionalliga_Bayern.svg",
+     "sha": "cba3d1398286e00a1f48e40f95a0597aef7f5daa",
+     "score": 5
+    }
+   ]
+  },
+  {
+   "name": "1. FSV Mainz 05",
+   "country": "Deutschland",
+   "dir": "germany",
+   "candidates": [
+    {
+     "name": "Mainz_05",
+     "path": "logos/germany/Mainz_05.svg",
+     "sha": "73fe0bfb31e4e7fda8fa58ded887b3d8b42bcdf0",
+     "score": 5
+    },
+    {
+     "name": "TSV_Schott_Mainz",
+     "path": "logos/germany/TSV_Schott_Mainz.svg",
+     "sha": "26cf4173983457343fecaa9185bfe2e948204dc9",
+     "score": 5
+    },
+    {
+     "name": "FSV_07_Lauscha",
+     "path": "logos/germany/FSV_07_Lauscha.svg",
+     "sha": "27791dfdce7fa17639efe5d37df26bec7e23e268",
+     "score": 3
+    },
+    {
+     "name": "FSV_08_Bietigheim-Bissingen",
+     "path": "logos/germany/FSV_08_Bietigheim-Bissingen.svg",
+     "sha": "ec4a6b2f5e4fc43a802a4b6569cfc9664afa8964",
+     "score": 3
+    },
+    {
+     "name": "FSV_1926_Fernwald",
+     "path": "logos/germany/FSV_1926_Fernwald.svg",
+     "sha": "9389f0f9eadec3240b838ecf497fcb80fed982e2",
+     "score": 3
+    }
+   ]
+  },
+  {
+   "name": "1. FC Köln",
+   "country": "Deutschland",
+   "dir": "germany",
+   "candidates": [
+    {
+     "name": "ESV_Olympia_Köln",
+     "path": "logos/germany/ESV_Olympia_Köln.svg",
+     "sha": "eec37e8b77d11b4d7ee3538bd37e02edb1b0e91f",
+     "score": 4
+    },
+    {
+     "name": "FC_Viktoria_Köln",
+     "path": "logos/germany/FC_Viktoria_Köln.svg",
+     "sha": "6022acbffde98bfe75ce8937061e3e0eeac1cc03",
+     "score": 4
+    },
+    {
+     "name": "SC_Fortuna_Köln",
+     "path": "logos/germany/SC_Fortuna_Köln.svg",
+     "sha": "8cd8f63db4f03e78134622226e0074bb25485b7f",
+     "score": 4
+    },
+    {
+     "name": "SC_Köln-Brück_07",
+     "path": "logos/germany/SC_Köln-Brück_07.svg",
+     "sha": "cf33b6c924c7594712c0701a66b37413746136c2",
+     "score": 4
+    },
+    {
+     "name": "Vorwärts_Spoho_Köln",
+     "path": "logos/germany/Vorwärts_Spoho_Köln.svg",
+     "sha": "b1101733e2d8c02121adb5fc33da4cfc92d76d1c",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "SV 07 Elversberg",
+   "country": "Deutschland",
+   "dir": "germany",
+   "candidates": [
+    {
+     "name": "SV_Elversberg",
+     "path": "logos/germany/SV_Elversberg.svg",
+     "sha": "c75f6c9e5dca16dea24c1b43171924baa46e590c",
+     "score": 10
+    }
+   ]
+  },
+  {
+   "name": "SC Paderborn 07",
+   "country": "Deutschland",
+   "dir": "germany",
+   "candidates": [
+    {
+     "name": "SC_Paderborn",
+     "path": "logos/germany/SC_Paderborn.svg",
+     "sha": "0d87834b0f69a6b7edbd1c9d01fe1e52e47af205",
+     "score": 9
+    }
+   ]
+  },
+  {
+   "name": "Rayo Vallecano de Madrid",
+   "country": "Spanien",
+   "dir": "spain",
+   "candidates": [
+    {
+     "name": "Rayo_Vallecano",
+     "path": "logos/spain/Rayo_Vallecano.svg",
+     "sha": "bd1191e482941c3adf44290f0ba94af9dcd8cf2e",
+     "score": 13
+    },
+    {
+     "name": "Atletico_Madrid",
+     "path": "logos/spain/Atletico_Madrid.svg",
+     "sha": "a62892a7def82850082775227e4d37be7de52a6c",
+     "score": 6
+    },
+    {
+     "name": "Real_Madrid",
+     "path": "logos/spain/Real_Madrid.svg",
+     "sha": "fc2dfec81bfbfe4e9bf6504cc5e563b31a59abf7",
+     "score": 6
+    },
+    {
+     "name": "Rayo_Majadahonda",
+     "path": "logos/spain/Rayo_Majadahonda.svg",
+     "sha": "3276337dbfd8a90d5c101017479505e5ff87163c",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "Real Oviedo",
+   "country": "Spanien",
+   "dir": "spain",
+   "candidates": [
+    {
+     "name": "Oviedo",
+     "path": "logos/spain/Oviedo.svg",
+     "sha": "d46bcbf5a0fbdcf2a660063194621bcdadfdb21e",
+     "score": 6
+    },
+    {
+     "name": "Real_Avilés_Industrial",
+     "path": "logos/spain/Real_Avilés_Industrial.svg",
+     "sha": "6de57d13d5d3f54364e9c03260a46c3dd5979e81",
+     "score": 4
+    },
+    {
+     "name": "Real_Betis",
+     "path": "logos/spain/Real_Betis.svg",
+     "sha": "c462f1c1215c534251f13f114b4e091b0b2521d9",
+     "score": 4
+    },
+    {
+     "name": "Real_Jaén_CF",
+     "path": "logos/spain/Real_Jaén_CF.svg",
+     "sha": "c3371bc37fa464138c8d1ecd56d4e15f07b00891",
+     "score": 4
+    },
+    {
+     "name": "Real_Madrid",
+     "path": "logos/spain/Real_Madrid.svg",
+     "sha": "fc2dfec81bfbfe4e9bf6504cc5e563b31a59abf7",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "RC Celta de Vigo",
+   "country": "Spanien",
+   "dir": "spain",
+   "candidates": [
+    {
+     "name": "Celta",
+     "path": "logos/spain/Celta.svg",
+     "sha": "b1a57c2620a8c8cc657d488781c3903701810526",
+     "score": 5
+    }
+   ]
+  },
+  {
+   "name": "Athletic Club",
+   "country": "Spanien",
+   "dir": "spain",
+   "candidates": [
+    {
+     "name": "Athletic_Club_Bilbao",
+     "path": "logos/spain/Athletic_Club_Bilbao.svg",
+     "sha": "04f913cfe63aa78486a99c919780df467173d5f9",
+     "score": 8
+    }
+   ]
+  },
+  {
+   "name": "RCD Espanyol de Barcelona",
+   "country": "Spanien",
+   "dir": "spain",
+   "candidates": [
+    {
+     "name": "Barcelona",
+     "path": "logos/spain/Barcelona.svg",
+     "sha": "6a3f91ba246425fdd18a0283b566d00ce200b84f",
+     "score": 9
+    },
+    {
+     "name": "Espanyol",
+     "path": "logos/spain/Espanyol.svg",
+     "sha": "e93709745496d15178af7f066dfa8eb269c5f1b9",
+     "score": 8
+    }
+   ]
+  },
+  {
+   "name": "Real Betis Balompié",
+   "country": "Spanien",
+   "dir": "spain",
+   "candidates": [
+    {
+     "name": "Real_Betis",
+     "path": "logos/spain/Real_Betis.svg",
+     "sha": "c462f1c1215c534251f13f114b4e091b0b2521d9",
+     "score": 9
+    },
+    {
+     "name": "Real_Avilés_Industrial",
+     "path": "logos/spain/Real_Avilés_Industrial.svg",
+     "sha": "6de57d13d5d3f54364e9c03260a46c3dd5979e81",
+     "score": 4
+    },
+    {
+     "name": "Real_Jaén_CF",
+     "path": "logos/spain/Real_Jaén_CF.svg",
+     "sha": "c3371bc37fa464138c8d1ecd56d4e15f07b00891",
+     "score": 4
+    },
+    {
+     "name": "Real_Madrid",
+     "path": "logos/spain/Real_Madrid.svg",
+     "sha": "fc2dfec81bfbfe4e9bf6504cc5e563b31a59abf7",
+     "score": 4
+    },
+    {
+     "name": "Real_Murcia",
+     "path": "logos/spain/Real_Murcia.svg",
+     "sha": "42c50637ab30e49e4462b24c4c3094409f37f425",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "AD Ceuta FC",
+   "country": "Spanien",
+   "dir": "spain",
+   "candidates": [
+    {
+     "name": "Ceuta",
+     "path": "logos/spain/Ceuta.svg",
+     "sha": "97ea27aaae6f60934365b17c26ad31eadf1c8ce3",
+     "score": 5
+    }
+   ]
+  },
+  {
+   "name": "Real Sociedad B",
+   "country": "Spanien",
+   "dir": "spain",
+   "candidates": [
+    {
+     "name": "Real_Sociedad",
+     "path": "logos/spain/Real_Sociedad.svg",
+     "sha": "de8bc8e1d3b1945f99c34e181363658043c6a47c",
+     "score": 12
+    },
+    {
+     "name": "Real_Avilés_Industrial",
+     "path": "logos/spain/Real_Avilés_Industrial.svg",
+     "sha": "6de57d13d5d3f54364e9c03260a46c3dd5979e81",
+     "score": 4
+    },
+    {
+     "name": "Real_Betis",
+     "path": "logos/spain/Real_Betis.svg",
+     "sha": "c462f1c1215c534251f13f114b4e091b0b2521d9",
+     "score": 4
+    },
+    {
+     "name": "Real_Jaén_CF",
+     "path": "logos/spain/Real_Jaén_CF.svg",
+     "sha": "c3371bc37fa464138c8d1ecd56d4e15f07b00891",
+     "score": 4
+    },
+    {
+     "name": "Real_Madrid",
+     "path": "logos/spain/Real_Madrid.svg",
+     "sha": "fc2dfec81bfbfe4e9bf6504cc5e563b31a59abf7",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "Genoa CFC",
+   "country": "Italien",
+   "dir": "italy",
+   "candidates": [
+    {
+     "name": "Genoa",
+     "path": "logos/italy/Genoa.svg",
+     "sha": "c100d6c32bc3b53f229357dddaf134d7c7bb4518",
+     "score": 5
+    }
+   ]
+  },
+  {
+   "name": "ACF Fiorentina",
+   "country": "Italien",
+   "dir": "italy",
+   "candidates": [
+    {
+     "name": "Fiorentina",
+     "path": "logos/italy/Fiorentina.svg",
+     "sha": "1aebbd451170a6481b21393a174aa3bc4672fadc",
+     "score": 10
+    }
+   ]
+  },
+  {
+   "name": "FC Internazionale Milano",
+   "country": "Italien",
+   "dir": "italy",
+   "candidates": [
+    {
+     "name": "Club_Milano",
+     "path": "logos/italy/Club_Milano.svg",
+     "sha": "0fb45634be56422e39f6cff6a55ea666b0e15afb",
+     "score": 6
+    }
+   ]
+  },
+  {
+   "name": "Delfino Pescara",
+   "country": "Italien",
+   "dir": "italy",
+   "candidates": [
+    {
+     "name": "Pescara",
+     "path": "logos/italy/Pescara.svg",
+     "sha": "19489ca96ff963014ab7e0ba63e16f5829273c5d",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "Mantova 1911 SSD",
+   "country": "Italien",
+   "dir": "italy",
+   "candidates": [
+    {
+     "name": "Mantova_1911",
+     "path": "logos/italy/Mantova_1911.svg",
+     "sha": "eeae1095c67889ae85f4b5fd1019bf797985f7f1",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "FC Südtirol",
+   "country": "Italien",
+   "dir": "italy",
+   "candidates": []
+  },
+  {
+   "name": "US Avellino",
+   "country": "Italien",
+   "dir": "italy",
+   "candidates": [
+    {
+     "name": "US_Avellino_1912",
+     "path": "logos/italy/US_Avellino_1912.svg",
+     "sha": "56c80fe06cee22e17727dda58586943544656f03",
+     "score": 8
+    }
+   ]
+  },
+  {
+   "name": "Stade Rennais FC 1901",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Stade_Bordelais_Football",
+     "path": "logos/france/Stade_Bordelais_Football.svg",
+     "sha": "4e9bd12fb13534018ae6a0824b7a78f473d9fab5",
+     "score": 5
+    },
+    {
+     "name": "Stade_Briochin",
+     "path": "logos/france/Stade_Briochin.svg",
+     "sha": "bbb0008e34a9fe9b927144d29ed2303a78048768",
+     "score": 5
+    },
+    {
+     "name": "Stade_Béthunois_FC",
+     "path": "logos/france/Stade_Béthunois_FC.svg",
+     "sha": "f8616e6d6c4d3885a8d83e11cc414baea68a5c7b",
+     "score": 5
+    },
+    {
+     "name": "Stade_Héninois",
+     "path": "logos/france/Stade_Héninois.svg",
+     "sha": "9cd99fb5067668139df3015f1e5321c814f90602",
+     "score": 5
+    },
+    {
+     "name": "Stade_Lavallois",
+     "path": "logos/france/Stade_Lavallois.svg",
+     "sha": "889764cb05ca543c35993fe4c0a314a71e6f2dfa",
+     "score": 5
+    }
+   ]
+  },
+  {
+   "name": "Olympique de Marseille",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Avoine_Olympique_Chinon_Cinais",
+     "path": "logos/france/Avoine_Olympique_Chinon_Cinais.svg",
+     "sha": "c5b853ed14538993fed0cbdc8d0239c7b2e7e188",
+     "score": 9
+    },
+    {
+     "name": "Gallia_Club_Olympique_Bihorellais",
+     "path": "logos/france/Gallia_Club_Olympique_Bihorellais.svg",
+     "sha": "cad2a44ed3fccb788860087a2418d28ce831e794",
+     "score": 9
+    },
+    {
+     "name": "Marseille",
+     "path": "logos/france/Marseille.svg",
+     "sha": "49e91171ce16fc7c359706e446e5e47cd0ef5508",
+     "score": 9
+    },
+    {
+     "name": "Nîmes_Olympique",
+     "path": "logos/france/Nîmes_Olympique.svg",
+     "sha": "8dd0bd79a4844a34f34bef9f440de22832ca6988",
+     "score": 9
+    },
+    {
+     "name": "Olympique_Alès_Cévennes",
+     "path": "logos/france/Olympique_Alès_Cévennes.svg",
+     "sha": "144612d8e111f1c6971ffabab6c69dc6b0b5123e",
+     "score": 9
+    }
+   ]
+  },
+  {
+   "name": "Racing Club de Lens",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Pacy_Ménilles_Racing_Club",
+     "path": "logos/france/Pacy_Ménilles_Racing_Club.svg",
+     "sha": "04186fc31b9a1aebcbae33a5c4bd7334e920d4d6",
+     "score": 6
+    },
+    {
+     "name": "Racing_Besançon",
+     "path": "logos/france/Racing_Besançon.svg",
+     "sha": "3e7dd387bf4429d95f1eacfa8566096cb57e8cb5",
+     "score": 6
+    },
+    {
+     "name": "Racing_Club_de_France",
+     "path": "logos/france/Racing_Club_de_France.svg",
+     "sha": "0e806830bb9e6c700db1a711ca7f5530ab82d4d4",
+     "score": 6
+    },
+    {
+     "name": "RC_Lens",
+     "path": "logos/france/RC_Lens.svg",
+     "sha": "2790320bc2b583478f41f00f0ea6c5f817c4e818",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "OGC Nice",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Nice",
+     "path": "logos/france/Nice.svg",
+     "sha": "9099007f82a30642eb77ddd35134fc50e99387f8",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "Stade Brestois 29",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Stade_Bordelais_Football",
+     "path": "logos/france/Stade_Bordelais_Football.svg",
+     "sha": "4e9bd12fb13534018ae6a0824b7a78f473d9fab5",
+     "score": 5
+    },
+    {
+     "name": "Stade_Briochin",
+     "path": "logos/france/Stade_Briochin.svg",
+     "sha": "bbb0008e34a9fe9b927144d29ed2303a78048768",
+     "score": 5
+    },
+    {
+     "name": "Stade_Béthunois_FC",
+     "path": "logos/france/Stade_Béthunois_FC.svg",
+     "sha": "f8616e6d6c4d3885a8d83e11cc414baea68a5c7b",
+     "score": 5
+    },
+    {
+     "name": "Stade_Héninois",
+     "path": "logos/france/Stade_Héninois.svg",
+     "sha": "9cd99fb5067668139df3015f1e5321c814f90602",
+     "score": 5
+    },
+    {
+     "name": "Stade_Lavallois",
+     "path": "logos/france/Stade_Lavallois.svg",
+     "sha": "889764cb05ca543c35993fe4c0a314a71e6f2dfa",
+     "score": 5
+    }
+   ]
+  },
+  {
+   "name": "Lille OSC",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Lille",
+     "path": "logos/france/Lille.svg",
+     "sha": "38170725fb87d6ae8d1a00c1436ccf854e3a8b61",
+     "score": 5
+    }
+   ]
+  },
+  {
+   "name": "AJ Auxerre",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Auxerre",
+     "path": "logos/france/Auxerre.svg",
+     "sha": "8d095e536db81649112a0726662d9f96cc9ebed0",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "Angers SCO",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Angers",
+     "path": "logos/france/Angers.svg",
+     "sha": "bf4d65b55bf9957dac297c05016dc38c20603f64",
+     "score": 6
+    },
+    {
+     "name": "SCO_Roubaix_59",
+     "path": "logos/france/SCO_Roubaix_59.svg",
+     "sha": "2cdb16a4aa66da1535c31e84e21178e862cd57a0",
+     "score": 3
+    }
+   ]
+  },
+  {
+   "name": "Paris Saint-Germain FC",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Paris_Saint-Germain_(PSG)",
+     "path": "logos/france/Paris_Saint-Germain_(PSG).svg",
+     "sha": "99ff4baa9daa9f4e84f1b77a4dec1fe18efbefbf",
+     "score": 17
+    },
+    {
+     "name": "AS_Saint-Ouen-l'Aumône",
+     "path": "logos/france/AS_Saint-Ouen-l'Aumône.svg",
+     "sha": "9084e89ca7620664d7a942341f8fd4ed3b33082d",
+     "score": 5
+    },
+    {
+     "name": "AS_Saint-Priest",
+     "path": "logos/france/AS_Saint-Priest.svg",
+     "sha": "d27d5080a23155f5efbf77fb0874053d650a577e",
+     "score": 5
+    },
+    {
+     "name": "AS_Saint-Étienne",
+     "path": "logos/france/AS_Saint-Étienne.svg",
+     "sha": "7491895d56e4936bd7a5c05ab74b9fd61b932ae9",
+     "score": 5
+    },
+    {
+     "name": "ES_Saintes",
+     "path": "logos/france/ES_Saintes.svg",
+     "sha": "f287a7ca52fc5e5b9c19720a483894caaa41854e",
+     "score": 5
+    }
+   ]
+  },
+  {
+   "name": "ESTAC Troyes",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Troyes",
+     "path": "logos/france/Troyes.svg",
+     "sha": "513890d304df508bef9a46d2fcff71133221963b",
+     "score": 6
+    }
+   ]
+  },
+  {
+   "name": "Montpellier HSC",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Montpellier",
+     "path": "logos/france/Montpellier.svg",
+     "sha": "756245bc03879f20984662826c6a49e876448043",
+     "score": 11
+    }
+   ]
+  },
+  {
+   "name": "USL Dunkerque",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Dunkerque",
+     "path": "logos/france/Dunkerque.svg",
+     "sha": "b9918679321cc58ce7a741d9d2b01d860b5e6f9a",
+     "score": 9
+    }
+   ]
+  },
+  {
+   "name": "Clermont Foot 63",
+   "country": "Frankreich",
+   "dir": "france",
+   "candidates": [
+    {
+     "name": "Clermont_Foot",
+     "path": "logos/france/Clermont_Foot.svg",
+     "sha": "84b00b891348bdbae227aa6240a2716ca4ddd9cf",
+     "score": 12
+    },
+    {
+     "name": "Avenir_Foot_Lozère",
+     "path": "logos/france/Avenir_Foot_Lozère.svg",
+     "sha": "7628be13a111cf2f7bdfb1b92a0482d585c80a55",
+     "score": 4
+    },
+    {
+     "name": "Gap_Foot_05",
+     "path": "logos/france/Gap_Foot_05.svg",
+     "sha": "e3ba69a40bca506534f0a9e66c507bbe2e27bd46",
+     "score": 4
+    },
+    {
+     "name": "Grenoble_Foot_38",
+     "path": "logos/france/Grenoble_Foot_38.svg",
+     "sha": "1a4b5870d42a9d921cf74408a94a723b8366277b",
+     "score": 4
+    },
+    {
+     "name": "Jura_Sud_Foot",
+     "path": "logos/france/Jura_Sud_Foot.svg",
+     "sha": "6a161bfc5c51cd5b3616f83c809297d648cd1be4",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "Cercle Brugge",
+   "country": "Belgien",
+   "dir": "belgium",
+   "candidates": [
+    {
+     "name": "Cercle_Brugge_KSV",
+     "path": "logos/belgium/Cercle_Brugge_KSV.svg",
+     "sha": "3801a127e71273cb870512afca98329b6b43b8fb",
+     "score": 12
+    },
+    {
+     "name": "Club_Brugge",
+     "path": "logos/belgium/Club_Brugge.svg",
+     "sha": "3c7f2674190ff180d0f8c4bbe1b936b6ded3c323",
+     "score": 6
+    }
+   ]
+  },
+  {
+   "name": "Sporting Charleroi",
+   "country": "Belgien",
+   "dir": "belgium",
+   "candidates": [
+    {
+     "name": "Olympic_Charleroi",
+     "path": "logos/belgium/Olympic_Charleroi.svg",
+     "sha": "f7366c943397e338c205b7dc41c4829452cb74dd",
+     "score": 9
+    },
+    {
+     "name": "Royal_Charleroi_S.C.",
+     "path": "logos/belgium/Royal_Charleroi_S.C..svg",
+     "sha": "9313dee33fc320db84111314486a1a5f6f5203df",
+     "score": 9
+    },
+    {
+     "name": "Sporting_Hasselt",
+     "path": "logos/belgium/Sporting_Hasselt.svg",
+     "sha": "3a7ab1fce780d1fe3a8b3aea9ee0609426c79f03",
+     "score": 8
+    }
+   ]
+  },
+  {
+   "name": "Sporting Clube de Portugal",
+   "country": "Portugal",
+   "dir": "portugal",
+   "candidates": [
+    {
+     "name": "Atlético_Clube_de_Portugal",
+     "path": "logos/portugal/Atlético_Clube_de_Portugal.svg",
+     "sha": "df927a0589d761cb9bd3cd26580b67c039202256",
+     "score": 13
+    },
+    {
+     "name": "Campeonato_de_Portugal",
+     "path": "logos/portugal/Campeonato_de_Portugal.svg",
+     "sha": "d8c66a1b6f86066982455366f9c6f93dcbbb4726",
+     "score": 8
+    },
+    {
+     "name": "Liga_Portugal_2",
+     "path": "logos/portugal/Liga_Portugal_2.svg",
+     "sha": "3b0d896f0f5e9e31828c6635531b6c36a3fc5198",
+     "score": 8
+    },
+    {
+     "name": "Sporting_CP",
+     "path": "logos/portugal/Sporting_CP.svg",
+     "sha": "abfd51cfcdb75dcb0032e42c3fe06da7fa7b160d",
+     "score": 8
+    },
+    {
+     "name": "Taça_de_Portugal",
+     "path": "logos/portugal/Taça_de_Portugal.svg",
+     "sha": "e2c16721c73c60d9e97478b12039bff0dc740a72",
+     "score": 8
+    }
+   ]
+  },
+  {
+   "name": "CD Nacional",
+   "country": "Portugal",
+   "dir": "portugal",
+   "candidates": [
+    {
+     "name": "Nacional_da_Madeira",
+     "path": "logos/portugal/Nacional_da_Madeira.svg",
+     "sha": "a7da85cd7aa47659f3951b9f15e5604937976919",
+     "score": 8
+    }
+   ]
+  },
+  {
+   "name": "AVS",
+   "country": "Portugal",
+   "dir": "portugal",
+   "candidates": [
+    {
+     "name": "AVS_Futebol_SAD",
+     "path": "logos/portugal/AVS_Futebol_SAD.svg",
+     "sha": "7d03edccf8541544673214f5fd6ca67b5ee32e6d",
+     "score": 3
+    }
+   ]
+  },
+  {
+   "name": "Sporting Clube de Braga",
+   "country": "Portugal",
+   "dir": "portugal",
+   "candidates": [
+    {
+     "name": "Sporting_CP",
+     "path": "logos/portugal/Sporting_CP.svg",
+     "sha": "abfd51cfcdb75dcb0032e42c3fe06da7fa7b160d",
+     "score": 8
+    },
+    {
+     "name": "Atlético_Clube_da_Malveira",
+     "path": "logos/portugal/Atlético_Clube_da_Malveira.svg",
+     "sha": "7a979746c866b69c837d3f5298361468158e5424",
+     "score": 5
+    },
+    {
+     "name": "Atlético_Clube_de_Portugal",
+     "path": "logos/portugal/Atlético_Clube_de_Portugal.svg",
+     "sha": "df927a0589d761cb9bd3cd26580b67c039202256",
+     "score": 5
+    },
+    {
+     "name": "Bragança",
+     "path": "logos/portugal/Bragança.svg",
+     "sha": "b93b379c9ad2a9e2d1664f67d4d5492e4e318401",
+     "score": 5
+    },
+    {
+     "name": "Clube_Olímpico_do_Montijo",
+     "path": "logos/portugal/Clube_Olímpico_do_Montijo.svg",
+     "sha": "8e61196a6ea2d2a970d170a95e64ba77236b2ea1",
+     "score": 5
+    }
+   ]
+  },
+  {
+   "name": "GD Estoril Praia",
+   "country": "Portugal",
+   "dir": "portugal",
+   "candidates": [
+    {
+     "name": "Estoril",
+     "path": "logos/portugal/Estoril.svg",
+     "sha": "256458e51183422159c915b2f6d1f02d5c941d80",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "Sport Lisboa e Benfica",
+   "country": "Portugal",
+   "dir": "portugal",
+   "candidates": [
+    {
+     "name": "Sport_Abrantes_e_Benfica",
+     "path": "logos/portugal/Sport_Abrantes_e_Benfica.svg",
+     "sha": "656ed522790a640997ea16e4c43b9789397f8bbf",
+     "score": 12
+    },
+    {
+     "name": "Sport_Arronches_e_Benfica",
+     "path": "logos/portugal/Sport_Arronches_e_Benfica.svg",
+     "sha": "9fbc744103608c21d07557a9b63dff5b66649f8d",
+     "score": 12
+    },
+    {
+     "name": "Sport_Benfica_e_Castelo_Branco",
+     "path": "logos/portugal/Sport_Benfica_e_Castelo_Branco.svg",
+     "sha": "86ad1f688bad1fd9a4ca8053816c4ba2eb40949f",
+     "score": 12
+    },
+    {
+     "name": "Sport_Nisa_e_Benfica",
+     "path": "logos/portugal/Sport_Nisa_e_Benfica.svg",
+     "sha": "20aeae9f300d5bd598ae14120b066457861a1f10",
+     "score": 12
+    },
+    {
+     "name": "Benfica",
+     "path": "logos/portugal/Benfica.svg",
+     "sha": "c9083be8794ee3b19e8aa5c4920bb5efb627d78c",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "NEC",
+   "country": "Niederlande",
+   "dir": "netherlands",
+   "candidates": []
+  },
+  {
+   "name": "SBV Excelsior",
+   "country": "Niederlande",
+   "dir": "netherlands",
+   "candidates": [
+    {
+     "name": "Excelsior_Maassluis",
+     "path": "logos/netherlands/Excelsior_Maassluis.svg",
+     "sha": "9bc61775feaa30113e947d8d7f374d185eead1fd",
+     "score": 9
+    },
+    {
+     "name": "Excelsior_Rotterdam",
+     "path": "logos/netherlands/Excelsior_Rotterdam.svg",
+     "sha": "faee87ec90b459a46de26abd08c5bbecaf83a458",
+     "score": 9
+    }
+   ]
+  },
+  {
+   "name": "Feyenoord Rotterdam",
+   "country": "Niederlande",
+   "dir": "netherlands",
+   "candidates": [
+    {
+     "name": "Excelsior_Rotterdam",
+     "path": "logos/netherlands/Excelsior_Rotterdam.svg",
+     "sha": "faee87ec90b459a46de26abd08c5bbecaf83a458",
+     "score": 9
+    },
+    {
+     "name": "Feyenoord",
+     "path": "logos/netherlands/Feyenoord.svg",
+     "sha": "d33dce4980272639c7c59e881afd4ee7daf02ebc",
+     "score": 9
+    },
+    {
+     "name": "Sparta_Rotterdam",
+     "path": "logos/netherlands/Sparta_Rotterdam.svg",
+     "sha": "61f579e8640dbfdbc2747ef9425e3e3013e85b75",
+     "score": 9
+    }
+   ]
+  },
+  {
+   "name": "PSV",
+   "country": "Niederlande",
+   "dir": "netherlands",
+   "candidates": [
+    {
+     "name": "PSV_Eindhoven",
+     "path": "logos/netherlands/PSV_Eindhoven.svg",
+     "sha": "aa3a42ec6b2348b1535642ed07d6c7f2147fe206",
+     "score": 3
+    }
+   ]
+  },
+  {
+   "name": "FC Twente '65",
+   "country": "Niederlande",
+   "dir": "netherlands",
+   "candidates": [
+    {
+     "name": "Twente",
+     "path": "logos/netherlands/Twente.svg",
+     "sha": "381e54be4e19d5cd976758662bd1ac0273b93f78",
+     "score": 6
+    }
+   ]
+  },
+  {
+   "name": "AZ",
+   "country": "Niederlande",
+   "dir": "netherlands",
+   "candidates": []
+  },
+  {
+   "name": "SC Recife",
+   "country": "Brasilien",
+   "dir": "brazil",
+   "candidates": [
+    {
+     "name": "Sport_Recife",
+     "path": "logos/brazil/Sport_Recife.svg",
+     "sha": "119dc1cbd03ca9dd1e559225aa495eed3666f230",
+     "score": 6
+    }
+   ]
+  },
+  {
+   "name": "CA Mineiro",
+   "country": "Brasilien",
+   "dir": "brazil",
+   "candidates": [
+    {
+     "name": "América_Mineiro",
+     "path": "logos/brazil/América_Mineiro.svg",
+     "sha": "7829ccafccc16f66d1d9a560d4e9ec6894516c06",
+     "score": 7
+    },
+    {
+     "name": "Atlético_Mineiro",
+     "path": "logos/brazil/Atlético_Mineiro.svg",
+     "sha": "c95d4401c9daba4f9a87cd5119146dd77824e8db",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "SE Palmeiras",
+   "country": "Brasilien",
+   "dir": "brazil",
+   "candidates": [
+    {
+     "name": "Palmeiras",
+     "path": "logos/brazil/Palmeiras.svg",
+     "sha": "ab1714233f09f095f13c1f784464a458823b6d51",
+     "score": 9
+    }
+   ]
+  },
+  {
+   "name": "SC Corinthians Paulista",
+   "country": "Brasilien",
+   "dir": "brazil",
+   "candidates": [
+    {
+     "name": "Corinthians",
+     "path": "logos/brazil/Corinthians.svg",
+     "sha": "4fb21c621b560083572ed7db1c5d23904bc34365",
+     "score": 11
+    },
+    {
+     "name": "Copa_Paulista",
+     "path": "logos/brazil/Copa_Paulista.svg",
+     "sha": "9b3679a883d41903c1d4973028e1d81ea99c3641",
+     "score": 8
+    },
+    {
+     "name": "Paulista",
+     "path": "logos/brazil/Paulista.svg",
+     "sha": "911aa856dcb4829a29bbf32b92cb82eaa690ff77",
+     "score": 8
+    }
+   ]
+  },
+  {
+   "name": "CR Brasil AL",
+   "country": "Brasilien",
+   "dir": "brazil",
+   "candidates": [
+    {
+     "name": "Brasil_de_Pelotas",
+     "path": "logos/brazil/Brasil_de_Pelotas.svg",
+     "sha": "435c4f4985cf88240b1ce98e48d879076521b0ae",
+     "score": 6
+    },
+    {
+     "name": "Brasiliense_Futebol_Clube",
+     "path": "logos/brazil/Brasiliense_Futebol_Clube.svg",
+     "sha": "76fd13cd018a0b473035a2301786eee2754cf8e5",
+     "score": 6
+    },
+    {
+     "name": "Clube_de_Regatas_Brasil",
+     "path": "logos/brazil/Clube_de_Regatas_Brasil.svg",
+     "sha": "f486c8a6d9d108e858447a91815dfca3728ad22b",
+     "score": 6
+    },
+    {
+     "name": "Copa_do_Brasil",
+     "path": "logos/brazil/Copa_do_Brasil.svg",
+     "sha": "6d0868dd7e340742b9b86020586a3c08b2109d95",
+     "score": 6
+    },
+    {
+     "name": "Real_Brasília",
+     "path": "logos/brazil/Real_Brasília.svg",
+     "sha": "6ac17f33f60000099aa5ba462562c37936a3e811",
+     "score": 6
+    }
+   ]
+  },
+  {
+   "name": "América MG",
+   "country": "Brasilien",
+   "dir": "brazil",
+   "candidates": [
+    {
+     "name": "America_Football_Club_(RJ)",
+     "path": "logos/brazil/America_Football_Club_(RJ).svg",
+     "sha": "75669fbd6ada0c9f724e6b8451ddecb524807b13",
+     "score": 7
+    },
+    {
+     "name": "América-AM",
+     "path": "logos/brazil/América-AM.svg",
+     "sha": "48e16cc9c895862754afe9c4ccb56b8568fa2e9f",
+     "score": 7
+    },
+    {
+     "name": "América-GO",
+     "path": "logos/brazil/América-GO.svg",
+     "sha": "75a2bae917312dfd7984ea641ab872011a125f23",
+     "score": 7
+    },
+    {
+     "name": "América-PE",
+     "path": "logos/brazil/América-PE.svg",
+     "sha": "453bf2f1f693cbddc59ee38e57c555ce0633e171",
+     "score": 7
+    },
+    {
+     "name": "América-SP",
+     "path": "logos/brazil/América-SP.svg",
+     "sha": "9ce65406d24a0473f6ebe9d1c9fe9254a25f09ad",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "Remo PA",
+   "country": "Brasilien",
+   "dir": "brazil",
+   "candidates": [
+    {
+     "name": "Clube_do_Remo",
+     "path": "logos/brazil/Clube_do_Remo.svg",
+     "sha": "ee1cd1ac7516b0455920b2726859857ea9f88db2",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "Sarmiento de Junín",
+   "country": "Argentinien",
+   "dir": "argentina",
+   "candidates": [
+    {
+     "name": "Sarmiento",
+     "path": "logos/argentina/Sarmiento.svg",
+     "sha": "03368fe36f7b5129e3549fdba40e6607030403cf",
+     "score": 9
+    }
+   ]
+  },
+  {
+   "name": "Belgrano de Córdoba",
+   "country": "Argentinien",
+   "dir": "argentina",
+   "candidates": [
+    {
+     "name": "Belgrano",
+     "path": "logos/argentina/Belgrano.svg",
+     "sha": "592fd8ec45e5a89d152b715ef1414e6645236a78",
+     "score": 8
+    },
+    {
+     "name": "Defensores_de_Belgrano",
+     "path": "logos/argentina/Defensores_de_Belgrano.svg",
+     "sha": "d8b80c918905ea4af0ef34ee03b89592ffbf5eed",
+     "score": 8
+    },
+    {
+     "name": "Sportivo_Belgrano",
+     "path": "logos/argentina/Sportivo_Belgrano.svg",
+     "sha": "b3f16ca36bcda5d22ee34251c8bc07c6dc0c5f3d",
+     "score": 8
+    },
+    {
+     "name": "Central_Córdoba",
+     "path": "logos/argentina/Central_Córdoba.svg",
+     "sha": "3bbc7b74542b3c688a9a525281622ddce3d1d090",
+     "score": 7
+    },
+    {
+     "name": "Central_Córdoba_de_Rosario",
+     "path": "logos/argentina/Central_Córdoba_de_Rosario.svg",
+     "sha": "9526cd0e908e7104f333384547359a5d671a4667",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "San Lorenzo",
+   "country": "Argentinien",
+   "dir": "argentina",
+   "candidates": [
+    {
+     "name": "San_Lorenzo_de_Almagro",
+     "path": "logos/argentina/San_Lorenzo_de_Almagro.svg",
+     "sha": "59a0ab2109369cc90eefdd110cbaa479233d6697",
+     "score": 10
+    },
+    {
+     "name": "San_Martín",
+     "path": "logos/argentina/San_Martín.svg",
+     "sha": "93035273238c2c6eeb89eec14c07ad5f2d94e075",
+     "score": 3
+    },
+    {
+     "name": "San_Martín_San_Juan",
+     "path": "logos/argentina/San_Martín_San_Juan.svg",
+     "sha": "b53c6c9f15b0cc9307d7b066c5cfc90f800be292",
+     "score": 3
+    },
+    {
+     "name": "San_Martín_de_Burzaco",
+     "path": "logos/argentina/San_Martín_de_Burzaco.svg",
+     "sha": "9156af91d01a9f9b47da4893f6abf5519c3a888d",
+     "score": 3
+    },
+    {
+     "name": "San_Miguel",
+     "path": "logos/argentina/San_Miguel.svg",
+     "sha": "5efb2343f2627e674c8c941fb92db55cd77a1013",
+     "score": 3
+    }
+   ]
+  },
+  {
+   "name": "Talleres de Córdoba",
+   "country": "Argentinien",
+   "dir": "argentina",
+   "candidates": [
+    {
+     "name": "Talleres",
+     "path": "logos/argentina/Talleres.svg",
+     "sha": "895394b2d98cede7a6120de708951d2d78249d65",
+     "score": 8
+    },
+    {
+     "name": "Talleres_de_Remedios_de_Escalada",
+     "path": "logos/argentina/Talleres_de_Remedios_de_Escalada.svg",
+     "sha": "092cd0995d322b38252bc3235797fe6953c1249a",
+     "score": 8
+    },
+    {
+     "name": "Central_Córdoba",
+     "path": "logos/argentina/Central_Córdoba.svg",
+     "sha": "3bbc7b74542b3c688a9a525281622ddce3d1d090",
+     "score": 7
+    },
+    {
+     "name": "Central_Córdoba_de_Rosario",
+     "path": "logos/argentina/Central_Córdoba_de_Rosario.svg",
+     "sha": "9526cd0e908e7104f333384547359a5d671a4667",
+     "score": 7
+    },
+    {
+     "name": "Instituto_Córdoba",
+     "path": "logos/argentina/Instituto_Córdoba.svg",
+     "sha": "d5cd0c9c9e92e639b2675705e29210011ea31a4d",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "Estudiantes",
+   "country": "Argentinien",
+   "dir": "argentina",
+   "candidates": [
+    {
+     "name": "Estudiantes_de_Buenos_Aires",
+     "path": "logos/argentina/Estudiantes_de_Buenos_Aires.svg",
+     "sha": "07d1554cbf621efae0571cca2360427ed8152763",
+     "score": 11
+    },
+    {
+     "name": "Estudiantes_de_La_Plata",
+     "path": "logos/argentina/Estudiantes_de_La_Plata.svg",
+     "sha": "9e0660e888be3fb84138f81b9774c05c496b53f5",
+     "score": 11
+    },
+    {
+     "name": "Estudiantes_de_Rio_Cuarto",
+     "path": "logos/argentina/Estudiantes_de_Rio_Cuarto.svg",
+     "sha": "cc1193011d50a5bb3d3b6ea268c8dca994908213",
+     "score": 11
+    }
+   ]
+  },
+  {
+   "name": "Unión de Santa Fe",
+   "country": "Argentinien",
+   "dir": "argentina",
+   "candidates": [
+    {
+     "name": "Santamarina",
+     "path": "logos/argentina/Santamarina.svg",
+     "sha": "ad5082efe51645e809b9053557ab9186bec6c168",
+     "score": 5
+    },
+    {
+     "name": "Union",
+     "path": "logos/argentina/Union.svg",
+     "sha": "41cf25f369bee0ad27edf481104d3f37f6dc41ce",
+     "score": 5
+    },
+    {
+     "name": "Unión_de_Sunchales",
+     "path": "logos/argentina/Unión_de_Sunchales.svg",
+     "sha": "ceb9aff56230eff1b9324b41442332dd9cf4ad88",
+     "score": 5
+    }
+   ]
+  },
+  {
+   "name": "Gimnasia de La Plata",
+   "country": "Argentinien",
+   "dir": "argentina",
+   "candidates": [
+    {
+     "name": "Gimnasia_LP",
+     "path": "logos/argentina/Gimnasia_LP.svg",
+     "sha": "00f22c4d871e0177d2e6b734838a9b06420d5306",
+     "score": 8
+    },
+    {
+     "name": "Gimnasia_de_Concepción_del_Uruguay",
+     "path": "logos/argentina/Gimnasia_de_Concepción_del_Uruguay.svg",
+     "sha": "0d1c66aab2233a50fbd4aca4a6fd91e6559c3ddd",
+     "score": 8
+    },
+    {
+     "name": "Gimnasia_y_Esgrima",
+     "path": "logos/argentina/Gimnasia_y_Esgrima.svg",
+     "sha": "bc31abbe62358f98e6cdd4158b8547a8fa7ec2a9",
+     "score": 8
+    },
+    {
+     "name": "Gimnasia_y_Esgrima_de_Jujuy",
+     "path": "logos/argentina/Gimnasia_y_Esgrima_de_Jujuy.svg",
+     "sha": "90fa790f56793ee166859f1c54de6990de387c50",
+     "score": 8
+    },
+    {
+     "name": "Gimnasia_y_Tiro",
+     "path": "logos/argentina/Gimnasia_y_Tiro.svg",
+     "sha": "146b05e006eede276fd9fd2c946cc2f311927486",
+     "score": 8
+    }
+   ]
+  },
+  {
+   "name": "Argentinos Juniors",
+   "country": "Argentinien",
+   "dir": "argentina",
+   "candidates": [
+    {
+     "name": "Argeninos_Juniors",
+     "path": "logos/argentina/Argeninos_Juniors.svg",
+     "sha": "f9f8f9e21729a0ce918c7958e63f243075d8e4e5",
+     "score": 7
+    },
+    {
+     "name": "Boca_Juniors",
+     "path": "logos/argentina/Boca_Juniors.svg",
+     "sha": "29e1d4ab6b35ffc64bd3e9b66ac8fa4383692a22",
+     "score": 7
+    },
+    {
+     "name": "Chacarita_Juniors",
+     "path": "logos/argentina/Chacarita_Juniors.svg",
+     "sha": "623efc150008a64c03958aee30337ad4d4e1dd58",
+     "score": 7
+    },
+    {
+     "name": "General_Paz_Juniors",
+     "path": "logos/argentina/General_Paz_Juniors.svg",
+     "sha": "a42cb08d8d3a80807a5bf9b0c9d6ac7705136234",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "Central Córdoba SdE",
+   "country": "Argentinien",
+   "dir": "argentina",
+   "candidates": [
+    {
+     "name": "Central_Córdoba",
+     "path": "logos/argentina/Central_Córdoba.svg",
+     "sha": "3bbc7b74542b3c688a9a525281622ddce3d1d090",
+     "score": 14
+    },
+    {
+     "name": "Central_Córdoba_de_Rosario",
+     "path": "logos/argentina/Central_Córdoba_de_Rosario.svg",
+     "sha": "9526cd0e908e7104f333384547359a5d671a4667",
+     "score": 14
+    },
+    {
+     "name": "Barracas_Central",
+     "path": "logos/argentina/Barracas_Central.svg",
+     "sha": "6d2efa749a1c24aaf3d594adf32aee48608c7b53",
+     "score": 7
+    },
+    {
+     "name": "Central_Ballester",
+     "path": "logos/argentina/Central_Ballester.svg",
+     "sha": "9d37dedbe1017dee55d6ca67a7e656d6f9597da3",
+     "score": 7
+    },
+    {
+     "name": "Central_Norte",
+     "path": "logos/argentina/Central_Norte.svg",
+     "sha": "8fe29483e0619df61e4a08eabbea850f7cac33d8",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "Wolfsberger AC",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": []
+  },
+  {
+   "name": "SCR Altach",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "Altach",
+     "path": "logos/austria/Altach.svg",
+     "sha": "754b6d7e8ced0aff7b0768a9f1fca3d22c7aff1b",
+     "score": 6
+    },
+    {
+     "name": "Rheindorf_Altach",
+     "path": "logos/austria/Rheindorf_Altach.svg",
+     "sha": "d781d966aea7c05964f7caca9f9e8b36399537de",
+     "score": 6
+    }
+   ]
+  },
+  {
+   "name": "WSG Tirol",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "Tirol",
+     "path": "logos/austria/Tirol.svg",
+     "sha": "6930b7813380480299a47f58b399edf7a66c5385",
+     "score": 5
+    }
+   ]
+  },
+  {
+   "name": "TSV Hartberg",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "Hartberg",
+     "path": "logos/austria/Hartberg.svg",
+     "sha": "b48df2754c471d10e35a73f6398a1dae771054e8",
+     "score": 8
+    }
+   ]
+  },
+  {
+   "name": "RB Salzburg",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "SV_Austria_Salzburg",
+     "path": "logos/austria/SV_Austria_Salzburg.svg",
+     "sha": "fd1a3ddfbb28166a8698d3659654bbfac8a7abfb",
+     "score": 8
+    },
+    {
+     "name": "Salzburg",
+     "path": "logos/austria/Salzburg.svg",
+     "sha": "493d31285c21d21ecaccaa73f6c10f5ee1aecb67",
+     "score": 8
+    }
+   ]
+  },
+  {
+   "name": "Rapid Wien",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "Rapid_Vienna",
+     "path": "logos/austria/Rapid_Vienna.svg",
+     "sha": "8f0f30b5cac5fbb79be8f7a6425a2fd3fea09008",
+     "score": 5
+    },
+    {
+     "name": "Austria_Wien",
+     "path": "logos/austria/Austria_Wien.svg",
+     "sha": "14c2ebeedc664bcceff275467ea2349428a72bc7",
+     "score": 4
+    },
+    {
+     "name": "Team_für_Wien",
+     "path": "logos/austria/Team_für_Wien.svg",
+     "sha": "8bbfc1bc5e48bffc65557c182363d20dec6523e8",
+     "score": 4
+    },
+    {
+     "name": "Wiener_Viktoria",
+     "path": "logos/austria/Wiener_Viktoria.svg",
+     "sha": "a3eec004260e0c3729c3f4dca4b531e632973d46",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "Austria Lustenau",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "Lustenau",
+     "path": "logos/austria/Lustenau.svg",
+     "sha": "aec468abbbd0893db60847ca9762ef55d23ea177",
+     "score": 8
+    },
+    {
+     "name": "Austria_National_Team",
+     "path": "logos/austria/Austria_National_Team.svg",
+     "sha": "14d00afdc0f62254cb26b35038dfcd510ba74f2a",
+     "score": 7
+    },
+    {
+     "name": "Austria_Wien",
+     "path": "logos/austria/Austria_Wien.svg",
+     "sha": "14c2ebeedc664bcceff275467ea2349428a72bc7",
+     "score": 7
+    },
+    {
+     "name": "Austrian_Football_Bundesliga",
+     "path": "logos/austria/Austrian_Football_Bundesliga.svg",
+     "sha": "d609c358e6e8808192160087da1a8d8f17d79e16",
+     "score": 7
+    },
+    {
+     "name": "SV_Austria_Salzburg",
+     "path": "logos/austria/SV_Austria_Salzburg.svg",
+     "sha": "fd1a3ddfbb28166a8698d3659654bbfac8a7abfb",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "Kapfenberger SV 1919",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": []
+  },
+  {
+   "name": "FC Admira Wacker",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "Admira",
+     "path": "logos/austria/Admira.svg",
+     "sha": "a5bd7529c671dc7984b328ed1c0bae35e6c1ade0",
+     "score": 6
+    },
+    {
+     "name": "FC_Wacker_Innsbruck",
+     "path": "logos/austria/FC_Wacker_Innsbruck.svg",
+     "sha": "620be87767a235bf6923b98ce9e0bc5b32ee0bdb",
+     "score": 6
+    }
+   ]
+  },
+  {
+   "name": "SV Stripfing/Weiden",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "SV_Stripfing",
+     "path": "logos/austria/SV_Stripfing.svg",
+     "sha": "7b2391d493ff1c2870d6488ff2491be1a641fa58",
+     "score": 9
+    }
+   ]
+  },
+  {
+   "name": "SKU Amstetten",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "Amstetten",
+     "path": "logos/austria/Amstetten.svg",
+     "sha": "3fe4a7f7f80574707c9fe52e6075b1e8ec8099ff",
+     "score": 9
+    }
+   ]
+  },
+  {
+   "name": "Sturm Graz II",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "Sturm_Graz",
+     "path": "logos/austria/Sturm_Graz.svg",
+     "sha": "c93efafb3e0b2f97945519b2e1740304baaa77b5",
+     "score": 9
+    },
+    {
+     "name": "Grazer_AK",
+     "path": "logos/austria/Grazer_AK.svg",
+     "sha": "6a333814682dc1819ba679f29bfd241f9f1f44fd",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "SK Austria Klagenfurt",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "Klagenfurt",
+     "path": "logos/austria/Klagenfurt.svg",
+     "sha": "17bbd523e7bf812227c5288d72de792720756e12",
+     "score": 10
+    },
+    {
+     "name": "Austria_National_Team",
+     "path": "logos/austria/Austria_National_Team.svg",
+     "sha": "14d00afdc0f62254cb26b35038dfcd510ba74f2a",
+     "score": 7
+    },
+    {
+     "name": "Austria_Wien",
+     "path": "logos/austria/Austria_Wien.svg",
+     "sha": "14c2ebeedc664bcceff275467ea2349428a72bc7",
+     "score": 7
+    },
+    {
+     "name": "Austrian_Football_Bundesliga",
+     "path": "logos/austria/Austrian_Football_Bundesliga.svg",
+     "sha": "d609c358e6e8808192160087da1a8d8f17d79e16",
+     "score": 7
+    },
+    {
+     "name": "SV_Austria_Salzburg",
+     "path": "logos/austria/SV_Austria_Salzburg.svg",
+     "sha": "fd1a3ddfbb28166a8698d3659654bbfac8a7abfb",
+     "score": 7
+    }
+   ]
+  },
+  {
+   "name": "Schwarz-Weiß Bregenz",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "SW_Bregenz",
+     "path": "logos/austria/SW_Bregenz.svg",
+     "sha": "dfe2d56887b603ec903394b0a3e5f226cd886529",
+     "score": 7
+    },
+    {
+     "name": "FC_Blau-Weiß_Linz",
+     "path": "logos/austria/FC_Blau-Weiß_Linz.svg",
+     "sha": "a6311a7ccd7e16dbdfcd6779ea34ae5336269b50",
+     "score": 5
+    }
+   ]
+  },
+  {
+   "name": "Rapid Wien II",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "Rapid_Vienna",
+     "path": "logos/austria/Rapid_Vienna.svg",
+     "sha": "8f0f30b5cac5fbb79be8f7a6425a2fd3fea09008",
+     "score": 5
+    },
+    {
+     "name": "Austria_Wien",
+     "path": "logos/austria/Austria_Wien.svg",
+     "sha": "14c2ebeedc664bcceff275467ea2349428a72bc7",
+     "score": 4
+    },
+    {
+     "name": "Team_für_Wien",
+     "path": "logos/austria/Team_für_Wien.svg",
+     "sha": "8bbfc1bc5e48bffc65557c182363d20dec6523e8",
+     "score": 4
+    },
+    {
+     "name": "Wiener_Viktoria",
+     "path": "logos/austria/Wiener_Viktoria.svg",
+     "sha": "a3eec004260e0c3729c3f4dca4b531e632973d46",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "Austria Wien II",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "Austria_Wien",
+     "path": "logos/austria/Austria_Wien.svg",
+     "sha": "14c2ebeedc664bcceff275467ea2349428a72bc7",
+     "score": 11
+    },
+    {
+     "name": "Austria_National_Team",
+     "path": "logos/austria/Austria_National_Team.svg",
+     "sha": "14d00afdc0f62254cb26b35038dfcd510ba74f2a",
+     "score": 7
+    },
+    {
+     "name": "Austrian_Football_Bundesliga",
+     "path": "logos/austria/Austrian_Football_Bundesliga.svg",
+     "sha": "d609c358e6e8808192160087da1a8d8f17d79e16",
+     "score": 7
+    },
+    {
+     "name": "SV_Austria_Salzburg",
+     "path": "logos/austria/SV_Austria_Salzburg.svg",
+     "sha": "fd1a3ddfbb28166a8698d3659654bbfac8a7abfb",
+     "score": 7
+    },
+    {
+     "name": "Team_für_Wien",
+     "path": "logos/austria/Team_für_Wien.svg",
+     "sha": "8bbfc1bc5e48bffc65557c182363d20dec6523e8",
+     "score": 4
+    }
+   ]
+  },
+  {
+   "name": "SKN St. Pölten",
+   "country": "Österreich",
+   "dir": "austria",
+   "candidates": [
+    {
+     "name": "St_Pölten",
+     "path": "logos/austria/St_Pölten.svg",
+     "sha": "f87c7e129fea74e546e1b18861763f13177eebb0",
+     "score": 6
+    }
+   ]
+  }
+ ]
+}
