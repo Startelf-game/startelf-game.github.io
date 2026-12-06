@@ -1,9 +1,9 @@
 {
-  "version": "2.6.2",
-  "name": "Turnierbaum & Wettbewerbsdetails",
+  "version": "2.6.3",
+  "name": "Nationalmannschaftswappen",
   "notes": [
-    "Neue Wettbewerbsansicht mit Übersicht, Gruppen-/Ligaphase, K.-o.-Turnierbaum, Spielplan und Stats.",
-    "Vereinswappen, eigene Mannschaft, Siege, Freilose und Elfmeterschießen im horizontal scrollbareren Turnierbaum.",
-    "Saisonarchiv nutzt dieselbe Ansicht; Gruppenspielergebnisse werden künftig dauerhaft gespeichert."
+    "Alle 211 Nationalmannschaften mit Verbandswappen aus der bestehenden Wappensammlung.",
+    "Wappen in Weltrangliste, Mannschaftsdetails, Spielstand, Liveticker, Gruppenphase, Turnierbaum, Stats und Saisonarchiv.",
+    "Identische Zuordnung für Nachwuchs und A-Nationalmannschaften. Initialen als Fallback, falls ein externes Logo nicht geladen werden kann."
   ]
 }
