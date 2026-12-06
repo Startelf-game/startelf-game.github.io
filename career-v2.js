@@ -805,7 +805,7 @@
  document.addEventListener("change",e=>{if(screen==="game"&&!state.match&&e.target.id==="tourney-edition"&&C.map[e.target.dataset.key]){upcomingPreview=null;editions.set(e.target.dataset.key,e.target.value);render();}});
  return {tournamentPanels,competitionEditionView,bracket,groups,roundsOf,groupFixtures,fixtureStage};
 })();
-  window.STARTELF_RELEASE="2.6.4";
+  window.STARTELF_RELEASE="2.6.5";
   window.STARTELF_UPDATE_CONTEXT=()=>({busy:screen==="creator"||(screen==="game"&&!!state.match&&(!state.match.done||state.match.finalResult?.won&&!state.match.finalCelebrationSeen)),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;

@@ -39,4 +39,4 @@
    // Old tabs can still load their own versioned assets after another tab updates.
    if(files.some(f=>new URL(f).pathname===u.pathname)&&u.searchParams.has("v")){e.respondWith((async()=>{const v=u.searchParams.get("v");if(/^\d+\.\d+\.\d+$/.test(v)){const old=await caches.open(PREFIX+v),hit=await old.match(req);if(hit)return hit;}return fetch(req);})());}
  });
-})("2.6.4");
+})("2.6.5");
