@@ -53,18 +53,12 @@ globalThis.StartelfMatchCamera=(()=>{
     return v;
   }
 
-  function aim(v,ball,start,end,width){
-    const dx=end.x-start.x,dy=end.y-start.y,length=Math.hypot(dx,dy);
-    if(length<7)return null;
-    const origin=project(v,ball.x,ball.y);
-    // Screen-space distance sets strength. Back-project a small step along the
-    // stroke to aim with the same perspective as the field and the guide.
-    const tip=ground(v,origin.x+dx/length*8,origin.y+dy/length*8);
-    if(!tip)return null;
-    const wx=tip.x-ball.x,wy=tip.y-ball.y,d=Math.hypot(wx,wy);
-    if(d<.001)return null;
-    const full=clamp(width*.36,96,180);
-    return {ux:wx/d,uy:wy/d,p:clamp((length-7)/(full-7),.025,1)};
+  function goalPoint(v,x,y){
+    const up=(v.cy-y)/v.focal,right=(x-v.cx)/v.focal;
+    const toward=v.cos+up*v.sin,dy=-toward*v.forward+right*v.side;
+    if(dy>=-.01)return null;
+    const radius=-v.eyeY/dy;
+    return {x:v.eyeX+(toward*v.side+right*v.forward)*radius,z:(v.eyeZ+(-v.sin+up*v.cos)*radius)/1.35};
   }
-  return {project,ground,frame,aim};
+  return {project,ground,frame,goalPoint};
 })();

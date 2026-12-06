@@ -3,7 +3,7 @@
  const PREFIX="startelf-pwa-shell-",CACHE=PREFIX+BUILD,root=self.registration.scope;
  const url=p=>new URL(p,root).href;
  importScripts(url("trophy-data.js?v="+BUILD),url("award-art.js?v="+BUILD),url("career-life-data.js?v="+BUILD),url("career-inbox.js?v="+BUILD));
- const files=["index.html","trophy-data.js","world-data.js","world-data-extra.js","rating-data.js","football-sim.js","performance-rating.js","football-scenes.js","career-people.js","world-engine.js","competitions.js","career-storage.js","career-v2.js","pwa-update.js","career-life.css","award-art.js","career-life-data.js","career-finance.js","career-awards.js","career-life.js","career-life-ui.js","career-inbox.js","career-inbox-ui.js","career-inbox.css","career-shell.css","career-staff.js","match-environment.js","match-camera.js","match-pass.js","match-audio.js","match-render.js","match-hd.css"].map(p=>url(p+"?v="+BUILD));
+ const files=["index.html","trophy-data.js","world-data.js","world-data-extra.js","rating-data.js","football-sim.js","performance-rating.js","football-scenes.js","career-people.js","world-engine.js","competitions.js","career-storage.js","career-v2.js","pwa-update.js","career-life.css","award-art.js","career-life-data.js","career-finance.js","career-awards.js","career-life.js","career-life-ui.js","career-inbox.js","career-inbox-ui.js","career-inbox.css","career-shell.css","career-staff.js","match-environment.js","match-camera.js","match-pass.js","match-gesture.js","match-audio.js","match-render.js","match-hd.css"].map(p=>url(p+"?v="+BUILD));
  const shell=files[0];
  const navAssets=["career","training","inbox","feed","world","more"].map(key=>url("icons/nav-"+key+".webp"));
  const moreAssets=["stats","archive","competitions","nations","home"].map(key=>url("icons/more-"+key+".webp"));
@@ -49,4 +49,4 @@
    // Old tabs can still load their own versioned assets after another tab updates.
    if(files.some(f=>new URL(f).pathname===u.pathname)&&u.searchParams.has("v")){e.respondWith((async()=>{const v=u.searchParams.get("v");if(/^\d+\.\d+\.\d+$/.test(v)){const old=await caches.open(PREFIX+v),hit=await old.match(req);if(hit)return hit;}return fetch(req);})());}
  });
-})("3.7.0");
+})("3.8.0");

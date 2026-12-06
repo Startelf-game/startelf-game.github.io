@@ -1,9 +1,9 @@
 {
-  "version": "3.7.0",
-  "name": "Klarer Blick aufs Spiel",
+  "version": "3.8.0",
+  "name": "Direkte Wischsteuerung",
   "notes": [
-    "Eine höhere, schräge Kamera hält den Ball, das Tor und die Passoptionen im Bild. Nahe Schlüsselszenen bekommen mehr Raum.",
-    "Spieler haben detailliertere Trikots, Schuhe, Haut und Haare sowie natürlichere Haltungen.",
-    "Spielstand und Szeneninfos stehen gemeinsam oben. Der Rasen bleibt für Spieler, Ball und Zielpfeil frei."
+    "Wische vom Ball zum Mitspieler oder zum Tor. Die Szene erkennt die Aktion automatisch.",
+    "Ein schneller Wisch spielt den Ball kräftiger. Die Vorschau zeigt die Stärke während der Bewegung.",
+    "Zeichne eine Kurve, um den Ball mit Effet zu spielen. Kurze, kontrollierte Gesten in freien Raum lösen ein Dribbling aus."
   ]
 }

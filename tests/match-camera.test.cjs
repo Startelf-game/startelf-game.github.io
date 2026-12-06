@@ -39,28 +39,17 @@ test("perspective keeps the kick origin, receivers and goal on screen across lay
   }
 });
 
-test("the stroke aims forward and only its length controls power",()=>{
-  const v=fit(),start=C.project(v,ball.x,ball.y),target=C.project(v,-4,0);
-  const end=factor=>({x:start.x+(target.x-start.x)*factor,y:start.y+(target.y-start.y)*factor});
-  const short=C.aim(v,ball,start,end(.13),393),long=C.aim(v,ball,start,end(.8),393);
-  assert(short&&long);
-  assert(short.p>0&&long.p>short.p);
-  assert(short.ux<0&&short.uy<0);
-  assert(Math.abs(short.ux-long.ux)<1e-8);
-  assert(Math.abs(ball.x-ball.y*short.ux/short.uy+4)<1e-8);
-  assert.equal(C.aim(v,ball,start,{x:start.x,y:start.y-6},393),null);
-  assert.equal(C.aim(v,ball,start,end(10),393).p,1);
+test("the visible goal mouth maps back to its actual width and height",()=>{
+  const v=fit(),target=C.project(v,-4,0,1.52),goal=C.goalPoint(v,target.x,target.y);
+  assert(Math.abs(goal.x+4)<1e-8);
+  assert(Math.abs(goal.z-1.52)<1e-8);
 });
 
 test("the pass target uses the same projected position as its on-screen player",()=>{
   const v=fit(),bounds={width:393,height:760};
   const receiver=C.project(v,players[1].x,players[1].y);
-  const direction=C.aim(v,ball,C.project(v,ball.x,ball.y),receiver,bounds.width);
   assert.equal(P.receiverAt(players,{camera:v},{x:receiver.x,y:receiver.y-10},bounds),1);
   assert.equal(P.receiverAt(players,{camera:v},{x:6,y:6},bounds),null);
-  const pass=P.aim(ball,players[1],direction);
-  assert.equal(pass.target,1);
-  assert.equal(pass.p,direction.p);
 });
 
 test("close rebounds keep the ball and passing options in the playable center",()=>{

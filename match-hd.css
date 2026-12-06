@@ -115,33 +115,6 @@ body.in-scene {
 }
 .match-hud-meta small {flex: none; color: #c1cbd4; font-size: .86em; font-weight: 600}
 
-.in-scene .scene-actions {
-  gap: 6px;
-  padding: 1px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  border: 0;
-  background: transparent;
-}
-.in-scene .scene-actions button {
-  min-height: clamp(47px, 7.3dvh, 68px);
-  padding: 5px 4px;
-  border: 1px solid #94a4b8;
-  border-radius: 14px;
-  background: linear-gradient(155deg, #46515c, #243039 47%, #141d25 79%);
-  box-shadow: inset 0 1px 1px #ffffff38, inset 0 -4px 5px #0004, 0 3px 4px #0009;
-  color: #f5f8fc;
-  font-size: clamp(.91rem, 3.85vw, 1.44rem);
-  font-style: italic;
-  font-weight: 900;
-  transition: filter .12s, transform .12s;
-}
-.in-scene .scene-actions button.selected {
-  color: #172012;
-  border-color: #f0ff95;
-  background: linear-gradient(155deg, #e6ff79, #bff838 62%, #9fd529);
-  box-shadow: inset 0 1px 2px #ffffbb, inset 0 -4px 3px #78961467, 0 2px 11px #c6ff6c54;
-}
-.in-scene .scene-actions button:active:not(:disabled) {transform: translateY(2px); filter: brightness(1.09)}
-
 .scene-loading {
   pointer-events: none;
   position: absolute;
@@ -157,6 +130,7 @@ body.in-scene {
 }
 .match-controls {
   flex: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   background: linear-gradient(#192731, #091019);
   border-top: 1px solid #a6b6c66b;
   box-shadow: 0 -3px 15px #101a2464;
@@ -164,7 +138,7 @@ body.in-scene {
 .match-feedback {
   display: grid;
   place-items: center;
-  height: 30px;
+  height: 36px;
   padding: 0 12px;
   color: #d3dde6;
   font-size: clamp(.69rem, 2.5vw, .83rem);
@@ -178,7 +152,7 @@ body.in-scene {
   grid-template-columns: auto minmax(0, 1fr) 42px;
   gap: 9px;
   align-items: center;
-  width: min(230px, 92%);
+  width: min(272px, 95%);
 }
 .match-gesture-hint[hidden], .match-selection[hidden], .match-power[hidden] {display: none}
 .match-power span {text-align: right; color: #e4ff91; font-variant-numeric: tabular-nums; font-weight: 800}
@@ -200,12 +174,7 @@ body.in-scene {
 .match-settings input[type="range"] {padding: 0; min-height: 30px; accent-color: #8ed3ff}
 .match-settings output {color: #b7dfff; font-variant-numeric: tabular-nums}
 @media (max-width: 365px) {
-  .in-scene .scene-actions {gap: 5px}
-  .in-scene .scene-actions button {border-radius: 11px}
   .in-scene .field-score .field-crest {width: 14px; height: 14px}
-}
-@media (prefers-reduced-motion: reduce) {
-  .in-scene .scene-actions button {transition: none}
 }
 .settings-icon {font-size: 1.75rem; color: #acd9fb}
 .scene-celebration {

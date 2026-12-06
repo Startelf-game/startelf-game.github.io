@@ -611,7 +611,7 @@ globalThis.StartelfMatchRender=(()=>{
     goal(c,s,geom,now);
     guides?.(c,s);
     for(const p of roster){
-      const marked=p.id===0||p.id===s.passTarget||p.id===s.motion?.passTarget;
+      const marked=p.id===0||p.id===s.passTarget||p.id===s.drag?.aim?.target||p.id===s.motion?.passTarget;
       const q=pos(p.x,p.y,v);
       if(marked&&q.depth>1)ring(c,q.x,q.y,clamp(q.scale*.81,4,15),now,p.id===0?"#d9ff55":"#80dcff",p.id===0,s.quiet);
       model(c,p,s,p.keeper?s.kits[2]:p.team==="home"?s.kits[0]:s.kits[1],now,marked);
