@@ -3,7 +3,10 @@
 globalThis.StartelfCareerAwards = function StartelfCareerAwards(E,C,D) {
   const year=day=>new Date(day*86400000).getUTCFullYear();
   const european=new Set(["Österreich","Deutschland","England","Spanien","Italien","Frankreich","Portugal","Niederlande","Belgien"]);
-  const position=s=>["ST","MF","MF"][s.position]||"MF";
+  const position=(s,m)=>{
+    const F=globalThis.StartelfFootball;
+    return F?.roles[m.actualRole||F.playable[s.position]]?.[0]||["ST","MF","MF"][s.position]||"MF";
+  };
   function goalQuality(m){
     return m.goals?Math.min(100,m.bestGoal||Math.round(43+Math.min(24,(m.rating-5)*7)+Math.min(12,m.goals*4)+(m.finalStage?6:0))):0;
   }
@@ -11,10 +14,13 @@ globalThis.StartelfCareerAwards = function StartelfCareerAwards(E,C,D) {
     const l=s.life,f=m.fixture,c=E.leagueFor(s.world,m.club);
     const group=f.type==="nation"?"nation":youth?"youth":f.key&&E.specs[f.key]?"league":"cup";
     if(youth)return;
-    const date=year(f.day),key=[group,m.club,c?.key||f.key,c?.year||date,date].join("|");
-    const row=l.performances[key]??={id:"player",name:s.name,club:m.club,key:c?.key||f.key,edition:c?.year??date,year:date,group,
-      g:0,a:0,mp:0,perf:0,best:0,rating,pos:position(s),age:date-year(s.meta.birth),last:f.day};
+    const date=year(f.day),competition=group==="league"?c?.key||f.key:f.key;
+    const edition=group==="league"?c?.year??date:f.year??date;
+    const key=[group,m.club,competition,edition,date].join("|");
+    const row=l.performances[key]??={id:"player",name:s.name,club:m.club,key:competition,edition,year:date,group,
+      g:0,a:0,mp:0,minutes:0,perf:0,best:0,rating,pos:position(s,m),age:date-year(s.meta.birth),last:f.day};
     row.g+=m.goals||0;row.a+=m.assists||0;row.mp++;row.perf+=Math.round((m.rating||6)*10);
+    row.minutes=(row.minutes||0)+(m.minutes??90);
     row.best=Math.max(row.best,goalQuality(m));row.rating=Math.max(row.rating,rating);row.last=f.day;
   }
   const qualifier=(x,scope)=>{
@@ -70,6 +76,7 @@ globalThis.StartelfCareerAwards = function StartelfCareerAwards(E,C,D) {
       const a=grouped.get(x.id);
       if(!a){grouped.set(x.id,{...x});continue;}
       a.g+=x.g;a.a+=x.a;a.mp+=x.mp;a.perf+=x.perf;a.best=Math.max(a.best,x.best);a.rating=Math.max(a.rating,x.rating);
+      a.minutes=(a.minutes||0)+(x.minutes||0);
       if((x.last||0)>(a.last||0)){a.club=x.club;a.last=x.last;a.key=x.key;}
     }
     return [...grouped.values()];
@@ -96,12 +103,17 @@ globalThis.StartelfCareerAwards = function StartelfCareerAwards(E,C,D) {
     }
     for(const spec of D.awards.filter(a=>["world","europe","young-europe","goal"].includes(a.scope))){
       const when=E.date(calendarYear,...spec.ceremony);
-      if(d<when-16)continue;
+      if(d<when-16||l.awards[spec.id+":"+calendarYear])continue;
       const latest=new Map();
       for(const x of closing)if(x.day<=when&&(!latest.has(x.key)||latest.get(x.key).day<x.day))latest.set(x.key,x);
       const notes=[...latest.values()],winners=new Set(notes.map(x=>x.winner));
       const key=spec.id+":"+calendarYear;
-      const simulated=merge(notes.flatMap(x=>x.nominees.map(p=>({...p,key:x.key,last:x.day}))));
+      const leagueCandidates=merge(notes.flatMap(x=>x.nominees.map(p=>({...p,key:x.key,last:x.day}))));
+      const clubCandidates=spec.id!=="shoe"&&E.people.leaders?.(s.world,calendarYear-1,70);
+      // Club totals already include league matches, so replace matching league candidates.
+      const simulatedById=new Map(leagueCandidates.map(p=>[p.id,p]));
+      if(clubCandidates)for(const p of [...clubCandidates.goals,...clubCandidates.assists,...clubCandidates.performance])simulatedById.set(p.id,p);
+      const simulated=[...simulatedById.values()];
       const candidateStats=stats.filter(x=>x.last<=when&&x.last>=when-370);
       const eligible=spec.id==="shoe"?candidateStats.filter(x=>x.group==="league"&&latest.get(x.key)?.year===x.edition):candidateStats;
       snapshot(s,spec,key,String(calendarYear),when,[...simulated,...merge(eligible)],winners);
@@ -109,7 +121,7 @@ globalThis.StartelfCareerAwards = function StartelfCareerAwards(E,C,D) {
     const tournament=D.awards.find(a=>a.scope==="tournament");
     for(const x of s.comp?.history||[]){
       if(d-x.day>90)break;
-      if(!x.best?.length||!x.winner||!s.compParticipation?.[x.id])continue;
+      if(!x.best?.length||!x.winner||(!s.compParticipation?.[x.id]&&!/^(ucl|lib|wc|euro|copa|clubwc)(:|$)/.test(x.id)))continue;
       snapshot(s,tournament,"best:"+x.id,x.name+" · "+x.year,x.day+1,x.best,new Set([Number(x.winner.slice(2))]));
     }
     for(const edition of Object.values(l.awards))settle(s,edition,emit,interview);

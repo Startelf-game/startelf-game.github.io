@@ -86,3 +86,4 @@
 .special-goal{display:block;color:#fff4b6;font-size:1.75rem;text-shadow:0 0 24px #ffd55c;animation:award-reveal .6s both;font-style:normal}
 @media(prefers-reduced-motion:reduce){.special-goal,.match-tifo i{animation:none}}
 #create-career input,#create-career select,.life-page input,.life-page select{min-height:44px;font-size:16px;line-height:1.28;padding:8px 10px}
+.player-form{display:block;width:min(100%,24rem);height:1.05rem}

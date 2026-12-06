@@ -314,7 +314,7 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
     const rival=rnd(s,fixtureId(m)+":rival");
     if(m.minutes<1&&rival()>.24)return;
     const squad=E.people.squad(s.world,m.rival===s.club?s.club:m.rival),
-      candidates=squad.filter(p=>Math.abs(p.rating-overall)<17&&p.position===["ST","MF","MF"][s.position]);
+      candidates=squad.filter(p=>Math.abs(p.rating-overall)<17&&p.position===(globalThis.StartelfFootball?.roles[globalThis.StartelfFootball.playable[s.position]]?.[0]||"MF"));
     const person=candidates[Math.floor(rival()*candidates.length)];
     if(!person?.id)return;
     const existing=l.rivals.find(x=>x.id===person.id);
@@ -395,7 +395,11 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
     const values=eventValues(s,e),previousChoice=s.position,previousTraining=l.training,previousInjury=l.injury?.until;
     if((e.type==="target"||e.type==="return"||e.type==="rumours")&&!s.offer){e.answer=-1;e.result=eventResult(s,e,values,previousChoice,previousTraining,previousInjury);return {};}
     e.answer=index;const effect=row.choices[index][1];change(s,effect,e.person);
-    if(effect.position){s.position=(s.position+1)%3;l.positionTrial=true;}
+    if(effect.position){
+      s.preferredPosition??=s.position;
+      const alternates=[1,3,3,2,1,1,4,5,2];
+      s.position=alternates[s.position]??1;l.positionTrial=true;
+    }
     if(effect.interview&&s.offer)interview(s,"rumour",clubName(s.offer.id),"press-"+e.id);
     if(effect.post)emit(s,"news",row.title,s.name+": „"+row.choices[index][0]+".“",day(s),"response-"+e.id,s.name);
     const treatment=effect.rehab?rehab(s,"club-medicine"):null;
@@ -409,7 +413,7 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
     if(l.retired)return;
     const peers=Object.entries(l.relations).filter(([id])=>teammate(s,id));
     const friend=peers.find(([,p])=>p.value>=74),conflict=peers.find(([,p])=>p.value<=31);
-    const team=E.people.squad(s.world,s.club),injured=team.find(p=>p.injuryUntil>day(s)&&p.position===["ST","MF","MF"][s.position]);
+    const team=E.people.squad(s.world,s.club),injured=team.find(p=>p.injuryUntil>day(s)&&p.position===(globalThis.StartelfFootball?.roles[globalThis.StartelfFootball.playable[s.position]]?.[0]||"MF"));
     const old=s.offer&&s.history.some(h=>h.from===s.offer.id);
     const candidates=[
       [l.injury,"rehab"],[overall>=40&&s.noPlay>=4&&!l.injury,"minutes"],[s.offer&&old,"return",null,clubName(s.offer?.id)],
@@ -452,7 +456,7 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
     const coach=E.people.coach(s.world,s.club);
     const id=coach?.id??coach?.name;
     if(l.coach&&id&&l.coach!==id){
-      l.coachChanged=to;l.positionTrial=false;s.trust=clamp(Math.round(s.trust*.7+14+(coach.youth??50)*.07));
+      l.coachChanged=to;l.positionTrial=false;s.position=s.preferredPosition??s.position;s.trust=clamp(Math.round(s.trust*.7+14+(coach.youth??50)*.07));
       emit(s,"coach","Trainerwechsel",coach.name+" übernimmt "+clubName(s.club)+". Bevorzugte Formation "+coach.formation+".",to,"coach-"+id+"-"+s.club+"-"+to,coach.name);
     }
     l.coach=id;

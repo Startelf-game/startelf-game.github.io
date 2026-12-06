@@ -5,7 +5,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 global.window = global;
-for (const name of ["world-data", "world-data-extra", "rating-data", "career-people", "world-engine", "competitions", "career-life-data", "career-finance", "career-awards", "career-life"]) {
+for (const name of ["world-data", "world-data-extra", "rating-data", "football-sim", "career-people", "world-engine", "competitions", "career-life-data", "career-finance", "career-awards", "career-life"]) {
   const script = path.join(__dirname, "..", name + ".js");
   vm.runInThisContext(fs.readFileSync(script, "utf8"), { filename: script });
 }

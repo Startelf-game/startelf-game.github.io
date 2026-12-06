@@ -1,9 +1,9 @@
 {
-  "version": "3.2.1",
-  "name": "Schärfere Matchgrafik und HD-Ball",
+  "version": "3.3.0",
+  "name": "Fußballsimulation und Schlüsselszenen",
   "notes": [
-    "Der Ball im Treffpunkt-Fenster hat sichtbare Ledernähte und eine Auflösung von 960 × 960 Pixeln.",
-    "Spielerbilder mit glatten Kanten, feinerem Rasen und schärferen Stadiontribünen.",
-    "Die automatische Grafikstufe nutzt die höhere Auflösung geeigneter Smartphone-Displays."
+    "Schlüsselszenen passen sich deiner Position, der Aufstellung und dem Spielverlauf an.",
+    "Liveticker, Tabellen, Torschützen und Vorlagen verwenden dieselben Spielereignisse.",
+    "Weltweite Bestenlisten und Spielerprofile zeigen Form, Statistiken nach Wettbewerb und Karriereverlauf."
   ]
 }
