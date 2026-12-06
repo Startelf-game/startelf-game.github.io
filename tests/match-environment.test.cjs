@@ -74,3 +74,10 @@ test("only teammates in the ball lane make physically suitable dummy or sidestep
   assert.equal(P.reaction({x:4,y:19,id:3},b,path),null);
   assert.equal(P.reaction({x:0,y:23.7,id:3},b,path.slice(0,1)),null);
 });
+
+test("the automatic mobile graphics profile draws at Retina resolution within the pixel budget",()=>{
+  const preset=E.quality("auto",{hardwareConcurrency:8,deviceMemory:8},393);
+  assert.equal(E.pixelRatio(preset,3,393,780),3);
+  assert.equal(E.pixelRatio(E.quality("low"),3,393,780),2);
+  assert(E.pixelRatio(E.quality("ultra"),4,660,1750)<2);
+});

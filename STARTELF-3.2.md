@@ -1,4 +1,8 @@
-# STARTELF 3.2.0
+# STARTELF 3.2
+
+## Grafikupdate 3.2.1
+
+Der Treffpunkt verwendet zwei transparente Ballbilder in 960 × 960 Pixeln mit Lederstruktur und sichtbaren Nähten. Normale und orange Winterbälle haben denselben Mittelpunkt und dieselbe anklickbare Fläche. Die Spielerbilder werden mit zweifacher Kantenglättung gerendert und als einzelne, passgenau zugeschnittene Animationsbilder geladen. Der Renderer verwendet auf geeigneten Geräten bis zu drei Bildpunkte pro CSS-Pixel in der automatischen Grafikstufe. Rasen und Stadionkulisse werden in dieser Auflösung gezeichnet.
 
 ## Spielfeld und Präsentation
 
@@ -34,4 +38,4 @@ Die Modelle, Stadien und Töne sind für diese 2.5D-Ansicht erstellt. Die Stadie
 
 ## Bilddaten aktualisieren
 
-Mit Pillow und NumPy lassen sich die Modelle mit `python scripts/render-match-athletes.py` und die Ballbilder mit `python scripts/render-match-ball.py` neu erzeugen. Das Spiel lädt die fertigen WebP-Dateien und die Bildzuordnung aus `match-art/`. Der Service Worker hält sie für Offline-Partien vor.
+Mit Pillow und NumPy lassen sich die Modelle mit `python scripts/render-match-athletes.py` und der rollende Spielball für das Feld mit `python scripts/render-match-ball.py` neu erzeugen. Das Spiel lädt die fertigen WebP-Dateien und die Bildzuordnung aus `match-art/`. Der Service Worker hält sie für Offline-Partien vor.

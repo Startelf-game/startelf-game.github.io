@@ -1,4 +1,4 @@
-"""Bake the same rotating leather ball for the pitch and strike controls."""
+"""Bake rotating leather ball frames for the pitch."""
 from itertools import combinations
 from pathlib import Path
 import math
@@ -47,6 +47,4 @@ for winter in (False,True):
         pixels=np.dstack((np.clip(color*tone+reflection[:,:,None]*255+leather,0,255),alpha*255))
         img=Image.fromarray(pixels.astype(np.uint8))
         atlas.paste(img,((f%4)*SIZE,(f//4)*SIZE))
-        if f==2:
-            img.save(ROOT/("strike-winter.webp" if winter else "strike.webp"),quality=91,method=5)
     atlas.save(ROOT/("ball-winter.webp" if winter else "ball.webp"),quality=87,method=5)

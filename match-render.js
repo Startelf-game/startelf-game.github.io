@@ -11,28 +11,41 @@ globalThis.StartelfMatchRender=(()=>{
     bitmap.src="./match-art/"+file;
     return bitmap;
   }
-  const grass=image("grass.webp"),stands=image("stands.webp"),athletes=image("athletes.webp");
+  const grass=image("grass-hd.webp"),stands=image("stands.webp");
   const balls=[image("ball.webp"),image("ball-winter.webp")];
   const loaded=img=>img.complete&&img.naturalWidth>0;
   let atlas=null,layout=null;
   const frames=new Map(),palettes=new Map(),textures=new Map();
-  Promise.all([
-    fetch("./match-art/athletes.json").then(response=>{if(!response.ok)throw Error("athlete map");return response.json();}),
-    athletes.decode(),
-  ]).then(([data])=>{
-    layout=data;
-    const c=document.createElement("canvas");
-    c.width=athletes.naturalWidth;c.height=athletes.naturalHeight;
-    const ctx=c.getContext("2d",{willReadFrequently:true});
-    ctx.drawImage(athletes,0,0);
-    const pixels=ctx.getImageData(0,0,c.width,c.height).data,codes=new Uint16Array(c.width*c.height);
+  async function decodePage(file){
+    const bitmap=image(file);
+    await bitmap.decode();
+    const canvas=document.createElement("canvas");
+    canvas.width=bitmap.naturalWidth;
+    canvas.height=bitmap.naturalHeight;
+    const c=canvas.getContext("2d",{willReadFrequently:true});
+    c.drawImage(bitmap,0,0);
+    const pixels=c.getImageData(0,0,canvas.width,canvas.height).data;
+    const codes=new Uint16Array(canvas.width*canvas.height);
     for(let i=0;i<codes.length;i++){
-      const n=i*4;
-      if(pixels[n+3])codes[i]=pixels[n]|(Math.round(pixels[n+1]/28)<<8)|(pixels[n+2]>128?4096:0);
+      const n=i*4,alpha=Math.round(pixels[n+3]*7/255);
+      if(alpha){
+        codes[i]=pixels[n]|(Math.round(pixels[n+1]/28)<<8)|(pixels[n+2]>128?4096:0)|(alpha<<13);
+      }
     }
-    atlas={width:c.width,codes};
-    c.width=c.height=1;
-  }).catch(()=>{});
+    const width=canvas.width;
+    canvas.width=canvas.height=1;
+    return {width,codes};
+  }
+  async function loadAthletes(){
+    const response=await fetch("./match-art/athletes-hd.json");
+    if(!response.ok)throw Error("athlete map");
+    const data=await response.json(),pages=[];
+    // Load the standing and walking poses first so the opening view can paint.
+    pages[0]=await decodePage(data.pages[0]);
+    layout=data;atlas=pages;
+    await Promise.all(data.pages.slice(1).map(async (file,i)=>{pages[i+1]=await decodePage(file);}));
+  }
+  loadAthletes().catch(()=>{});
   const rgb=color=>/^#[0-9a-f]{6}$/i.test(color)?[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)):[220,225,222];
   function palette(kit,p,mode){
     const dark=rgb(kit.primary).reduce((a,b)=>a+b,0)<255;
@@ -55,30 +68,34 @@ globalThis.StartelfMatchRender=(()=>{
     }
     return palettes.get(key);
   }
-  function sprite(frame,palette,limit){
+  function sprite(region,frame,palette,limit){
     const key=frame+"|"+palette.key;
     if(frames.has(key)){
       const hit=frames.get(key);frames.delete(key);frames.set(key,hit);return hit;
     }
-    const size=layout.size,ox=frame%layout.columns*size,oy=Math.floor(frame/layout.columns)*size;
+    const [page,x0,y0,width,height]=region;
+    const {width:atlasWidth,codes}=atlas[page];
     const canvas=document.createElement("canvas");
-    canvas.width=size;canvas.height=size;
-    const c=canvas.getContext("2d"),part=c.createImageData(size,size),source=atlas.codes,output=part.data;
-    const w=atlas.width;
-    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-      const code=source[(oy+y)*w+ox+x];
+    canvas.width=width;canvas.height=height;
+    const c=canvas.getContext("2d"),part=c.createImageData(width,height),output=part.data;
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const code=codes[(y0+y)*atlasWidth+x0+x];
       if(!code)continue;
-      const i=(y*size+x)*4,material=(code>>8)&15;
+      const i=(y*width+x)*4,material=(code>>8)&15;
       const table=palette.table[material===1&&palette.stripe&&(code&4096)?9:material];
       if(!table)continue;
       const a=(code&255)*3;
-      output[i]=table[a];output[i+1]=table[a+1];output[i+2]=table[a+2];output[i+3]=255;
+      output[i]=table[a];output[i+1]=table[a+1];output[i+2]=table[a+2];
+      output[i+3]=Math.round((code>>13)*255/7);
     }
     c.putImageData(part,0,0);
     while(frames.size>=limit)frames.delete(frames.keys().next().value);
     frames.set(key,canvas);return canvas;
   }
-  function pos(x,y,v,z=0){return {x:v.ox+x*v.scale,y:v.oy+(y-z*1.32)*v.scaleY};}
+  function pos(x,y,v,z=0){
+    const depth=y<0?y*.72:y;
+    return {x:v.ox+x*v.scale,y:v.oy+depth*v.scaleY-z*v.scale*1.63};
+  }
   function line(c,x,y,u,v){c.moveTo(x,y);c.lineTo(u,v);}
   function ellipse(c,x,y,a,b,fill,angle=0){
     c.fillStyle=fill;c.beginPath();c.ellipse(x,y,Math.max(.05,a),Math.max(.05,b),angle,0,tau);c.fill();
@@ -103,7 +120,9 @@ globalThis.StartelfMatchRender=(()=>{
     const size=Math.min(grass.naturalWidth,preset.texture);
     if(!textures.has(size)){
       const tile=document.createElement("canvas");tile.width=tile.height=size;
-      tile.getContext("2d").drawImage(grass,0,0,size,size);
+      const ctx=tile.getContext("2d");
+      ctx.imageSmoothingQuality="high";
+      ctx.drawImage(grass,0,0,size,size);
       textures.set(size,tile);
     }
     return textures.get(size);
@@ -113,8 +132,9 @@ globalThis.StartelfMatchRender=(()=>{
     const pitchBottom=Math.max(h,v.oy+v.scaleY*90);
     c.fillStyle="#263a23";c.fillRect(0,0,w,h);
     c.save();c.beginPath();c.rect(0,v.oy-v.scaleY*3,w,pitchBottom-v.oy+v.scaleY*3);c.clip();
-    const tile=texture(preset),t=v.scaleY*32;
+    const tile=texture(preset),t=v.scaleY*31;
     if(tile){
+      c.imageSmoothingQuality="high";
       for(let i=-1;i<Math.ceil((h-v.oy)/t);i++){
         const y=v.oy+t*i;
         c.save();c.translate(i%2===0?0:w,y);c.scale(i%2===0?1:-1,1);
@@ -123,11 +143,11 @@ globalThis.StartelfMatchRender=(()=>{
     }else{
       c.fillStyle="#49782b";c.fillRect(0,v.oy-t,w,h-v.oy+t);
     }
-    const season=[0.06,0.12,0.19,0.22][env.season];
+    const season=[.035,.10,.125,.17][env.season];
     const turfColor=env.season===0?"40,98,35":env.season===1?"133,99,30":env.season===2?"75,57,38":"55,73,55";
     c.fillStyle="rgba("+turfColor+","+(season+(1-env.quality)*.14)+")";c.fillRect(0,v.oy-t,w,h-v.oy+t);
     for(let i=-1;i<Math.ceil((h-v.oy)/(v.scaleY*7.5));i++){
-      c.fillStyle=i%2?"#0c221b1d":"#bfd87112";c.fillRect(0,v.oy+v.scaleY*7.5*i,w,v.scaleY*7.5+.7);
+      c.fillStyle=i%2?"#15322623":"#d4ebad19";c.fillRect(0,v.oy+v.scaleY*7.5*i,w,v.scaleY*7.5+.7);
     }
     const r=E.random(env.seed^115711);
     for(let i=0;i<14;i++){
@@ -141,7 +161,7 @@ globalThis.StartelfMatchRender=(()=>{
     const goalmouth=pos(0,1.7,v);
     glow(c,goalmouth.x,goalmouth.y/.70,w*.14,"rgba(118,98,61,"+(.13+(1-env.quality)*.24)+")");
     c.restore();
-    c.fillStyle=gradient(c,0,v.oy,w,h,[[0,"#29423a45"],[.42,"#ffffff00"],[1,"#11281741"]]);
+    c.fillStyle=gradient(c,0,v.oy,w,h,[[0,"#243e342c"],[.43,"#ffffff00"],[1,"#102d2335"]]);
     c.fillRect(0,v.oy-v.scaleY*3,w,h-v.oy+v.scaleY*3);
     if(weather.cover>.01){
       c.fillStyle="rgba(226,240,240,"+(weather.cover*.57)+")";
@@ -157,7 +177,7 @@ globalThis.StartelfMatchRender=(()=>{
       for(let i=0;i<5;i++){
         const x=w*(.12+r()*.77),y=v.oy+(h-v.oy)*(r()*.85);
         c.save();c.translate(x,y);c.scale(1,.25);
-        glow(c,0,0,w*(.03+r()*.08),"rgba(205,226,229,"+weather.wet*.14+")");
+        glow(c,0,0,w*(.03+r()*.08),"rgba(205,226,229,"+weather.wet*.16+")");
         c.restore();
       }
     }
@@ -188,8 +208,15 @@ globalThis.StartelfMatchRender=(()=>{
     ellipse(c,0,11,.16,.17,"#f1f5e3");ellipse(c,0,45,.18,.18,"#f1f5e3");
     c.restore();
   }
+  function standPhoto(c,center,fraction,x,y,w,h){
+    const width=stands.naturalWidth*fraction;
+    const height=width*h/w;
+    const top=clamp(stands.naturalHeight*center-height/2,0,Math.max(0,stands.naturalHeight-height));
+    c.imageSmoothingQuality="high";
+    c.drawImage(stands,(stands.naturalWidth-width)/2,top,width,Math.min(height,stands.naturalHeight),x,y,w,h);
+  }
   function staticStands(c,s,env,w){
-    const {view:v,weather,preset}=s,h=Math.max(22,v.oy-v.scaleY*2.15),local=env.stadium==="local",medium=env.stadium==="medium";
+    const {view:v,weather}=s,h=Math.max(22,v.oy-v.scaleY*2.15),local=env.stadium==="local",medium=env.stadium==="medium";
     c.fillStyle=gradient(c,0,0,0,h,[[0,weather.dusk>.28?"#666054":"#162b40"],[.7,"#324b52"],[1,"#0b1720"]]);c.fillRect(0,0,w,h+1);
     if(local){
       polygon(c,[[0,h*.48],[w*.16,h*.19],[w*.33,h*.44],[w*.50,h*.11],[w*.64,h*.45],[w*.83,h*.31],[w,h*.53],[w,h],[0,h]],weather.cover>.1?"#a8b7b7":"#425552");
@@ -198,12 +225,11 @@ globalThis.StartelfMatchRender=(()=>{
         const x=(i+.3)*w/17,y=h*.60+(i%3)*1.5;
         ellipse(c,x,y,w*.031,h*.14,env.season===2?"#5c4c36":weather.cover>.1?"#6f827b":"#294438");
       }
-      if(loaded(stands))c.drawImage(stands,150,730,1150,210,w*.23,h*.56,w*.54,h*.43);
+      if(loaded(stands))standPhoto(c,0.85, .72,w*.23,h*.56,w*.54,h*.43);
       c.fillStyle="#293a40";c.fillRect(w*.20,h*.53,w*.6,h*.065);
     }else if(loaded(stands)){
-      const width=preset.body===0?1050:stands.naturalWidth,sy=medium?565:env.stadium==="arena"?104:286;
-      const sh=Math.min(stands.naturalHeight-sy,medium?350:625);
-      c.drawImage(stands,(stands.naturalWidth-width)/2,sy,width,sh,0,0,w,h+1);
+      const center=medium?.82:env.stadium==="arena"?.21:.58;
+      standPhoto(c,center,1,0,0,w,h+1);
     }
     const top=gradient(c,0,0,0,h,[[0,"rgba(4,13,25,"+(.32+weather.night*.39)+")"],[.59,"#0714211f"],[1,"#07121f61"]]);
     c.fillStyle=top;c.fillRect(0,0,w,h+1);
@@ -285,7 +311,10 @@ globalThis.StartelfMatchRender=(()=>{
     const fl=point(-g,0,0),fr=point(g,0,0),tl=point(-g,0,h),tr=point(g,0,h);
     const bl=point(-g*.94,3.8,0),br=point(g*.94,3.8,0),btl=point(-g*.94,3.8,h*.82),btr=point(g*.94,3.8,h*.82);
     polygon(c,[[fl.x,fl.y],[fr.x,fr.y],[fr.x+v.scale*3.8,fr.y+v.scaleY*1.8],[bl.x+v.scale*2.0,bl.y+v.scaleY*3.8]],"#0c241f47");
-    polygon(c,[[tl.x,tl.y],[tr.x,tr.y],[btr.x,btr.y],[btl.x,btl.y]],"#d0e7f325");
+    polygon(c,[[tl.x,tl.y],[tr.x,tr.y],[btr.x,btr.y],[btl.x,btl.y]],
+      gradient(c,0,btl.y,0,tl.y,[[0,"#c6def236"],[1,"#e5f2fb12"]]));
+    polygon(c,[[fl.x,fl.y],[tl.x,tl.y],[btl.x,btl.y],[bl.x,bl.y]],"#b7cde62a");
+    polygon(c,[[fr.x,fr.y],[tr.x,tr.y],[btr.x,btr.y],[br.x,br.y]],"#c1d7ec1d");
     polygon(c,[[btl.x,btl.y],[btr.x,btr.y],[br.x,br.y],[bl.x,bl.y]],"#1b30304d");
     c.strokeStyle="#e0e9ed87";c.lineWidth=s.preset.body>1?.66:.52;
     const count=s.preset.body>=2?32:22;
@@ -306,7 +335,8 @@ globalThis.StartelfMatchRender=(()=>{
     c.lineJoin="round";c.lineCap="round";
     c.strokeStyle="#14262e";c.lineWidth=Math.max(2.9,v.scale*.61);
     c.beginPath();c.moveTo(fl.x,fl.y);c.lineTo(tl.x,tl.y);c.lineTo(tr.x,tr.y);c.lineTo(fr.x,fr.y);c.stroke();
-    c.strokeStyle="#f2f4ef";c.lineWidth=Math.max(1.7,v.scale*.38);c.stroke();
+    c.strokeStyle=gradient(c,tl.x,tl.y,fr.x,fr.y,[[0,"#ffffff"],[.56,"#f0f3f5"],[1,"#a9b5b8"]]);
+    c.lineWidth=Math.max(1.8,v.scale*.405);c.stroke();
     c.strokeStyle="#d4e4eb99";c.lineWidth=Math.max(.65,v.scale*.12);
     c.beginPath();line(c,btl.x,btl.y,btr.x,btr.y);line(c,btl.x,btl.y,bl.x,bl.y);line(c,btr.x,btr.y,br.x,br.y);c.stroke();
     if(postHit)glow(c,postHit.x<0?tl.x:tr.x,postHit.z>h*.88?tl.y:mix(fl.y,tl.y,postHit.z/h),
@@ -354,19 +384,23 @@ globalThis.StartelfMatchRender=(()=>{
     if(!atlas||!layout)return;
     const {view:v,weather,preset}=s;
     const pt=pos(p.x,p.y,v),physical=(p.height??177)/177;
-    const scale=clamp(v.scale*.085,.32,1.08)*physical*(.93+.13*clamp(p.y/68,0,1));
-    const figureW=layout.size*scale,figureH=figureW*(.90+v.scaleY/v.scale*.10);
+    const scale=clamp(v.scale*.100,.39,1.2)*physical*(.94+.16*clamp(p.y/68,0,1));
+    const figureW=80*scale,figureH=figureW*(.90+v.scaleY/v.scale*.10);
     p.figureHeight=figureH*.63;
     const roll=pose(p,s,now),definition=layout.poses[roll[0]];
     const progress=((roll[1]%1)+1)%1;
     const index=Math.min(definition[1]-1,Math.floor(progress*definition[1]));
     const direction=Math.round((p.angle+Math.PI/2)*layout.directions/tau+layout.directions)%layout.directions;
-    const frame=(definition[0]+index)*layout.directions+direction;
+    let frame=(definition[0]+index)*layout.directions+direction;
+    if(!atlas[layout.frames[frame][0]])frame=layout.poses[p.keeper?"keeper":"idle"][0]*layout.directions+direction;
+    const region=layout.frames[frame];
+    const [,,,cropW,cropH,left,top]=region;
     const tilt=p.hairstyle==="locken"?1.018:1;
     const width=figureW*(p.build??1)*tilt;
     const mode=weather.cover>.1?"cold":weather.night>.6?"night":"day";
-    const person=sprite(frame,palette(kit,p,mode),preset.body<=1?220:350);
-    c.drawImage(person,pt.x-width*.5,pt.y-figureH*.8125,width,figureH);
+    const person=sprite(region,frame,palette(kit,p,mode),preset.body<=1?185:270);
+    const sx=width/layout.size,sy=figureH/layout.size;
+    c.drawImage(person,pt.x-width*.5+left*sx,pt.y-figureH*.8125+top*sy,cropW*sx,cropH*sy);
     if(p.captain){c.fillStyle="#ffc85b";c.fillRect(pt.x-width*.16,pt.y-figureH*.39,width*.065,Math.max(1,figureH*.037));}
     if(p.number&&p.figureHeight>13&&(p.id===0||preset.body>1)&&Math.abs(direction-layout.directions/2)>1){
       c.font="800 "+Math.max(3,figureH*.12)+"px system-ui";
@@ -434,7 +468,7 @@ globalThis.StartelfMatchRender=(()=>{
   }
   function football(c,s,now){
     const {view:v,b,weather}=s,q=pos(b.x,b.y,v,b.z+.13);
-    const ground=pos(b.x,b.y,v),radius=Math.max(3.55,v.scale*.63);
+    const ground=pos(b.x,b.y,v),radius=Math.max(3.55,v.scale*.68);
     const img=balls[weather.winterBall?1:0];
     const state=s.ballTrail??={x:b.x,y:b.y,spin:0};
     const moved=Math.hypot(state.x-b.x,state.y-b.y);
@@ -510,16 +544,20 @@ globalThis.StartelfMatchRender=(()=>{
   }
   function draw(c,s,w,h,now,geom,guides){
     const preset=s.preset,v=s.view,env=s.environment;
-    c.setTransform(v.dpr,0,0,v.dpr,0,0);
-    const cacheKey=[w,h,v.dpr,Math.round(v.oy*2),loaded(grass),loaded(stands)].join(":");
+    const cacheKey=[w,h,v.pixelW,v.pixelH,Math.round(v.oy*2),loaded(grass),loaded(stands)].join(":");
     if(!s.pitchCache||s.pitchCache.key!==cacheKey){
       const canvas=s.pitchCache?.canvas||document.createElement("canvas");
-      canvas.width=Math.round(w*v.dpr);canvas.height=Math.round(h*v.dpr);
-      const ctx=canvas.getContext("2d",{alpha:false});ctx.setTransform(v.dpr,0,0,v.dpr,0,0);
+      canvas.width=v.pixelW;canvas.height=v.pixelH;
+      const ctx=canvas.getContext("2d",{alpha:false});
+      ctx.setTransform(v.pixelW/w,0,0,v.pixelH/h,0,0);
       field(ctx,s,env,w,h);staticStands(ctx,s,env,w);
       s.pitchCache={key:cacheKey,canvas};
     }
-    c.drawImage(s.pitchCache.canvas,0,0,w,h);
+    // A one-to-one copy preserves the exact pixel grid of lines and textures.
+    c.setTransform(1,0,0,1,0,0);
+    c.drawImage(s.pitchCache.canvas,0,0);
+    c.setTransform(v.pixelW/w,0,0,v.pixelH/h,0,0);
+    c.imageSmoothingQuality="high";
     stadiumLive(c,s,env,w,now);
     flags(c,s,now);
     const roster=[...s.players,s.gk].sort((a,b)=>a.y-b.y);
@@ -539,5 +577,5 @@ globalThis.StartelfMatchRender=(()=>{
       glow(c,w*.50,h*.30,w*.62,"rgba(234,216,124,"+(.11*Math.sin(t*Math.PI))+")");
     }
   }
-  return {draw,pos,ready:()=>Boolean(atlas)};
+  return {draw,pos,ready:()=>Boolean(atlas&&atlas.filter(Boolean).length===layout.pages.length)};
 })();

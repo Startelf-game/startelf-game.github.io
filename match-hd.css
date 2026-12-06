@@ -7,6 +7,7 @@ body.in-scene {
   color: var(--field-ink);
 }
 .in-scene .match-stage {
+  --match-top-inset: env(safe-area-inset-top, 0px);
   max-width: min(660px, 100%);
   height: 100dvh;
   background: #0e171c;
@@ -170,15 +171,18 @@ body.in-scene {
   font-size: .8rem;
 }
 .in-scene .strike-panel {
-  background: linear-gradient(155deg, #263b45, #0b151d);
+  width: min(91%, 370px);
+  background: radial-gradient(ellipse at 50% 54%, #2d4753, #111e2a 74%);
   border-color: #7d969f;
+  box-shadow: 0 16px 42px #050a11bc, inset 0 1px 0 #c9e8f318;
   padding: clamp(10px, 3vw, 18px);
 }
 .in-scene .strike-panel #strike-ball {
   padding: 0;
   display: block;
-  margin: 8px auto;
-  width: min(78%, 230px, 40dvh);
+  margin: 10px auto 13px;
+  width: min(87%, 254px, 42dvh);
+  filter: drop-shadow(0 13px 10px #060e19a8);
   height: auto;
   min-height: 0;
   aspect-ratio: 1;
@@ -204,7 +208,7 @@ body.in-scene {
 .settings-icon {font-size: 1.75rem; color: #acd9fb}
 .in-scene .field-score .field-team-name {
   display: block;
-  line-height: 1.34;
+  line-height: 1.5;
   font-size: inherit;
   align-self: center;
 }

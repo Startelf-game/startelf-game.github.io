@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="de" data-startelf-build="3.2.0">
+<html lang="de" data-startelf-build="3.2.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1723">
-<link rel="stylesheet" href="./career-life.css?v=3.2.0">
-<link rel="stylesheet" href="./career-inbox.css?v=3.2.0">
+<link rel="stylesheet" href="./career-life.css?v=3.2.1">
+<link rel="stylesheet" href="./career-inbox.css?v=3.2.1">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/startelf-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -163,8 +163,8 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   background-size:5px 5px;background-repeat:no-repeat;
 }
 </style>
-<link rel="stylesheet" href="./career-shell.css?v=3.2.0">
-<link rel="stylesheet" href="./match-hd.css?v=3.2.0">
+<link rel="stylesheet" href="./career-shell.css?v=3.2.1">
+<link rel="stylesheet" href="./match-hd.css?v=3.2.1">
 </head>
 <body>
 <div class="shell">
@@ -184,17 +184,17 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   <button type="button" id="update-later" class="wide">Später</button>
  </section>
 </div>
-<script src="world-data.js?v=3.2.0"></script>
-<script src="world-data-extra.js?v=3.2.0"></script>
-<script src="rating-data.js?v=3.2.0"></script>
-<script src="career-people.js?v=3.2.0"></script>
-<script src="world-engine.js?v=3.2.0"></script>
-<script src="competitions.js?v=3.2.0"></script>
-<script src="career-storage.js?v=3.2.0"></script>
-<script src="match-environment.js?v=3.2.0"></script>
-<script src="match-pass.js?v=3.2.0"></script>
-<script src="match-audio.js?v=3.2.0"></script>
-<script src="match-render.js?v=3.2.0"></script>
+<script src="world-data.js?v=3.2.1"></script>
+<script src="world-data-extra.js?v=3.2.1"></script>
+<script src="rating-data.js?v=3.2.1"></script>
+<script src="career-people.js?v=3.2.1"></script>
+<script src="world-engine.js?v=3.2.1"></script>
+<script src="competitions.js?v=3.2.1"></script>
+<script src="career-storage.js?v=3.2.1"></script>
+<script src="match-environment.js?v=3.2.1"></script>
+<script src="match-pass.js?v=3.2.1"></script>
+<script src="match-audio.js?v=3.2.1"></script>
+<script src="match-render.js?v=3.2.1"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -463,7 +463,7 @@ function sceneView(m,a,b){
  <p class="scene-celebration" hidden id="scene-celebration" aria-live="polite"></p>
  <div class="scene-loading" id="scene-loading" role="status">Stadion wird geladen …</div>
  <div class="strike-overlay" id="strike-overlay"><div class="strike-panel"><h2>Balltreffpunkt</h2><p>${strikeText}</p>
- <button type="button" id="strike-ball" aria-label="Treffpunkt am Fußball wählen"><img src="./match-art/${weather.winterBall?"strike-winter":"strike"}.webp" width="144" height="144" alt="" draggable="false"></button>
+ <button type="button" id="strike-ball" aria-label="Treffpunkt am Fußball wählen"><img src="./match-art/${weather.winterBall?"strike-winter-hd":"strike-hd"}.webp" width="960" height="960" alt="" draggable="false"></button>
  ${button("Abbrechen","cancel-strike","compact")}</div></div></div>
  <div class="scene-actions">${button("Dribbeln","act-dribble")}${button("Schuss","act-shot")}${button("Pass","act-pass")}</div></section>`;
 }
@@ -548,12 +548,14 @@ function mountPitch(canvas){
  observer.observe(canvas);
  stopPitch=()=>{observer.disconnect();stopPitch=null;};
  function resize(){
-  const rect=canvas.getBoundingClientRect(),dpr=Math.min(preset.ratio,window.devicePixelRatio||1);
+  const rect=canvas.getBoundingClientRect();
   cssW=rect.width||420;cssH=rect.height||630;
+  const dpr=StartelfMatchEnvironment.pixelRatio(preset,window.devicePixelRatio||1,cssW,cssH);
   const pw=Math.max(1,Math.round(cssW*dpr)),ph=Math.max(1,Math.round(cssH*dpr));
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;s.pitchCache=null;}
-  const scale=(cssW-13)/68,top=Math.max(46,Math.min(96,cssH*.13));
-  s.view={scale,scaleY:Math.min(scale*2.35,(cssH-top)/59.8),ox:cssW/2,oy:top,dpr,top};
+  const inset=parseFloat(getComputedStyle(surface).getPropertyValue("--match-top-inset"))||0;
+  const scale=(cssW-13)/68,top=Math.max(46,Math.min(110,cssH*.145),Math.min(cssH*.24,inset+58));
+  s.view={scale,scaleY:Math.min(scale*2.35,(cssH-top)/59.8),ox:cssW/2,oy:top,dpr,pixelW:pw,pixelH:ph,top};
   measure=false;
  }
  function fromScreen(e){
@@ -1083,18 +1085,18 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="trophy-data.js?v=3.2.0"></script>
-<script src="award-art.js?v=3.2.0"></script>
-<script src="career-life-data.js?v=3.2.0"></script>
-<script src="career-inbox.js?v=3.2.0"></script>
-<script src="career-staff.js?v=3.2.0"></script>
-<script src="career-finance.js?v=3.2.0"></script>
-<script src="career-awards.js?v=3.2.0"></script>
-<script src="career-life.js?v=3.2.0"></script>
-<script src="career-life-ui.js?v=3.2.0"></script>
+<script src="trophy-data.js?v=3.2.1"></script>
+<script src="award-art.js?v=3.2.1"></script>
+<script src="career-life-data.js?v=3.2.1"></script>
+<script src="career-inbox.js?v=3.2.1"></script>
+<script src="career-staff.js?v=3.2.1"></script>
+<script src="career-finance.js?v=3.2.1"></script>
+<script src="career-awards.js?v=3.2.1"></script>
+<script src="career-life.js?v=3.2.1"></script>
+<script src="career-life-ui.js?v=3.2.1"></script>
 <dialog id="startelf-inbox-dialog" class="inbox-dialog" aria-label="Posteingang"></dialog>
-<script src="career-inbox-ui.js?v=3.2.0"></script>
-<script src="career-v2.js?v=3.2.0"></script>
-<script src="pwa-update.js?v=3.2.0"></script>
+<script src="career-inbox-ui.js?v=3.2.1"></script>
+<script src="career-v2.js?v=3.2.1"></script>
+<script src="pwa-update.js?v=3.2.1"></script>
 </body>
 </html>

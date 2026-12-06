@@ -3,15 +3,18 @@
 Usage: python scripts/render-match-athletes.py
 Dependencies: Pillow and NumPy. Browser rendering does not need either.
 """
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from math import cos, sin, tau, pi
 import json
+import os
 
 import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1] / "match-art"
-SIZE = 80
+SIZE = 168
+SUPERSAMPLE = 2
 DIRECTIONS = 8
 POSES = {
     "idle": 3, "walk": 6, "run": 8, "dribble": 6, "kick": 6,
@@ -19,6 +22,12 @@ POSES = {
     "fall": 5, "rise": 5, "celebrate": 6, "disappointed": 4,
     "keeper": 3, "save": 5, "dive": 6,
 }
+PAGE_GROUPS = (
+    ("idle", "walk", "keeper"),
+    ("run", "dribble", "kick", "receive"),
+    ("dummy", "hop", "tackle", "stumble", "fall", "rise"),
+    ("celebrate", "disappointed", "save", "dive"),
+)
 # R stores the light, G stores the material ID, B stores the shirt stripe mask.
 SHIRT, SHORTS, SOCKS, SKIN, HAIR, BOOT, TRIM, GLOVE = range(1, 9)
 LIGHT = np.array((-.54, -.37, .75))
@@ -53,8 +62,8 @@ class Mesh:
         x = unit(np.cross(ref, direction))
         y = np.cross(direction,x)
         rings = []
-        for j in range(7):
-            a = pi*(j/6-.5)
+        for j in range(9):
+            a = pi*(j/8-.5)
             rings.append([center+direction*sin(a)*size[2]+cos(a)*(
                 x*cos(i*tau/n)*size[0]+y*sin(i*tau/n)*size[1]) for i in range(n)])
         self.surface(rings,material)
@@ -66,7 +75,7 @@ class Mesh:
         y=np.cross(axis,x)
         rings=[]
         for t,r in zip((-.02,.15,.51,.86,1.02),radii):
-            rings.append([a+(b-a)*t+r*(cos(i*tau/8)*x+sin(i*tau/8)*y*flatten) for i in range(8)])
+            rings.append([a+(b-a)*t+r*(cos(i*tau/12)*x+sin(i*tau/12)*y*flatten) for i in range(12)])
         self.surface(rings,material)
 
 
@@ -86,18 +95,21 @@ def anatomy(pose, t):
     hip+=.20*pulse if pose=="hop" else 0
     hip-= .085 if keeper else 0
     shoulder_y=tilt
-    torso_rows=((-.03,.15,.107,0),(.09,.163,.113,tilt*.18),(.25,.201,.133,tilt*.51),
-                (.40,.224,.116,tilt*.91),(.48,.122,.089,tilt*1.04))
+    torso_rows=((-.03,.15,.107,0),(.09,.163,.113,tilt*.18),(.21,.183,.126,tilt*.45),(.28,.199,.139,tilt*.63),
+                (.40,.224,.118,tilt*.91),(.46,.157,.102,tilt*.99),(.49,.089,.073,tilt*1.04))
     m.surface([[(rx*cos(i*tau/16),cy+ry*sin(i*tau/16),hip+h) for i in range(16)]
                for h,rx,ry,cy in torso_rows],SHIRT,True)
 
-    m.ellipsoid((0,tilt*1.06,hip+.487),(.066,.065,.09),SKIN)
+    collar = (0,tilt*1.055,hip+.473)
+    m.ellipsoid(collar,(.086,.075,.026),TRIM,n=14)
+    m.ellipsoid((0,tilt*1.06,hip+.493),(.059,.060,.074),SKIN,n=14)
     head=(0,tilt*1.16+.013,hip+.639)
-    m.ellipsoid(head,(.091,.103,.119),SKIN,n=12)
-    m.ellipsoid((0,head[1]+.094,head[2]-.016),(.025,.025,.038),SKIN,n=8)
+    m.ellipsoid(head,(.088,.097,.116),SKIN,n=16)
+    m.ellipsoid((0,head[1]+.085,head[2]-.011),(.021,.025,.029),SKIN,n=10)
+    m.ellipsoid((0,head[1]+.049,head[2]-.061),(.071,.064,.043),SKIN,n=12)
     for side in (-1,1):
         m.ellipsoid((side*.086,head[1]-.014,head[2]-.014),(.021,.028,.040),SKIN,n=8)
-    m.ellipsoid((0,head[1]-.019,head[2]+.057),(.094,.100,.071),HAIR,n=12)
+    m.ellipsoid((0,head[1]-.019,head[2]+.052),(.093,.099,.063),HAIR,n=16)
     m.ellipsoid((0,head[1]-.052,head[2]+.013),(.084,.065,.078),HAIR,n=10)
     m.ellipsoid((0,0,hip-.026),(.167,.112,.12),SHORTS)
 
@@ -152,6 +164,8 @@ def anatomy(pose, t):
             hand+=np.array((s*lateral,.10,high))*lift_factor
         cuff=shoulder+(elbow-shoulder)*.45
         m.limb(shoulder,cuff,(.088,.086,.080,.072,.068),SHIRT)
+        sleeve=(shoulder+(cuff-shoulder)*.84)
+        m.limb(sleeve,cuff,(.073,.073,.072,.071,.069),TRIM)
         m.limb(cuff,elbow,(.057,.059,.055,.051,.048),SKIN)
         m.limb(elbow,hand,(.048,.053,.048,.036,.034),SKIN)
         m.ellipsoid(hand,(.041,.051,.069),GLOVE if keeper else SKIN,n=8)
@@ -177,15 +191,20 @@ def render(mesh, points, angle):
     x,y,z=points.T
     xx=x*cos(angle)-y*sin(angle)
     depth=x*sin(angle)+y*cos(angle)
+    # Diffuse key light, cool opposing fill and soft lower-body occlusion.
     light=np.clip(normals@LIGHT,0,1)
-    shade=(.53+.47*light)*(0.86+.14*np.minimum(1,z))
-    screen=np.column_stack((40+xx*33,65-(z*.91+depth*.55)*33,depth*.84-z*.54))
-    img=np.zeros((SIZE,SIZE,4),dtype=np.uint8)
-    depths=np.full((SIZE,SIZE),np.inf)
+    fill=np.clip(normals@np.array((.46,.56,.63)),0,1)
+    shade=(.47+.40*light+.19*fill)*(0.87+.13*np.minimum(1,z))
+    px=SIZE*SUPERSAMPLE
+    filmbox=px/80
+    screen=np.column_stack(((40+xx*33)*filmbox,(65-(z*.91+depth*.55)*33)*filmbox,depth*.84-z*.54))
+    img=np.zeros((px,px,4),dtype=np.uint8)
+    depths=np.full((px,px),np.inf)
+    stripes_by_vertex=np.asarray(mesh.stripes)
     for f,material in zip(faces,mesh.materials):
         v=screen[f]
         ax,ay=np.maximum(0,np.floor(v[:,:2].min(axis=0)).astype(int))
-        bx,by=np.minimum(SIZE-1,np.ceil(v[:,:2].max(axis=0)).astype(int))
+        bx,by=np.minimum(px-1,np.ceil(v[:,:2].max(axis=0)).astype(int))
         if bx<ax or by<ay:
             continue
         xg,yg=np.meshgrid(np.arange(ax,bx+1)+.5,np.arange(ay,by+1)+.5)
@@ -206,33 +225,81 @@ def render(mesh, points, angle):
         pixels=img[ay:by+1,ax:bx+1]
         pixels[mask,0]=np.clip((d[mask]*shade[f[0]]+u[mask]*shade[f[1]]+w[mask]*shade[f[2]])*255,0,255)
         pixels[mask,1]=material*28
-        stripes=np.array([mesh.stripes[int(i)] for i in f])
+        stripes=stripes_by_vertex[f]
         pixels[mask,2]=(d[mask]*stripes[0]+u[mask]*stripes[1]+w[mask]*stripes[2]>.53*255)*255
         pixels[mask,3]=255
-    return Image.fromarray(img)
+    # Resolve coverage separately from material identity. Averaging the
+    # material IDs would turn edges between skin and kit into a third colour.
+    cells=img.reshape(SIZE,SUPERSAMPLE,SIZE,SUPERSAMPLE,4).transpose(0,2,1,3,4).reshape(SIZE,SIZE,-1,4)
+    present=cells[:,:,:,3]>0
+    # Match the most common material in each pixel, breaking ties in raster order.
+    votes=((cells[:,:,:,None,1]==cells[:,:,None,:,1])&present[:,:,:,None]&present[:,:,None,:]).sum(axis=3)
+    winner=votes.argmax(axis=2)
+    chosen=np.take_along_axis(cells,winner[:,:,None,None],axis=2)[:,:,0,:]
+    same=present&(cells[:,:,:,1]==chosen[:,:,None,1])
+    dst=chosen.copy()
+    dst[:,:,0]=(cells[:,:,:,0]*same).sum(axis=2)//np.maximum(1,same.sum(axis=2))
+    dst[:,:,2]=np.where((cells[:,:,:,2]*same).sum(axis=2)>127*same.sum(axis=2),255,0)
+    dst[:,:,3]=np.round(present.mean(axis=2)*255).astype(np.uint8)
+    return Image.fromarray(dst,"RGBA")
+
+
+def render_pose(job):
+    name,index=job
+    count=POSES[name]
+    loop=name in ("idle","walk","run","dribble","celebrate","keeper")
+    t=index/(count if loop else max(1,count-1))
+    mesh,points=anatomy(name,t)
+    output=[]
+    for direction in range(DIRECTIONS):
+        frame=render(mesh,points,direction*tau/DIRECTIONS)
+        box=frame.getbbox()
+        output.append((frame.crop(box),box[:2]))
+    return output
+
+
+def pack(page,frames,regions):
+    width=1512
+    x=y=row=0
+    placed=[]
+    for index,(frame,(left,top)) in frames:
+        fw,fh=frame.size
+        if x+fw>width:
+            y+=row
+            x=row=0
+        placed.append((frame,x,y))
+        regions[index]=[page,x,y,fw,fh,left,top]
+        x+=fw+1
+        row=max(row,fh+1)
+    atlas=Image.new("RGBA",(width,y+row))
+    for frame,x,y in placed:
+        atlas.paste(frame,(x,y))
+    name=f"athletes-hd-{page}.webp"
+    atlas.save(ROOT/name,lossless=True,method=4,exact=True)
+    return name
 
 
 def main():
     ROOT.mkdir(exist_ok=True)
     layout={}
-    total=sum(POSES.values())
-    cols=16
-    atlas=Image.new("RGBA",(SIZE*cols,SIZE*((total*DIRECTIONS+cols-1)//cols)))
+    regions=[None]*(sum(POSES.values())*DIRECTIONS)
     offset=0
     for name,count in POSES.items():
         layout[name]=[offset,count]
-        for j in range(count):
-            t=j/(count if name in ("idle","walk","run","dribble","celebrate","keeper") else max(1,count-1))
-            mesh,points=anatomy(name,t)
-            for direction in range(DIRECTIONS):
-                index=(offset+j)*DIRECTIONS+direction
-                atlas.paste(render(mesh,points,direction*tau/DIRECTIONS),
-                            ((index%cols)*SIZE,(index//cols)*SIZE))
         offset+=count
-        print(name,flush=True)
-    atlas.save(ROOT/"athletes.webp",lossless=True,method=4,exact=True)
-    (ROOT/"athletes.json").write_text(json.dumps({"size":SIZE,"directions":DIRECTIONS,"columns":cols,"poses":layout},
-                                               separators=(",",":"))+"\n")
+    pages=[]
+    with ProcessPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as workers:
+        for page,names in enumerate(PAGE_GROUPS):
+            jobs=[(name,index) for name in names for index in range(POSES[name])]
+            frames=[]
+            for (name,frame),result in zip(jobs,workers.map(render_pose,jobs)):
+                start=(layout[name][0]+frame)*DIRECTIONS
+                frames.extend((start+i,bitmap) for i,bitmap in enumerate(result))
+            pages.append(pack(page,frames,regions))
+            print(pages[-1],flush=True)
+    (ROOT/"athletes-hd.json").write_text(json.dumps({
+        "size":SIZE,"directions":DIRECTIONS,"pages":pages,"frames":regions,"poses":layout,
+    },separators=(",",":"))+"\n")
 
 
 if __name__=="__main__":

@@ -11,7 +11,7 @@
  const lifeArt=["sections","advisors"].map(n=>url("life-art/"+n+".webp")).concat(Object.values(self.STARTELF_AWARD_ART).map(x=>url("life-art/"+x.file)));
  const products=new Set([...self.StartelfLifeData.goods,...self.StartelfLifeData.facilities].map(item=>url("life-art/products/"+item.id+".webp")));
  const inboxArt=self.StartelfInbox.artGroups.flatMap(group=>[1,2].map(variant=>url("life-art/inbox/"+group+"-"+variant+".webp")));
- const matchArt=["athletes.json","athletes.webp","grass.webp","stands.webp","ball.webp","ball-winter.webp","strike.webp","strike-winter.webp"].map(name=>url("match-art/"+name));
+ const matchArt=["athletes-hd.json","athletes-hd-0.webp","athletes-hd-1.webp","athletes-hd-2.webp","athletes-hd-3.webp","grass-hd.webp","stands.webp","ball.webp","ball-winter.webp","strike-hd.webp","strike-winter-hd.webp"].map(name=>url("match-art/"+name));
  const assets=new Set([...matchArt,...inboxArt,...lifeArt,...products,...trophies,...files,url("manifest.webmanifest"),url("icons/startelf-192.png"),url("icons/startelf-512.png"),...navAssets,...moreAssets]);
  self.addEventListener("install",e=>e.waitUntil((async()=>{
    const cache=await caches.open(CACHE);
@@ -49,4 +49,4 @@
    // Old tabs can still load their own versioned assets after another tab updates.
    if(files.some(f=>new URL(f).pathname===u.pathname)&&u.searchParams.has("v")){e.respondWith((async()=>{const v=u.searchParams.get("v");if(/^\d+\.\d+\.\d+$/.test(v)){const old=await caches.open(PREFIX+v),hit=await old.match(req);if(hit)return hit;}return fetch(req);})());}
  });
-})("3.2.0");
+})("3.2.1");

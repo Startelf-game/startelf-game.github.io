@@ -145,10 +145,10 @@ globalThis.StartelfMatchEnvironment=(()=>{
   const key="startelf-match-presentation";
   const defaults={quality:"auto",play:70,crowd:48,weather:47};
   const profiles={
-    low:{fps:30,ratio:1,particles:28,crowd:24,texture:512,body:0},
-    medium:{fps:60,ratio:1.55,particles:64,crowd:62,texture:800,body:1},
-    high:{fps:60,ratio:2,particles:110,crowd:110,texture:1152,body:2},
-    ultra:{fps:60,ratio:3,particles:165,crowd:174,texture:1536,body:3},
+    low:{fps:30,ratio:2,particles:28,crowd:24,texture:720,body:0},
+    medium:{fps:60,ratio:3,particles:64,crowd:62,texture:1152,body:1},
+    high:{fps:60,ratio:3,particles:110,crowd:110,texture:1440,body:2},
+    ultra:{fps:60,ratio:4,particles:165,crowd:174,texture:1536,body:3},
   };
   function clean(raw={}){
     raw=raw&&typeof raw==="object"?raw:{};
@@ -171,5 +171,9 @@ globalThis.StartelfMatchEnvironment=(()=>{
     const level=Object.hasOwn(profiles,value)?value:auto;
     return {level,...profiles[level]};
   }
-  return {hash,random,make,at,climate,season,labels,clean,read,save,quality};
+  function pixelRatio(preset,nativeRatio,width,height){
+    const budget=4_000_000;
+    return Math.min(preset.ratio,nativeRatio,Math.sqrt(budget/(width*height)));
+  }
+  return {hash,random,make,at,climate,season,labels,clean,read,save,quality,pixelRatio};
 })();

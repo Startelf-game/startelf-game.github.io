@@ -1,10 +1,9 @@
 {
-  "version": "3.2.0",
-  "name": "HD-Schlüsselszenen und gezielte Pässe",
+  "version": "3.2.1",
+  "name": "Schärfere Matchgrafik und HD-Ball",
   "notes": [
-    "Schlüsselszenen mit gerenderten Fußballern, Stadionkulissen und dynamischer Beleuchtung.",
-    "Jahreszeit, Austragungsort und Anstoßzeit bestimmen Wetter und Atmosphäre.",
-    "Tippe bei Pass auf einen Mitspieler. Andere eigene Spieler können ihm die Passlinie freigeben.",
-    "Grafikqualität und Lautstärke lassen sich in den Spieleinstellungen ändern."
+    "Der Ball im Treffpunkt-Fenster hat sichtbare Ledernähte und eine Auflösung von 960 × 960 Pixeln.",
+    "Spielerbilder mit glatten Kanten, feinerem Rasen und schärferen Stadiontribünen.",
+    "Die automatische Grafikstufe nutzt die höhere Auflösung geeigneter Smartphone-Displays."
   ]
 }
