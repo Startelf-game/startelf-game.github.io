@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-startelf-build="2.5.1">
+<html lang="de" data-startelf-build="2.5.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -109,6 +109,16 @@ body.in-scene{background:#175b12!important}body.in-scene .top,body.in-scene #nav
 @media(max-width:350px){.hub-shell #nav{gap:2px;padding-left:3px;padding-right:3px}.hub-shell #nav button{font-size:.62rem}.hub-shell #nav button[data-tab="training"]{font-size:.60rem}}
 @media(min-width:1024px){.hub-shell #nav button{flex-direction:row;justify-content:flex-start;gap:9px;min-height:58px;padding:6px 6px;font-size:.81rem}.hub-shell #nav button[data-tab="training"]{font-size:.81rem}.hub-shell #nav button .nav-art{width:39px;height:39px}.hub-shell #nav button .nav-label{text-align:left}.hub-shell main{padding-bottom:30px}}
 
+
+/* Player portrait and focused career dashboard. */
+.player-portrait{display:block;flex:none;object-fit:contain;aspect-ratio:8/9;border:1px solid #ffffff3d;border-radius:12px;background:#1f2933;box-shadow:0 3px 9px #0004}
+.career-identity{display:flex;align-items:center;gap:12px;margin:9px 0 6px;min-width:0}.career-identity .portrait-small{width:clamp(54px,17vw,72px);height:auto}.career-identity-copy{flex:1;min-width:0}.hub-main .career-identity h1{font-size:clamp(1.35rem,5.7vw,2.4rem);line-height:1.04;margin:0 0 5px;letter-spacing:-.045em;overflow-wrap:anywhere}.hub-main .career-identity p{font-size:.77rem;line-height:1.4;margin:0}
+.creator-portrait-row,.profile-identity{display:flex;align-items:center;gap:15px;margin:12px 0 16px;min-width:0}.creator-portrait-row .portrait-preview{width:clamp(90px,31vw,126px);height:auto}.profile-identity .portrait-medium{width:78px;height:auto}.creator-portrait-row>div,.profile-identity>div{min-width:0;overflow-wrap:anywhere}.creator-portrait-row p,.profile-identity p{margin:5px 0;line-height:1.4}
+.career-clean .hub-table{order:5}
+@media(min-width:650px){.hub-grid.career-clean{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.career-clean .hub-main{grid-column:1;grid-row:1}.career-clean .hub-table{grid-column:2;grid-row:1}.hub-grid.career-clean-single{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1320px){.hub-grid.career-clean{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}.hub-grid.career-clean-single{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:350px){.career-identity{gap:9px}.career-identity .portrait-small{width:52px}.hub-main .career-identity h1{font-size:1.28rem}}
+
 </style>
 </head>
 <body>
@@ -129,11 +139,11 @@ body.in-scene{background:#175b12!important}body.in-scene .top,body.in-scene #nav
   <button type="button" id="update-later" class="wide">Später</button>
  </section>
 </div>
-<script src="world-data.js?v=2.5.1"></script>
-<script src="world-data-extra.js?v=2.5.1"></script>
-<script src="rating-data.js?v=2.5.1"></script>
-<script src="world-engine.js?v=2.5.1"></script>
-<script src="competitions.js?v=2.5.1"></script>
+<script src="world-data.js?v=2.5.2"></script>
+<script src="world-data-extra.js?v=2.5.2"></script>
+<script src="rating-data.js?v=2.5.2"></script>
+<script src="world-engine.js?v=2.5.2"></script>
+<script src="competitions.js?v=2.5.2"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -837,7 +847,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="career-v2.js?v=2.5.1"></script>
-<script src="pwa-update.js?v=2.5.1"></script>
+<script src="career-v2.js?v=2.5.2"></script>
+<script src="pwa-update.js?v=2.5.2"></script>
 </body>
 </html>
