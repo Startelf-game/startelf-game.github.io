@@ -1,9 +1,9 @@
 {
-  "version": "3.4.0",
-  "name": "Leistung, Form und automatische Erholung",
+  "version": "3.5.0",
+  "name": "Klarere Karriere und einfachere Menüs",
   "notes": [
-    "Spielnoten verändern die Gesamtstärke und die in Schlüsselszenen verwendeten Attribute.",
-    "Entwicklung zeigt Grundwerte, dynamische Attribute, Form, Ratingverlauf und persönliche Rekorde.",
-    "Erholung läuft automatisch zwischen Spieltagen. Werbeaufgaben für Sponsoren wurden entfernt."
+    "Die Karriereseite zeigt zuerst das nächste Spiel oder eine offene Entscheidung.",
+    "Entwicklung ist in Übersicht, Training, Attribute und Verlauf aufgeteilt.",
+    "In der Fußballwelt und unter Mehr sind die Bereiche thematisch geordnet. Posteingang und Spielabschluss zeigen die wichtigsten Informationen zuerst."
   ]
 }

@@ -3,7 +3,7 @@
 globalThis.StartelfInboxUI=function StartelfInboxUI(I,H){
   const {safe,date,money,logo,trainerPortrait}=H;
   const sorting=[["new","Neueste zuerst"],["urgent","Dringende zuerst"],["old","Älteste zuerst"]];
-  const filters=[["inbox","Eingang"],["todo","Offene Aufgaben"],["read","Gelesen"],["archive","Archiv"]];
+  const filters=[["inbox","Eingang"],["todo","Aufgaben"],["read","Gelesen"],["archive","Archiv"]];
   const icons={event:"★",training:"↗",medical:"✚",contract:"▤",sponsor:"◈",team:"♟",nation:"⚑",money:"€",award:"★",competition:"⚽",other:"✉"};
   const statuses={open:"Offen",done:"Erledigt",declined:"Abgelehnt",expired:"Abgelaufen",info:"Information"};
   const label={event:"Jetzt beantworten",training:"Training starten",trainer:"Vertrag verlängern",
@@ -13,33 +13,37 @@ globalThis.StartelfInboxUI=function StartelfInboxUI(I,H){
   const encoded=id=>encodeURIComponent(id);
   const img=(m,cls="")=>`<img class="${cls}" src="./life-art/inbox/${m.art||I.categories[m.category]?.[1]||"personal"}-${m.variant||1}.webp" alt="" decoding="async" loading="eager">`;
   const avatar=m=>m.club!==undefined?logo(m.club):m.category==="event"||m.task==="trainer"?`<span aria-hidden="true">${icons[m.category]}</span>${img(m,"inbox-avatar-art")}`:`<span aria-hidden="true">${icons[m.category]||"✉"}</span>`;
-  const tab=(v,action,current,badge)=>`<button type="button" data-action="${action}" ${current?'aria-pressed="true"':'aria-pressed="false"'}><span>${safe(v)}</span>${badge?`<small>${badge>99?"99+":badge}</small>`:""}</button>`;
+  const tab=(v,action,current)=>`<button type="button" data-action="${action}" aria-pressed="${current}">${safe(v)}</button>`;
   function listing(s,controls){
     const entries=I.list(s,controls),count=I.count(s);
-    const categoryCounts={};
-    let hasUnread=false;
-    for(const m of Object.values(I.state(s).items)){
-      if(m.archived)continue;
-      if(!m.read)hasUnread=true;
-      if(I.inInbox(m))categoryCounts[m.category]=(categoryCounts[m.category]||0)+1;
-    }
+    const hasUnread=Object.values(I.state(s).items).some(m=>!m.archived&&!m.read);
+    const activeFilters=!!controls.category||!!controls.query||controls.sort!=="new"||["read","archive"].includes(controls.filter);
+    const options=(pairs,current)=>pairs.map(([value,title])=>`<option value="${safe(value)}"${current===value?" selected":""}>${safe(title)}</option>`).join("");
     return `<section class="inbox-page"><header class="inbox-header">
-       <img src="./icons/nav-inbox.webp" width="56" height="56" alt=""><div><h1>Posteingang ${count?`<span class="inbox-title-count">${count>99?"99+":count}</span>`:""}</h1>
-       <p>Nachrichten und Aufgaben</p></div>
+       <img src="./icons/nav-inbox.webp" width="56" height="56" alt=""><h1>Posteingang ${count?`<span class="inbox-title-count">${count>99?"99+":count}</span>`:""}</h1>
        ${bt("Alle gelesen","inbox-read-all","inbox-secondary inbox-read-all",!hasUnread)}</header>
-       <div class="inbox-layout"><aside class="inbox-aside" aria-label="Kategorien">
-       ${tab("Alle Kategorien","inbox-category-all",!controls.category,controls.filter==="inbox"?count:0)}
-       ${Object.entries(I.categories).map(([k,[v]])=>tab(v,"inbox-category-"+k,controls.category===k,controls.filter==="inbox"?categoryCounts[k]:0)).join("")}</aside>
-       <div class="inbox-content"><div class="inbox-toolbar">
-       <label class="inbox-search"><span class="sr-only">Posteingang durchsuchen</span><input id="inbox-search" type="search" enterkeyhint="search" placeholder="Posteingang durchsuchen" value="${safe(controls.query)}" autocomplete="off"></label>
-       <details class="inbox-sort"><summary aria-label="Nachrichten sortieren">${safe(sorting.find(([key])=>key===controls.sort)[1])}</summary><div class="inbox-sort-options">${sorting.map(([key,title])=>tab(title,"inbox-sort-"+key,controls.sort===key)).join("")}</div></details>
-       </div><div class="inbox-filters" aria-label="Nachrichtenfilter">${filters.map(([k,v])=>tab(v,"inbox-filter-"+k,controls.filter===k)).join("")}</div>
-       <div class="inbox-list" id="inbox-messages">${rows(entries,s.world.day,controls.limit)}</div></div></div></section>`;
+       <div class="inbox-content">
+         <div class="inbox-filters" aria-label="Nachrichtenfilter">
+           ${filters.slice(0,2).map(([k,v])=>tab(v,"inbox-filter-"+k,controls.filter===k)).join("")}
+         </div>
+         <details id="inbox-filters-more" class="inbox-filter-options"${controls.advanced?" open":""}>
+           <summary>Filtern und suchen${activeFilters?' <small>Aktiv</small>':""}</summary>
+           <div class="inbox-filter-fields">
+             <div class="inbox-filters inbox-history-views" aria-label="Weitere Nachrichtenansichten">
+               ${filters.slice(2).map(([k,v])=>tab(v,"inbox-filter-"+k,controls.filter===k)).join("")}
+             </div>
+             <label>Kategorie<select id="inbox-category">${options([["","Alle Kategorien"],...Object.entries(I.categories).map(([id,[label]])=>[id,label])],controls.category)}</select></label>
+             <label>Sortierung<select id="inbox-order">${options(sorting,controls.sort)}</select></label>
+             <label class="inbox-search-field">Suche<input id="inbox-search" type="search" enterkeyhint="search" value="${safe(controls.query)}" autocomplete="off"></label>
+           </div>
+         </details>
+         <div class="inbox-list" id="inbox-messages">${rows(entries,s.world.day,controls.limit)}</div>
+       </div></section>`;
   }
   function rows(entries,day,limit){
     const content=entries.slice(0,limit).map(m=>{
       const due=I.open(m)&&Number.isInteger(m.due)?m.due-day:null;
-      const dueLabel=due===null?"":due<=0?"Heute fällig":`Noch ${due} ${due===1?"Spieltag":"Spieltage"}`;
+      const dueLabel=due===null?"":due<=0?"Heute fällig":`Noch ${due} ${due===1?"Tag":"Tage"}`;
       const required=I.requiresAction(m);
       return `<article class="inbox-message${m.read?"":" unread"}${m.urgent?" urgent":""}${m.priority>=2?" important":""}">
       <button type="button" class="inbox-message-link" data-action="inbox-open-${encoded(m.id)}">
@@ -66,7 +70,7 @@ globalThis.StartelfInboxUI=function StartelfInboxUI(I,H){
     const due=I.open(m)&&Number.isInteger(m.due)?m.due-s.world.day:null;
     return `<article class="inbox-detail"><header class="inbox-detail-header"><div class="inbox-avatar">${avatar(m)}</div><div><span class="inbox-meta">${safe(m.sender)} · ${date(m.created)}</span><h2>${safe(m.title)}</h2>
       <p class="inbox-meta">${safe(I.categories[m.category]?.[0])} · ${m.urgent?"Dringend":m.priority===2?"Wichtig":m.priority===1?"Normal":"Information"} · ${statuses[m.status]||"Erledigt"}</p></div></header>
-      ${due===null?"":`<p class="inbox-deadline">Frist ${date(m.due)} · ${due<=0?"Heute fällig":`noch ${due} ${due===1?"Spieltag":"Spieltage"}`}</p>`}
+      ${due===null?"":`<p class="inbox-deadline">Frist ${date(m.due)} · ${due<=0?"Heute fällig":`noch ${due} ${due===1?"Tag":"Tage"}`}</p>`}
       <p>${safe(m.body)}</p>${m.note?`<p class="inbox-response" role="status">${safe(m.note)}</p>`:""}
       ${c.activity||""}
       <footer class="inbox-detail-footer">${!I.open(m)?bt(m.archived?"Aus Archiv holen":"Archivieren","inbox-archive-"+encoded(m.id),"inbox-secondary"):""}

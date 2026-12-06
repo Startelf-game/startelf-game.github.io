@@ -19,7 +19,6 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
     contract:{title:"Mein Vertrag",tile:14,parent:"manage"},
     farewell:{title:"Karriereabschluss",tile:2,parent:"more"},
   };
-  const pageGroups={manage:["contract","squad","coach","advisor","sponsors","legend"],training:["medical","facilities"],world:["transfers","rivals","awards"],more:["private","finance","hall"]};
   const book=globalThis.STARTELF_AWARD_ART||{};
   const officialAwards={"golden-boy":"https://www.goldenboyaward.com/winner/lamine-yamal"};
   const dimensions={sections:[4,4],advisors:[5,4]};
@@ -39,9 +38,6 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
   const card=(title,body)=>`<section class="card life-card"><h2>${safe(title)}</h2>${body}</section>`;
   const message=text=>`<p class="muted">${safe(text)}</p>`;
   const rows=list=>`<dl class="life-terms">${list.map(([name,value])=>`<div><dt>${safe(name)}</dt><dd>${safe(value)}</dd></div>`).join("")}</dl>`;
-  function groups(key,extra=[]){
-    return `<section class="card life-links section-links" aria-label="Bereiche">${extra.join("")}${pageGroups[key].map(id=>tile(id)).join("")}</section>`;
-  }
   const termLabel=(key,value)=>key==="role"?D.roles[value]||"–":key==="years"||key==="option"?value+" Jahre":key==="raise"?value+" %":money(value);
   function offer(s,o,season=false){
     if(!o)return "";
@@ -241,5 +237,5 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
     const back=active?action(backLabels[p.parent],"back-"+p.parent,"compact"):button("Hauptmenü","main-menu","compact");
     return `<div class="life-page"><div class="life-page-head">${art("sections",p.tile)}<div>${heading(p.title)}${back}</div></div>${render[id]()}</div>`;
   }
-  return {pages,groups,tile,art,awardArt,view,offer,contract};
+  return {pages,tile,art,awardArt,view,offer,contract};
 };

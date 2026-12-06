@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="de" data-startelf-build="3.4.0">
+<html lang="de" data-startelf-build="3.5.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1723">
-<link rel="stylesheet" href="./career-life.css?v=3.4.0">
-<link rel="stylesheet" href="./career-inbox.css?v=3.4.0">
+<link rel="stylesheet" href="./career-life.css?v=3.5.0">
+<link rel="stylesheet" href="./career-inbox.css?v=3.5.0">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/startelf-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -163,8 +163,8 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   background-size:5px 5px;background-repeat:no-repeat;
 }
 </style>
-<link rel="stylesheet" href="./career-shell.css?v=3.4.0">
-<link rel="stylesheet" href="./match-hd.css?v=3.4.0">
+<link rel="stylesheet" href="./career-shell.css?v=3.5.0">
+<link rel="stylesheet" href="./match-hd.css?v=3.5.0">
 </head>
 <body>
 <div class="shell">
@@ -184,20 +184,20 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   <button type="button" id="update-later" class="wide">Später</button>
  </section>
 </div>
-<script src="world-data.js?v=3.4.0"></script>
-<script src="world-data-extra.js?v=3.4.0"></script>
-<script src="rating-data.js?v=3.4.0"></script>
-<script src="football-sim.js?v=3.4.0"></script>
-<script src="performance-rating.js?v=3.4.0"></script>
-<script src="football-scenes.js?v=3.4.0"></script>
-<script src="career-people.js?v=3.4.0"></script>
-<script src="world-engine.js?v=3.4.0"></script>
-<script src="competitions.js?v=3.4.0"></script>
-<script src="career-storage.js?v=3.4.0"></script>
-<script src="match-environment.js?v=3.4.0"></script>
-<script src="match-pass.js?v=3.4.0"></script>
-<script src="match-audio.js?v=3.4.0"></script>
-<script src="match-render.js?v=3.4.0"></script>
+<script src="world-data.js?v=3.5.0"></script>
+<script src="world-data-extra.js?v=3.5.0"></script>
+<script src="rating-data.js?v=3.5.0"></script>
+<script src="football-sim.js?v=3.5.0"></script>
+<script src="performance-rating.js?v=3.5.0"></script>
+<script src="football-scenes.js?v=3.5.0"></script>
+<script src="career-people.js?v=3.5.0"></script>
+<script src="world-engine.js?v=3.5.0"></script>
+<script src="competitions.js?v=3.5.0"></script>
+<script src="career-storage.js?v=3.5.0"></script>
+<script src="match-environment.js?v=3.5.0"></script>
+<script src="match-pass.js?v=3.5.0"></script>
+<script src="match-audio.js?v=3.5.0"></script>
+<script src="match-render.js?v=3.5.0"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -377,14 +377,23 @@ function logoName(t,cls=""){return `<span class="logo-name ${cls}">${logoBadge(t
 document.addEventListener("load",e=>{const el=e.target;if(el?.classList?.contains("club-logo-img"))el.parentElement?.classList.add("logo-ready");},true);
 document.addEventListener("error",e=>{const el=e.target;if(el?.classList?.contains("club-logo-img")){unavailableLogos.add(el.getAttribute("src"));el.parentElement?.classList.remove("logo-ready");el.remove();}},true);
 function emblem(t){return `${logoBadge(t,"club-emblem",true)}<div class="club-name">${safe(t.name)}</div>`;}
-function matchView(){
+function matchView(review=""){
  const m=state.match,home=teamFor(m,'home'),away=teamFor(m,'away');
  if(m.phase==='scene')return sceneView(m,home,away);
  const weather=matchConditions(m),env=m.environment;
  const hour=Math.floor(env.kickoff),minutes=Math.round((env.kickoff-hour)*60);
  const headline=`<section class="card ticker-board"><div>${emblem(home)}</div><div><div class="match-clock">${safe(m.competition||home.league)} · ${matchMinute(m)}′</div><div class="score-big">${matchScore(m)}</div><div class="scene-rating">Note ${m.rating.toFixed(1)}</div><p class="ticker-weather">${safe(weather.label)} · ${env.temp} °C<br>${String(hour).padStart(2,"0")}:${String(minutes).padStart(2,"0")} Uhr · ${safe(env.venue)}</p></div><div>${emblem(away)}</div></section>`;
  const logs=m.events.map(e=>tickerEventHTML(e,m)).join('');
- if(m.done)return heading('Abpfiff')+headline+`<section class="card"><h2>Deine Matchbilanz</h2><p>${m.goals} Tore · ${m.assists} Vorlagen · ${m.chances} kreierte Chancen · ${m.passes} Pässe${m.statsPartial?'':' ('+(m.completedPasses||0)+' angekommen)'} · ${m.offsides||0} Abseits</p><p class="muted">Bewertung ${safe(state.last.rating)}</p>${button('Weiter','leave','primary wide')}</section>${m.developmentResult?developmentResultHTML(m.developmentResult):''}<section class="card"><h2>Liveticker</h2><div class="ticker-list">${logs}</div></section>`;
+ if(m.done){
+  const summary=[["Tore",m.goals],["Vorlagen",m.assists],["Pässe",m.statsPartial?m.passes:(m.completedPasses||0)+" / "+m.passes]];
+  return heading("Spiel beendet")+headline+`<section class="card career-review">
+    <h2>Deine Matchbilanz</h2><div class="career-values">${summary.map(([n,v])=>`<div class="stat"><span class="label">${n}</span><b>${safe(v)}</b></div>`).join("")}</div>
+    ${button("Weiter","leave","primary wide")}</section>${review}
+    <section class="card"><details class="stat-details"><summary>Spielverlauf und weitere Statistiken</summary>
+    <p>${m.chances} kreierte Chancen · ${m.offsides||0} Abseits</p>
+    ${m.developmentResult?developmentResultHTML(m.developmentResult):""}<div class="ticker-list">${logs}</div></details></section>`;
+ }
+
  return heading(m.finalStage?'FINALE · Liveticker':'Liveticker',(m.competition?m.competition+' · ':'')+'Spieltag '+(m.week+1))+headline+`<section class="card"><div class="between"><div class="label">${m.minute<45?'1. Halbzeit':m.minute===45?'Halbzeit':'2. Halbzeit'}</div><span class="tiny muted">${m.minute} / 90 Min.</span></div><div class="ticker-progress"><i style="width:${m.minute/90*100}%"></i></div><div class="speeds">${[1,2,3].map((n,i)=>button(['1× Normal','2× Schnell','3× Sehr schnell'][i],'speed-'+n,tickerSpeed===n?'selected':'')).join('')}</div>${m.phase==='preview'?button('Schlüsselszene spielen','continue-ticker','primary wide'):''}<div class="ticker-list">${logs}</div></section>`;
 }
 function scheduleTicker(){clearTimeout(tickerTimer);tickerTimer=setTimeout(()=>tick(),[0,650,290,95][tickerSpeed]);}
@@ -1247,18 +1256,18 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="trophy-data.js?v=3.4.0"></script>
-<script src="award-art.js?v=3.4.0"></script>
-<script src="career-life-data.js?v=3.4.0"></script>
-<script src="career-inbox.js?v=3.4.0"></script>
-<script src="career-staff.js?v=3.4.0"></script>
-<script src="career-finance.js?v=3.4.0"></script>
-<script src="career-awards.js?v=3.4.0"></script>
-<script src="career-life.js?v=3.4.0"></script>
-<script src="career-life-ui.js?v=3.4.0"></script>
+<script src="trophy-data.js?v=3.5.0"></script>
+<script src="award-art.js?v=3.5.0"></script>
+<script src="career-life-data.js?v=3.5.0"></script>
+<script src="career-inbox.js?v=3.5.0"></script>
+<script src="career-staff.js?v=3.5.0"></script>
+<script src="career-finance.js?v=3.5.0"></script>
+<script src="career-awards.js?v=3.5.0"></script>
+<script src="career-life.js?v=3.5.0"></script>
+<script src="career-life-ui.js?v=3.5.0"></script>
 <dialog id="startelf-inbox-dialog" class="inbox-dialog" aria-label="Posteingang"></dialog>
-<script src="career-inbox-ui.js?v=3.4.0"></script>
-<script src="career-v2.js?v=3.4.0"></script>
-<script src="pwa-update.js?v=3.4.0"></script>
+<script src="career-inbox-ui.js?v=3.5.0"></script>
+<script src="career-v2.js?v=3.5.0"></script>
+<script src="pwa-update.js?v=3.5.0"></script>
 </body>
 </html>

@@ -121,8 +121,7 @@ body:not(.in-scene) :is(.bracket-final-heading, .bracket-champion) {
   gap: 8px;
 }
 
-.section-links :is(.section-tile, .life-tile),
-.main-menu-card .section-tile {
+.section-links :is(.section-tile, .life-tile) {
   display: grid;
   align-content: center;
   justify-items: center;
@@ -135,22 +134,13 @@ body:not(.in-scene) :is(.bracket-final-heading, .bracket-champion) {
   overflow-wrap: break-word;
 }
 
-.section-links :is(.section-tile, .life-tile) strong,
-.main-menu-card .section-tile strong {
+.section-links :is(.section-tile, .life-tile) strong {
   max-width: 100%;
   font-size: .89rem;
 }
 
 .section-tile .more-art {width: 50px}
-.main-menu-card .section-tile {
-  width: 100%;
-  display: flex;
-  min-height: 47px;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-}
-.main-menu-card .more-art {width: 31px}
+
 
 @media (max-width: 1023px) {
   body.hub-shell {
@@ -177,4 +167,98 @@ body:not(.in-scene) .finance-metric-balance {
 
 @media (min-width: 365px) and (max-width: 600px) {
   .hub-shell #nav button[data-tab] {font-size: clamp(.65rem, 2.65vw, .78rem)}
+}
+
+/* Shared hierarchy for career, development and the game menus. */
+.hub-shell main > .h1 { margin: 0 0 14px; }
+.hub-shell main > .h1 + .muted { margin: -5px 0 14px; }
+.hub-shell .hub-back {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: 5px 10px; min-height: 40px; margin: 0 0 12px;
+  background: #102437; color: #d3ecff; border-color: var(--se-line);
+}
+.hub-back span { font-size: 1.24rem; line-height: 1; }
+.hub-group h2 { margin: 0 0 10px; font-size: 1.08rem; }
+.hub-links { display: grid; gap: 7px; }
+.hub-links > :is(.life-tile, .section-tile) {
+  display: grid; align-items: center; justify-items: start; gap: 10px;
+  grid-template-columns: 39px minmax(0, 1fr) auto;
+  width: 100%; min-width: 0; min-height: 53px; padding: 6px 11px;
+  background: linear-gradient(115deg, #19334a, #122537);
+  border: 1px solid #365573; border-radius: 9px;
+  text-align: left; color: var(--se-text);
+}
+.hub-links > button::after { content: "›"; font-size: 1.3rem; line-height: 1; color: var(--se-blue); }
+.hub-links > button :is(img, .life-art, .settings-icon) {
+  width: 37px; height: 37px; place-self: center; object-fit: contain; margin: 0;
+}
+.hub-links > button strong { line-height: 1.25; overflow-wrap: normal; font-size: .99rem; }
+@media (hover: hover) {
+  .hub-links > button:hover { border-color: #80b4e0; background: #1d3b57; }
+}
+.hub-shell .view-choices {
+  display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 12px;
+  padding: 5px; border: 1px solid var(--se-line); border-radius: 10px; background: #0c1c2a;
+}
+.hub-shell .view-choices button {
+  flex: 1 0 auto; padding: 6px 9px; min-height: 42px; min-width: 0;
+  background: transparent; border-color: transparent; border-radius: 7px;
+  color: #d6e5f4; font-size: .85rem;
+}
+.hub-shell .view-choices button[aria-pressed="true"] {
+  color: white; background: var(--se-selected); border-color: #5da3d2;
+}
+.attribute-groups summary { font-weight: 750; cursor: pointer; min-height: 38px; align-content: center; }
+.attribute-groups :is(th,td) { font-size: .89rem; }
+.overview-values { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,125px),1fr)); gap: 8px; }
+.overview-values .stat { min-width: 0; }
+.rating-highlights { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 6px 0; font-size: .9rem; }
+.rating-highlights > span { background: #102437; border-radius: 5px; padding: 4px 7px; }
+.rating-highlights strong { white-space: nowrap; }
+.career-dashboard { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: 12px; }
+.career-dashboard > div { min-width: 0; display: grid; gap: 12px; }
+.career-dashboard .card { margin: 0; }
+.career-dashboard h2,.career-review h2 { margin: 0; font-size: clamp(1.05rem,3.8vw,1.3rem); }
+.hub-shell .career-match {
+  border-color: #557c9c;
+  background: radial-gradient(ellipse at 63% 31%, #264861 0%, transparent 62%), linear-gradient(155deg,#152f46,#0d1d2b);
+  box-shadow: 0 9px 24px #020d18a1;
+}
+.career-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.career-card-head time {
+  padding: 4px 7px; border: 1px solid #4d718d; border-radius: 6px; background: #0a1c2c;
+  color: #d6e9fa; font-size: .78rem; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.career-competition { margin: 5px 0 0; color: #c3d8e9; font-size: .91rem; }
+.career-fixture {
+  display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center; text-align: center; gap: 8px; padding: 17px 0 13px;
+}
+.career-fixture > div { display: grid; justify-items: center; align-self: stretch; grid-template-rows: auto 1fr; gap: 7px; min-width: 0; }
+.career-fixture b { color: #f0f7ff; line-height: 1.24; font-size: .96rem; overflow-wrap: anywhere; }
+.career-fixture > span { align-self: start; padding-top: 21px; color: #a7c7df; }
+.career-fixture .career-crest { width: 49px; height: 53px; font-size: .75rem; }
+.career-lineup,.career-required { margin: 0 0 10px; color: #c6dced; font-size: .85rem; text-align: center; }
+.career-required { color: #ffdd94; }
+.career-match .primary { min-height: 45px; }
+.career-match-link { width: 100%; min-height: 40px; margin-top: 6px; color: #c6e7ff; padding: 5px; }
+.career-match-link,.career-medical { background: #10273a; border-color: #44617b; }
+.career-values { display: flex; flex-wrap: wrap; gap: 7px; margin: 9px 0; }
+.career-values .stat { flex: 1 1 26%; min-width: min(100%, 70px); background: #102639; border-radius: 8px; padding: 7px 6px; }
+.career-values .stat b { white-space: nowrap; font-size: clamp(1.12rem,4.4vw,1.6rem); font-variant-numeric: tabular-nums; }
+.career-values .stat .label { font-size: .71rem; }
+.career-player-meta,.career-form { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 10px; margin: 6px 0 0; font-size: .88rem; }
+.career-player-meta span,.career-form span,.career-review p,.career-club p { color: #c3d7e8; }
+.career-form strong { color: #a5e1ff; }
+.career-medical { margin-top: 8px; min-height: 40px; padding: 6px 9px; color: #ffce91; }
+.career-score { color: #ffe2a2; font-size: 1.22rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.career-club .hub-links { margin-top: 9px; }
+@media (min-width: 760px) {
+  .career-dashboard { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+  .hub-group .hub-links { grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); }
+  .career-fixture { padding: 19px 0; }
+  .career-fixture .career-crest { width: 58px; height: 64px; }
+}
+@media (max-width: 365px) {
+  .hub-shell .view-choices button { font-size: .77rem; padding-inline: 5px; }
 }
