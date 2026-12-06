@@ -2,15 +2,16 @@
  "use strict";
  const PREFIX="startelf-pwa-shell-",CACHE=PREFIX+BUILD,root=self.registration.scope;
  const url=p=>new URL(p,root).href;
- importScripts(url("trophy-data.js?v="+BUILD),url("award-art.js?v="+BUILD),url("career-life-data.js?v="+BUILD));
- const files=["index.html","trophy-data.js","world-data.js","world-data-extra.js","rating-data.js","career-people.js","world-engine.js","competitions.js","career-storage.js","career-v2.js","pwa-update.js","career-life.css","award-art.js","career-life-data.js","career-finance.js","career-awards.js","career-life.js","career-life-ui.js"].map(p=>url(p+"?v="+BUILD));
+ importScripts(url("trophy-data.js?v="+BUILD),url("award-art.js?v="+BUILD),url("career-life-data.js?v="+BUILD),url("career-inbox.js?v="+BUILD));
+ const files=["index.html","trophy-data.js","world-data.js","world-data-extra.js","rating-data.js","career-people.js","world-engine.js","competitions.js","career-storage.js","career-v2.js","pwa-update.js","career-life.css","award-art.js","career-life-data.js","career-finance.js","career-awards.js","career-life.js","career-life-ui.js","career-inbox.js","career-inbox-ui.js","career-inbox.css","career-staff.js"].map(p=>url(p+"?v="+BUILD));
  const shell=files[0];
- const navAssets=["career","training","feed","world","more"].map(key=>url("icons/nav-"+key+".webp"));
+ const navAssets=["career","training","inbox","feed","world","more"].map(key=>url("icons/nav-"+key+".webp"));
  const moreAssets=["club","stats","archive","competitions","nations","home"].map(key=>url("icons/more-"+key+".webp"));
  const trophies=Object.values(self.STARTELF_TROPHIES).map(entry=>url("trophies/"+entry.file));
  const lifeArt=["sections","advisors"].map(n=>url("life-art/"+n+".webp")).concat(Object.values(self.STARTELF_AWARD_ART).map(x=>url("life-art/"+x.file)));
  const products=new Set([...self.StartelfLifeData.goods,...self.StartelfLifeData.facilities].map(item=>url("life-art/products/"+item.id+".webp")));
- const assets=new Set([...lifeArt,...products,...trophies,...files,url("manifest.webmanifest"),url("icons/startelf-192.png"),url("icons/startelf-512.png"),...navAssets,...moreAssets]);
+ const inboxArt=self.StartelfInbox.artGroups.flatMap(group=>[1,2].map(variant=>url("life-art/inbox/"+group+"-"+variant+".webp")));
+ const assets=new Set([...inboxArt,...lifeArt,...products,...trophies,...files,url("manifest.webmanifest"),url("icons/startelf-192.png"),url("icons/startelf-512.png"),...navAssets,...moreAssets]);
  self.addEventListener("install",e=>e.waitUntil((async()=>{
    const cache=await caches.open(CACHE);
    try{
@@ -47,4 +48,4 @@
    // Old tabs can still load their own versioned assets after another tab updates.
    if(files.some(f=>new URL(f).pathname===u.pathname)&&u.searchParams.has("v")){e.respondWith((async()=>{const v=u.searchParams.get("v");if(/^\d+\.\d+\.\d+$/.test(v)){const old=await caches.open(PREFIX+v),hit=await old.match(req);if(hit)return hit;}return fetch(req);})());}
  });
-})("3.0.1");
+})("3.1.0");

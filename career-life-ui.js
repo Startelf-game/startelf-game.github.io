@@ -257,5 +257,5 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
     const back=active?action("Zur Übersicht","back-"+p.parent,"compact"):button("Hauptmenü","main-menu","compact");
     return `<div class="life-page"><div class="life-page-head">${art("sections",p.tile)}<div>${heading(p.title)}${back}</div></div>${render[id]()}</div>`;
   }
-  return {pages,groups,tile,art,awardArt,view,offer};
+  return {pages,groups,tile,art,awardArt,view,offer,contract};
 };

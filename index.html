@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="de" data-startelf-build="3.0.1">
+<html lang="de" data-startelf-build="3.1.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#141918">
-<link rel="stylesheet" href="./career-life.css?v=3.0.1">
+<link rel="stylesheet" href="./career-life.css?v=3.1.0">
+<link rel="stylesheet" href="./career-inbox.css?v=3.1.0">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/startelf-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -201,13 +202,13 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   <button type="button" id="update-later" class="wide">Später</button>
  </section>
 </div>
-<script src="world-data.js?v=3.0.1"></script>
-<script src="world-data-extra.js?v=3.0.1"></script>
-<script src="rating-data.js?v=3.0.1"></script>
-<script src="career-people.js?v=3.0.1"></script>
-<script src="world-engine.js?v=3.0.1"></script>
-<script src="competitions.js?v=3.0.1"></script>
-<script src="career-storage.js?v=3.0.1"></script>
+<script src="world-data.js?v=3.1.0"></script>
+<script src="world-data-extra.js?v=3.1.0"></script>
+<script src="rating-data.js?v=3.1.0"></script>
+<script src="career-people.js?v=3.1.0"></script>
+<script src="world-engine.js?v=3.1.0"></script>
+<script src="competitions.js?v=3.1.0"></script>
+<script src="career-storage.js?v=3.1.0"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -889,14 +890,18 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="trophy-data.js?v=3.0.1"></script>
-<script src="award-art.js?v=3.0.1"></script>
-<script src="career-life-data.js?v=3.0.1"></script>
-<script src="career-finance.js?v=3.0.1"></script>
-<script src="career-awards.js?v=3.0.1"></script>
-<script src="career-life.js?v=3.0.1"></script>
-<script src="career-life-ui.js?v=3.0.1"></script>
-<script src="career-v2.js?v=3.0.1"></script>
-<script src="pwa-update.js?v=3.0.1"></script>
+<script src="trophy-data.js?v=3.1.0"></script>
+<script src="award-art.js?v=3.1.0"></script>
+<script src="career-life-data.js?v=3.1.0"></script>
+<script src="career-inbox.js?v=3.1.0"></script>
+<script src="career-staff.js?v=3.1.0"></script>
+<script src="career-finance.js?v=3.1.0"></script>
+<script src="career-awards.js?v=3.1.0"></script>
+<script src="career-life.js?v=3.1.0"></script>
+<script src="career-life-ui.js?v=3.1.0"></script>
+<dialog id="startelf-inbox-dialog" class="inbox-dialog" aria-label="Posteingang"></dialog>
+<script src="career-inbox-ui.js?v=3.1.0"></script>
+<script src="career-v2.js?v=3.1.0"></script>
+<script src="pwa-update.js?v=3.1.0"></script>
 </body>
 </html>

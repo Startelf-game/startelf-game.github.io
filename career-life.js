@@ -58,7 +58,8 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
   function emit(s,kind,title,body,date=day(s),id=kind+":"+title+":"+date,author){
     const l=ensure(s);
     if(l.news.some(x=>x.id===id))return;
-    l.news.push({id,kind,title,body,day:date,author});
+    const message={id,kind,title,body,day:date,author};
+    l.news.push(message);globalThis.StartelfInbox?.receive(s,message);
     if(l.news.length>85)l.news.shift();
   }
   const reporter=s=>(...args)=>emit(s,...args);
@@ -106,6 +107,7 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
     if(effect.trust)s.trust=clamp(s.trust+effect.trust);
     if(effect.nation)s.nationalTrust=clamp((s.nationalTrust??45)+effect.nation);
     if(effect.energy)s.energy=clamp(s.energy+effect.energy);
+    if(effect.fatigue)l.fatigue=clamp(l.fatigue+effect.fatigue);
     if(effect.relationship)changeRelation(s,person,effect.relationship);
     if(effect.training)l.training="intense";
     if(effect.fans||effect.loyalty)updateLegend(s,s.club,(effect.fans||0)*.3+(effect.loyalty||0)*.25);
@@ -287,7 +289,7 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
         if(m.life?.tags.includes("Erster internationaler Einsatz"))l.firstInternational=true;
       }
       const injury=injuryRisk(s,"match",minutes,"match-"+id);
-      if(injury)m.injuryNotice=injury.name;
+      if(injury){m.injuryNotice=injury.name;queueEvent(s,"injury-crisis",null,injury.name);}
       A.record(s,m,overall,youth);
       const context=m.finalStage?(won?"finalWin":"finalLoss"):title==="Nationalmannschaftsdebüt"?"national":
         m.rating>=8.25||goals+assists>=3?"exceptional":title?(won?"win":m.home<m.away?"loss":null):
@@ -301,6 +303,10 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
     const prev=l.role;l.role=role(s,overall);
     if(l.role>prev&&l.role>=6)emit(s,"coach","Neue Verantwortung",clubName(s.club)+" setzt auf "+s.name+" als "+D.roles[l.role]+".",day(s),"role-"+l.role+"-"+l.clubSince);
     if(title==="Abschiedsspiel")l.farewell.played=true;
+    if(m.life?.tags?.includes("Derby"))queueEvent(s,"derby-reaction");
+    if(m.kind==="national"&&m.life?.tags?.includes("Nationalmannschaftsdebüt"))queueEvent(s,"callup",null,m.competition);
+    if(minutes&&m.rating<5.7&&s.badStreak>=2)queueEvent(s,"criticism");
+    if(minutes>0&&(l.records.goalsMatch||0)>=4&&goals===(l.records.goalsMatch||0))queueEvent(s,"milestone");
     return true;
   }
   function linkRivals(s,m,overall){
@@ -323,19 +329,79 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
     const variant=(E.hash(s.name+":"+id)+offset*5)%16;
     const e={id:id+"-"+day(s),type:id,day:day(s),variant,person,context,answer:null};
     l.events.push(e);l.eventUses[id]=offset+1;l.eventDays[id]=day(s);
-    l.events=l.events.slice(-45);
+    l.events=l.events.filter((x,i,rows)=>x.answer===null||i>=rows.length-45);
     const source={agent:"agent",sponsor:"sponsor",friction:"teammate",fans:"fan",scout:"nation",callup:"nation",criticism:"coach",position:"coach",rumours:"news"}[id]||"club";
     emit(s,source,row.title,context||row.body,day(s),"career-event-"+e.id);
+  }
+  const effectsLabels={
+    trust:"Trainervertrauen",motivation:"Motivation",lead:"Führung",fame:"Bekanntheit",media:"Medienreputation",
+    board:"Vertrauen der Vereinsführung",discipline:"Disziplin",mood:"Zufriedenheit",loyalty:"Vereinstreue",
+    fans:"Fanbeliebtheit",chem:"Mannschaftschemie",rep:"Reputation",nation:"Nationaltrainervertrauen",
+    energy:"Energie",relationship:"Beziehung zum Mitspieler",fatigue:"Ermüdung",
+  };
+  const indirect={seek:"Dein Berater prüft mögliche Vereinsangebote.",renew:"Der Verein prüft eine mögliche Vertragsverlängerung.",
+    contract:"Du kannst das aktuell verfügbare Vertragsangebot prüfen.",sponsors:"Sponsorenangebote werden angezeigt, sofern verfügbar.",
+    medical:"Du kannst die medizinischen Optionen prüfen.",rehab:"Die Reha hängt von deiner Verletzung und dem Termin ab.",
+    interview:"Ein Interview kann eröffnet werden, wenn das Angebot weiter gültig ist.",post:"Deine Reaktion erscheint im Social Feed."};
+  function eventValues(s,e){
+    const l=s.life;
+    return Object.fromEntries(Object.keys(effectsLabels).map(key=>[key,key==="trust"?s.trust:key==="energy"?s.energy:key==="nation"?(s.nationalTrust??45):
+      key==="relationship"?(e.person?l.relations[e.person]?.value??50:null):key==="rep"?l.reputation:l[key]]));
+  }
+  const impactNumber=x=>Number(x.toFixed(2));
+  function consequence(before,after,key,full){
+    const delta=impactNumber(after-before),positive=key==="fatigue"?delta<0:delta>0;
+    const sign=delta>0?"+":delta<0?"−":"";
+    const text=sign+Math.abs(delta).toLocaleString("de-AT");
+    return {label:effectsLabels[key],value:full?impactNumber(before)+" → "+impactNumber(after)+" ("+text+")":text,tone:delta===0?"neutral":positive?"positive":"negative"};
+  }
+  function eventPreview(s,e,index){
+    const model=collection(D.events,e.type),effect=model?.choices[index]?.[1]||{},before=eventValues(s,e);
+    if(["target","return","rumours"].includes(e.type)&&!s.offer)return [{label:"Das ursprüngliche Angebot ist nicht mehr verfügbar.",tone:"conditional"}];
+    const entries=[];
+    for(const [key,value] of Object.entries(effect)){
+      if(Number.isFinite(before[key]))entries.push(consequence(before[key],clamp(before[key]+value),key,false));
+      else if(indirect[key])entries.push({label:indirect[key],tone:key==="post"?"neutral":"conditional"});
+      else if(key==="training")entries.push({label:"Trainingsintensität",value:"Intensiv",tone:"neutral"});
+      else if(key==="position")entries.push({label:"Neue Spielposition",value:["Stürmer","Spielmacher","Sechser"][(s.position+1)%3],tone:"neutral"});
+      else if(key==="relationship")entries.push({label:"Die Beziehung ist nur bei einem beteiligten Mitspieler betroffen.",tone:"conditional"});
+    }
+    return entries;
+  }
+  function eventResult(s,e,before,previousChoice,previousTraining,previousInjury){
+    const after=eventValues(s,e),model=collection(D.events,e.type),choice=model?.choices[e.answer];
+    if(!choice)return {choice:"Das Angebot ist nicht mehr verfügbar.",changes:[],reaction:"Die Vereinsführung hat die Verhandlung bereits beendet."};
+    const effect=choice[1];
+    const changes=Object.keys(after).filter(k=>Number.isFinite(before[k])&&Number.isFinite(after[k])&&Math.abs(after[k]-before[k])>=.005)
+      .map(k=>consequence(before[k],after[k],k,true));
+    if(previousChoice!==s.position)changes.push({label:"Spielposition",value:["Stürmer","Spielmacher","Sechser"][s.position],tone:"neutral"});
+    if(previousTraining!==s.life.training)changes.push({label:"Trainingsintensität",value:"Intensiv",tone:"neutral"});
+    if(Number.isFinite(previousInjury)&&Number.isFinite(s.life.injury?.until)&&previousInjury!==s.life.injury.until)
+      changes.push({label:"Ausfallzeit",value:"−"+(previousInjury-s.life.injury.until)+" Spieltage",tone:"positive"});
+    const reaction=effect.seek?"Dein Berater prüft den Transfermarkt und meldet sich, falls ein Angebot zustande kommt.":
+      effect.renew?"Deine Anfrage geht an die Vereinsführung.":
+      effect.trust>0?"Dein Trainer nimmt deine Antwort positiv auf und hält sie für die weitere Planung fest.":
+      effect.trust<0?"Dein Trainer hat deine Haltung zur Kenntnis genommen. Das Gespräch wirkt sich auf sein Vertrauen aus.":
+      effect.relationship?"Der beteiligte Mitspieler hat deine Antwort zur Kenntnis genommen.":
+      effect.rehab?"Das medizinische Team hat deine Entscheidung zur Reha aufgenommen.":
+      effect.sponsors?"Die Sponsoring-Abteilung stellt dir verfügbare Angebote zusammen.":
+      effect.fans?"Deine Reaktion ist im Vereinsumfeld angekommen und beeinflusst den Rückhalt der Fans.":
+      "Die Beteiligten haben deine Entscheidung aufgenommen. Die Auswirkungen stehen in deiner Karriereakte.";
+    return {choice:choice[0],changes,reaction};
   }
   function answerEvent(s,id,index){
     const l=ensure(s),e=l.events.find(x=>x.id===id),row=collection(D.events,e?.type);
     if(!e||!row?.choices[index]||e.answer!==null||l.retired)return null;
-    if((e.type==="target"||e.type==="return"||e.type==="rumours")&&!s.offer){e.answer=-1;return {};}
+    const values=eventValues(s,e),previousChoice=s.position,previousTraining=l.training,previousInjury=l.injury?.until;
+    if((e.type==="target"||e.type==="return"||e.type==="rumours")&&!s.offer){e.answer=-1;e.result=eventResult(s,e,values,previousChoice,previousTraining,previousInjury);return {};}
     e.answer=index;const effect=row.choices[index][1];change(s,effect,e.person);
     if(effect.position){s.position=(s.position+1)%3;l.positionTrial=true;}
     if(effect.interview&&s.offer)interview(s,"rumour",clubName(s.offer.id),"press-"+e.id);
     if(effect.post)emit(s,"news",row.title,s.name+": „"+row.choices[index][0]+".“",day(s),"response-"+e.id,s.name);
-    if(effect.rehab)rehab(s,"club-medicine");
+    const treatment=effect.rehab?rehab(s,"club-medicine"):null;
+    e.result=eventResult(s,e,values,previousChoice,previousTraining,previousInjury);
+    if(treatment)e.result.reaction=treatment;
+    e.resolved=day(s);
     return effect;
   }
   function contextual(s,overall,context){
@@ -355,6 +421,9 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
       [!s.freeAgent&&s.contractEnd-day(s)<115,"contract"],[l.mood<47,"private"],[friend,"friend",friend?.[0],teammate(s,friend?.[0])?.name],
       [s.badStreak>=3&&l.role<8,"captain"],[l.coachChanged>=day(s)-35&&!l.positionTrial&&s.trust>=55,"position"],
       [l.role>=4&&s.trust>=76,"board"],[context?.type==="nation","callup",null,context?.name],
+      [l.sponsors.some(x=>x.status==="active"&&x.strikes>0),"sponsor-pressure"],
+      [l.events.some(x=>x.type==="criticism"&&x.answer===0&&day(s)-x.day>=10&&day(s)-x.day<=40)&&s.form>=72,"training-followup"],
+      [years(s)>=25&&s.money<0&&!l.injury,"private"],[overall>=72&&E.rating(s.world,s.club)>=78&&(s.matches%25===0||l.role>=7),"milestone"],
     ];
     const eligible=candidates.filter(([ok,id])=>ok&&day(s)-(l.eventDays[id]??-10000)>=55);
     if(eligible.length)queueEvent(s,...eligible[Math.floor(r()*eligible.length)].slice(1));
@@ -439,5 +508,5 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
   }
   return {D,F,A,ensure,emit,reporter,nextId,legend,title,people,teammate,relationRank,change,hire,comforts,buy,sell,facilityPrice,upgrade,
     trainingBoost,recovery,physical,isInjured,training,rehab,comeback,phase,role,interview,answerInterview,situation,startMatch,fixtureId,record,
-    queueEvent,answerEvent,contextual,advance,clubChanged,teamAction,retire};
+    queueEvent,answerEvent,eventPreview,contextual,advance,clubChanged,teamAction,retire};
 };

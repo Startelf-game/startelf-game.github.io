@@ -23,6 +23,7 @@ globalThis.StartelfCareerFinance = function StartelfCareerFinance(E,D) {
     if(n>0)row.incoming+=n;else row.outgoing-=n;
     row.last=s.money;
     f.transactions.push({key,day,type,label,n});
+    globalThis.StartelfInbox?.finance(s,{key,day,type,label,n});
     return true;
   }
   function purchase(s,group,label,price,key){
@@ -113,6 +114,7 @@ globalThis.StartelfCareerFinance = function StartelfCareerFinance(E,D) {
             const value=Math.round(deal.monthly*((shortage||bad)?.7:1)),key="sponsor-"+deal.key+"-"+day;
             if(append(s,"Sponsor",sponsor.name,value,key,day))payCommission(s,value,key,day);
           }
+          if(shortage)emit("sponsor","Offene Sponsorenzusagen",sponsor.name+" meldet "+shortage+" fehlende Werbeaktivitäten. Verwarnungen "+deal.strikes+"/3.",day,"sponsor-warning-"+deal.key+"-"+day,sponsor.name);
           deal.posts=0;deal.games=0;deal.nextPay=addMonths(deal.nextPay,1);
         }
         if(day>=deal.end&&deal.status==="active"){
@@ -295,15 +297,18 @@ globalThis.StartelfCareerFinance = function StartelfCareerFinance(E,D) {
       if(append(s,"Sponsor","Titelprämie von "+sp.name,value,pk))payCommission(s,value,pk,s.world.day);
     }
   }
-  function publishAd(s,id,emit){
+  function publishAd(s,id,emit,creative="support"){
     const deal=s.life.sponsors.find(x=>x.id===id&&x.status==="active"),day=s.world.day,sp=index(D.sponsors,id);
-    if(!deal||!sp)return "Der Vertrag ist nicht aktiv.";
+    if(!deal||!sp||day>=deal.nextPay||day>deal.end)return "Diese Sponsorenzusage ist abgelaufen.";
     if(deal.postedDay===day)return "Heute hast du bereits einen Beitrag für diesen Sponsor veröffentlicht.";
     if(deal.posts>=Math.max(1,sp.posts))return "Alle Beiträge für diesen Abrechnungsmonat sind erledigt.";
-    deal.postedDay=day;deal.posts++;deal.totalPosts++;
     const value=Math.round(sp.month*.08),key="ad-"+deal.key+"-"+day;
-    if(append(s,"Werbung","Beitrag für "+sp.name,value,key))payCommission(s,value,key,day);
-    emit("sponsor","Partnerschaft mit "+sp.name,s.name+" teilt einen Beitrag zur laufenden Zusammenarbeit.",day,key);
+    if(value>0&&!append(s,"Werbung","Beitrag für "+sp.name,value,key))return "Dieser Beitrag wurde bereits abgerechnet.";
+    deal.postedDay=day;deal.posts++;deal.totalPosts++;
+    if(value>0)payCommission(s,value,key,day);
+    const posts={training:" zeigt eine Trainingseinheit mit ",stadium:" blickt gemeinsam mit seinem Partner auf den nächsten Spieltag. Partner ist ",product:" stellt die aktuelle Kampagne vor. Partner ist "};
+    const body=posts[creative]?s.name+posts[creative]+sp.name+".":s.name+" teilt einen Beitrag zur laufenden Zusammenarbeit.";
+    emit("sponsor","Partnerschaft mit "+sp.name,body,day,key);
     return "Werbebeitrag veröffentlicht.";
   }
 

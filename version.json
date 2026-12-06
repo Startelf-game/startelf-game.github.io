@@ -1,8 +1,9 @@
 {
-  "version": "3.0.1",
-  "name": "Scharfe Bilder und lesbare Finanzen",
+  "version": "3.1.0",
+  "name": "Posteingang und Karriereereignisse",
   "notes": [
-    "Neue Einzelbilder für alle Angebote im Privatleben und alle Anlagen im Trainingszentrum.",
-    "Die Beträge im Finanzmenü bleiben auch auf schmalen Smartphone-Bildschirmen auf einer Zeile."
+    "Aufgaben, Angebote und Entscheidungen sind jetzt im Posteingang gebündelt.",
+    "Verlängere deinen Personal Trainer zum bisherigen Preis und erledige Werbung und Training direkt aus einer Nachricht.",
+    "Karriereereignisse erscheinen als Vollbildszene mit Entscheidungen und sichtbaren Auswirkungen."
   ]
 }

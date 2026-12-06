@@ -166,7 +166,7 @@
 
   function staffHiringBlock(slot,tier,skill){
     if(state.match) return "Beende zuerst das laufende Spiel.";
-    if(state.staff[slot]) return slot==="trainer" ? "Dein Trainerpaket ist noch aktiv." : "Dein Physio-Paket ist noch aktiv.";
+    if(state.staff[slot]||slot==="trainer"&&state.staff.trainerNext) return slot==="trainer" ? "Dein Trainerpaket ist noch aktiv." : "Dein Physio-Paket ist noch aktiv.";
     if(slot==="trainer" && atAttributeCap(skill)) return "Dieses Attribut hat sein Maximum erreicht.";
     if(!hasActiveContract()) return "Du brauchst einen aktiven Spielervertrag.";
     if(state.salary<tier.minSalary) return fmtMoney(tier.minSalary-state.salary)+" mehr Monatsgehalt erforderlich.";
@@ -179,9 +179,11 @@
     const reason=staffHiringBlock(slot,tier,skill);
     if(reason){notice=reason;render();return;}
     const paid=tier[slot].price;
-    const booking={tier:tierIndex,remaining:STAFF_SESSIONS,paid,...(slot==="trainer"?{skill}:{})};
-    life.F.purchase(state,slot,staffName(slot,booking),paid,life.nextId(state,"staff"));
-    state.staff[slot]=booking;
+    const uid=life.nextId(state,"staff");
+    const booking={tier:tierIndex,remaining:STAFF_SESSIONS,paid,uid,...(slot==="trainer"?{skill}:{})};
+    if(!life.F.purchase(state,slot,staffName(slot,booking),paid,uid)){notice="Die Buchung konnte nicht abgeschlossen werden.";render();return;}
+    state.staff[slot]=slot==="trainer"?staffTerms.stamp(state,booking,uid):booking;
+    if(slot==="trainer")state.staff.trainerLast=null;
     notice=staffName(slot,booking)+" gebucht. "+fmtMoney(paid)+" bezahlt.";
     persist();
     render();
@@ -190,16 +192,11 @@
   function useStaffSession(slot){
     const booking=state.staff[slot];
     booking.remaining--;
-    if(!booking.remaining) state.staff[slot]=null;
+    if(!booking.remaining){if(slot==="trainer")staffTerms.update(state);else state.staff[slot]=null;}
   }
 
   function refundCappedTrainer(){
-    const booking=state.staff.trainer;
-    if(!booking || !atAttributeCap(booking.skill)) return 0;
-    const refund=Math.round(booking.paid*booking.remaining/STAFF_SESSIONS);
-    state.staff.trainer=null;
-    life.F.append(state,"Erstattung","Ungenutztes Trainerpaket",refund,life.nextId(state,"staff-refund"));
-    return refund;
+    return staffTerms.capped(state,atAttributeCap);
   }
 
   const market=()=>Math.round((1+(life?.D.advisors[state.life?.advisor]?.market||0)/100)*Math.max(100,Math.pow(overall()/100,5)*45000000*(age()<22?1.15:age()>32?.38:1)*(0.65+state.form/150)));
@@ -217,8 +214,10 @@
     state.staff={
       trainer:restoreStaffBooking("trainer",state.staff?.trainer),
       physio:restoreStaffBooking("physio",state.staff?.physio),
+      trainerNext:state.staff?.trainerNext||null,
+      trainerLast:state.staff?.trainerLast||null,
     };
-    life.ensure(state);state.life.role=life.role(state,overall());
+    life.ensure(state);staffTerms.restore(state);staffTerms.update(state);state.life.role=life.role(state,overall());
     refundCappedTrainer();
   }
   function persist(){saved=state;return save();}
@@ -263,7 +262,7 @@
   }
   const roleLabel=r=>({starter:"Startelf",bench:r.minutes?"Einwechslung geplant":"Ersatzbank",youth:"Nachwuchsmannschaft",none:"Nicht im Spieltagskader"}[r.role]||"Nicht im Kader");
   function nextFixture(){return !state.freeAgent&&!state.life?.retired&&E.next(state.world,state.club);}
-  function ageUpdates(oldDay){syncCalendar();life.advance(state,overall());syncLifeSocial();if(state.loan&&state.world.day>=state.loan.until){const loan=state.loan;state.club=loan.parent;state.loan=null;life.F.endLoan(state,loan);state.life.clubSince=state.world.day;state.trust=clamp(35+Math.round(state.form*.3),20,75);state.history.unshift({day:state.world.day,club:state.club,type:"Rückkehr von Leihe"});news("Deine Leihe ist beendet. Du kehrst zu "+currentClub().name+" zurück.");}
+  function ageUpdates(oldDay){syncCalendar();staffTerms.update(state);life.advance(state,overall());syncLifeSocial();if(state.loan&&state.world.day>=state.loan.until){const loan=state.loan;state.club=loan.parent;state.loan=null;life.F.endLoan(state,loan);state.life.clubSince=state.world.day;state.trust=clamp(35+Math.round(state.form*.3),20,75);state.history.unshift({day:state.world.day,club:state.club,type:"Rückkehr von Leihe"});news("Deine Leihe ist beendet. Du kehrst zu "+currentClub().name+" zurück.");}
     if(state.offer?.expires<state.world.day)state.offer=false;
     if(!state.freeAgent&&state.world.day>=state.contractEnd&&!state.life.retired){
       state.freeAgent=true;
@@ -339,8 +338,8 @@
       const booking=state.staff[slot];
       if(!booking) return "";
       const plan=STAFF_TIERS[booking.tier][slot];
-      const effect=slot==="trainer" ? DEVELOPMENT_NAMES[booking.skill]+" · +"+plan.boost+" % FP" : "+"+plan.energy+" Energiepunkte";
-      return `<p class="staff-booked"><b>${staffName(slot,booking)}</b><span>${effect} · ${staffUseLabel(slot,booking.remaining)} übrig</span></p>`;
+      const effect=slot==="trainer" ? DEVELOPMENT_NAMES[booking.skill]+" · +"+booking.boost+" % FP" : "+"+plan.energy+" Energiepunkte";
+      return `<p class="staff-booked"><b>${staffName(slot,booking)}</b><span>${effect} · ${staffUseLabel(slot,booking.remaining)} übrig${slot==="trainer"?" · bis "+dateText(booking.ends):""}</span></p>`;
     }).join("");
   }
 
@@ -357,7 +356,7 @@
       return `<article class="card staff-offer">
         <div class="between"><div><p class="label">${tier.label}</p><h3>${name}</h3></div><b>${fmtMoney(plan.price)}</b></div>
         <p>${effect}</p>
-        <p class="tiny muted">${staffUseLabel(slot,STAFF_SESSIONS)} · ab ${fmtMoney(tier.minSalary)} Monatsgehalt</p>
+        <p class="tiny muted">${staffUseLabel(slot,STAFF_SESSIONS)}${slot==="trainer"?" · "+staffTerms.duration+" Spieltage":""} · ab ${fmtMoney(tier.minSalary)} Monatsgehalt</p>
         ${active?`<p class="notice">${staffUseLabel(slot,booking.remaining)} übrig</p>`
           :`${reason?`<p class="tiny muted">${reason}</p>`:""}${button("Paket buchen","hire-staff-"+staffFocus+"-"+index,"primary wide",Boolean(reason))}`}
       </article>`;
@@ -369,6 +368,7 @@
         ${bookedStaffHTML()}
         ${notice?`<p class="notice" role="status">${safe(notice)}</p>`:""}
         <label class="staff-field" for="staff-focus">Schwerpunkt<select id="staff-focus">${choices}<option value="physio" ${slot==="physio"?"selected":""}>Physio · Regeneration</option></select></label>
+        ${slot==="trainer"&&state.staff.trainerNext?`<p class="staff-booked"><b>Verlängerung ist gebucht</b><span>Start am ${dateText(state.staff.trainerNext.start)} · ${staffUseLabel(slot,state.staff.trainerNext.remaining)}</span></p>`:""}
       </section>
       <div class="staff-offers">${offers}</div>`;
   }
@@ -445,7 +445,7 @@
     }
     if(action.startsWith("train-")){
       const skill=Number(action.slice(6)),booking=state.staff.trainer;
-      const boost=booking?.skill===skill?STAFF_TIERS[booking.tier].trainer.boost:0;
+      const boost=booking?.skill===skill?(booking.boost??STAFF_TIERS[booking.tier].trainer.boost):0;
       if(life.isInjured(state)){notice="Pausiere das Feldtraining und nutze die Reha oder Spielanalyse.";render();return;}
       const gain=individualDevelopment(state,skill,boost+life.trainingBoost(state,skill));
       if(!gain)return;
@@ -456,6 +456,7 @@
       const refund=refundCappedTrainer();
       if(refund)notice+=" "+fmtMoney(refund)+" für ungenutzte Einheiten zurückerstattet.";
       if(injury)notice+=" Verletzung im Training: "+injury.name+".";
+      if(injury)life.queueEvent(state,"injury-crisis",null,injury.name);
       syncLifeSocial();
       persist();render();
       return;
@@ -488,6 +489,7 @@
   let upcomingFixture=()=>null;
   const C=window.StartelfCompetitionEngine?.(E);
   const life=StartelfCareerLife(E,C);
+  const staffTerms=StartelfStaffTerms(life.F,STAFF_TIERS,STAFF_SESSIONS);
   if(C){
   nationalities.splice(0,nationalities.length,...Object.values(C.nations).map(x=>x.name).sort((a,b)=>a.localeCompare(b,"de")));
   const leagueMigrate=migrate,leagueBegin=begin,leagueFinish=finishLeague,leagueAdvance=advanceTime,leagueCareerView=careerView,leagueWorldView=worldView,leagueActions=actions,leagueRender=render,leagueManagementView=managementView;
@@ -759,9 +761,10 @@
     ).join("")}</section>`;
   }
   function updateNav(){
-    const primary=[["career","Karriere"],["training","Entwicklung"],["feed","Social Feed"],["world","Fußballwelt"],["more","Mehr"]];
+    const primary=[["career","Karriere"],["training","Entwicklung"],["inbox","Posteingang"],["feed","Social Feed"],["world","Fußballwelt"],["more","Mehr"]];
     const active=tab==="life"?(lifeUI.pages[lifePage]?.parent||"more"):["manage","cups","nations","stats","seasonbook"].includes(tab)?"more":tab==="staff"?"training":tab;
-    nav.innerHTML=primary.map(([key,label])=>`<button data-tab="${key}" ${active===key?'aria-current="page"':''}><img class="nav-art" src="./icons/nav-${key}.webp" width="96" height="96" alt="" aria-hidden="true" draggable="false" decoding="async"><span class="nav-label">${label}</span></button>`).join("");
+    const pending=StartelfInbox.count(state);
+    nav.innerHTML=primary.map(([key,label])=>`<button data-tab="${key}" ${active===key?'aria-current="page"':''} ${key==="inbox"&&pending?`aria-label="Posteingang · ${pending} neue oder offene Nachrichten"`:""}><img class="nav-art" src="./icons/nav-${key}.webp" width="96" height="96" alt="" aria-hidden="true" draggable="false" decoding="async">${key==="inbox"&&pending?`<span class="inbox-nav-count" aria-hidden="true">${pending>99?"99+":pending}</span>`:""}<span class="nav-label">${label}</span></button>`).join("");
   }
   render=function(){
     const t=screen==="game"?currentClub():screen==="menu"&&validSave(saved)?teams[saved.club]:null;
@@ -769,7 +772,7 @@
     const shell=screen==="game"&&!state.match;
     document.body.classList.toggle("hub-shell",shell);
     document.body.classList.toggle("more-screen",shell&&tab==="more");
-    if(screen==="game"&&(tab==="feed"||tab==="more"||tab==="life"))main.innerHTML="";
+    if(screen==="game"&&(tab==="feed"||tab==="more"||tab==="life"||tab==="inbox"))main.innerHTML="";
     previousRender();header();
     if(shell){updateNav();if(tab==="feed")main.innerHTML=feedView();else if(tab==="more")main.innerHTML=moreView();}
     if(screen==="creator"){const v=document.querySelector("#create-club");if(v&&v.value!=="")setTheme(teams[Number(v.value)]);}
@@ -1133,7 +1136,7 @@
   }
   const lifeRender=render;
   render=function(){
-    if(screen==="game"&&!state.match&&state.life.retired&&!["hall","farewell","awards"].includes(tab==="life"?lifePage:"")){lifePage="farewell";tab="life";}
+    if(screen==="game"&&!state.match&&tab!=="inbox"&&state.life.retired&&!["hall","farewell","awards"].includes(tab==="life"?lifePage:"")){lifePage="farewell";tab="life";}
     lifeRender();
     if(screen==="menu"){
       if(menuHall)main.innerHTML=lifeUI.view(null,"hall",{history:readHall()});
@@ -1261,16 +1264,435 @@
     e.preventDefault();
     if(screen!=="game"||state.match||!state.offer||state.life.retired)return;
     const terms=Object.fromEntries([...new FormData(e.target)].map(([key,value])=>[key,Number(value)]));
-    const reply=life.F.negotiate(state,state.offer,terms,overall(),age());
+    const id="offer:"+offerKey(state.offer),reply=life.F.negotiate(state,state.offer,terms,overall(),age());
     notice=reply.message;
-    if(reply.end)state.offer=false;
+    if(reply.end){
+      state.offer=false;
+      I.finish(state,id,"expired",reply.message);
+      if(I.state(state).returnId===id)returnToInbox(id,reply.message);
+    }else{
+      I.mark(state,id,false);
+    }
     syncLifeSocial();persist();render();
   });
   document.addEventListener("change",e=>{
     if(e.target.id==="life-award-filter"&&screen==="game"){awardFilter=e.target.value;render();document.querySelector("#life-award-filter")?.focus({preventScroll:true});}
   });
-  window.STARTELF_RELEASE="3.0.1";
-  window.STARTELF_UPDATE_CONTEXT=()=>({busy:screen==="creator"||(screen==="game"&&!!state.match&&(!state.match.done||state.match.finalResult?.won&&!state.match.finalCelebrationSeen)),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
+  // Messages mirror the existing systems. The dispatcher remains the source of game actions.
+  const I=StartelfInbox;
+  const inboxUI=StartelfInboxUI(I,{safe,date:dateText,money:signedMoney,logo:id=>logoBadge(clubOf(id),"inbox-crest"),
+    trainerPortrait:t=>lifeUI.art("advisors",(t.skill*3+t.tier)%18)});
+  const inboxControls={filter:"all",category:"",query:"",sort:"new",limit:30};
+  let inboxId="",inboxChoice=-1,inboxDepth=0,inboxReturnOnClose=false,inboxCareer=null,fixtureCache=null;
+  const inboxDialog=document.querySelector("#startelf-inbox-dialog");
+  const inboxItem=()=>screen==="game"?I.state(state).items[inboxId]:null;
+  const inboxEvent=item=>item?.task==="event"&&state.life.events.find(e=>e.id===item.key);
+  const inboxTrainer=()=>{const t=staffTerms.available(state);return t?{...t,name:staffName("trainer",t),label:STAFF_TIERS[t.tier].label,attribute:DEVELOPMENT_NAMES[t.skill]}:null;};
+  const inboxSkills=()=>{
+    if(state.training||state.energy<15||life.isInjured(state)||state.life.retired)return [];
+    return DEVELOPMENT_NAMES.map((name,id)=>({name,id,boost:state.staff.trainer?.skill===id?state.staff.trainer.boost:0}))
+      .filter(x=>!atAttributeCap(x.id));
+  };
+  const offerKey=o=>o.season?"season:"+o.origin+":"+o.season+":"+o.id+":"+o.expires:o.key;
+  function inboxOffers(){
+    const current=state.offer;
+    if(current)life.F.offer(state,current,overall(),age());
+    return [current,...validOffers()].filter(Boolean).filter((o,i,items)=>items.findIndex(other=>other&&offerKey(other)===offerKey(o))===i);
+  }
+  function inboxFixture(){
+    const day=state.world.day,league=nextFixture(),signature=[state.life,state.club,day,state.caps,state.youthCaps,state.nationalChoice,state.energy<15,life.isInjured(state),state.freeAgent,
+      state.comp?.day,league?.day,league?.round].slice(1).join("|");
+    if(fixtureCache?.career===state.life&&fixtureCache.signature===signature)return fixtureCache.fixture;
+    const tournament=upcomingFixture();
+    let fixture=null;
+    if(tournament&&(!league||tournament.day<=league.day)){
+      const nation=tournament.type==="nation",name=tournament.name||"Turnierspiel";
+      fixture={id:tournament.id,day:tournament.day,nation,special:tournament.isFinal,
+        title:nation?(tournament.age?"Einberufung zur U"+tournament.age:"Einberufung zur Nationalmannschaft"):tournament.isFinal?"Ein Finale steht an":name,
+        body:nation?"Du stehst für "+name+" im Aufgebot.":name+" steht in deinem Spielkalender.",sender:nation?"Nationalverband":currentClub().name,action:"play-comp"};
+    }else if(league){
+      const role=selectedRole(league),special=life.situation(state,{fixture:league,club:state.club,rival:league.opponent}).title;
+      fixture={id:[league.key,league.year,league.round,league.day,state.club].join(":"),day:league.day,special:!!special,title:special||"Dein nächster Spieltag",
+        sender:currentClub().name,body:roleLabel(role)+" · Gegner "+clubOf(league.opponent).name,action:"play"};
+    }
+    fixtureCache={career:state.life,signature,fixture};
+    return fixture;
+  }
+  function inboxPayments(){
+    const day=state.world.day,now=new Date(day*86400000);
+    const due=E.date(now.getUTCFullYear(),now.getUTCMonth()+2,1);
+    const l=state.life,properties=Object.keys(l.properties).length,facilities=Object.keys(l.facilities).length;
+    if(l.retired||due-day>5||!properties&&!facilities&&!l.insurance)return null;
+    const items=[properties?"Besitz":null,facilities?"Trainingsanlagen":null,l.insurance?"Versicherung":null].filter(Boolean).join(", ");
+    return {day:due,month:E.iso(due).slice(0,7),body:"Zum Monatswechsel werden laufende Kosten für "+items+" automatisch gebucht."};
+  }
+  function inboxContext(){
+    const l=state.life,skills=inboxSkills(),physio=state.staff.physio;
+    const sponsors=[];
+    if(!l.retired){
+      for(const entry of life.F.eligibleSponsors(state,overall())){
+        if(!life.F.sponsorBlock(state,entry,overall(),false)){
+          const previous=l.sponsors.findLast(x=>x.id===entry.id);
+          sponsors.push({...entry,edition:previous?.key||"first",renew:false});
+        }
+      }
+      for(const deal of l.sponsors.filter(x=>x.status==="renewal")){
+        const entry=life.D.sponsors.find(x=>x.id===deal.id);
+        if(entry&&!life.F.sponsorBlock(state,entry,overall(),true))sponsors.push({...entry,edition:deal.key,renew:true});
+      }
+    }
+    return {club:currentClub().name,coach:E.people.coach(state.world,state.club)?.name||"Trainerteam",
+      person:id=>E.people.person(state.world,id),month:E.iso(state.world.day).slice(0,7),payment:inboxPayments(),
+      canTrain:skills.length>0,skills,trainer:inboxTrainer(),physio:physio?{...physio,id:physio.uid,name:staffName("physio",physio)}:null,
+      sponsors,teammates:!l.retired&&l.role>=6?E.people.squad(state.world,state.club).slice(0,8):[],offers:inboxOffers().map(o=>({...o,key:offerKey(o),club:clubOf(o.id).name})),
+      fixture:l.retired?null:inboxFixture()};
+  }
+  function inboxSync(){
+    let changed=staffTerms.update(state);
+    if(I.sync(state,inboxContext(),life))changed=true;
+    for(const n of state.news){
+      if(!/Willkommen|vereinslos|Rückkehr|Leihe|Kader/.test(n.text))continue;
+      changed=I.put(state,{id:"club-note:"+n.day+":"+E.hash(n.text),category:"team",title:n.text,body:"Nachricht aus deinem Vereinsumfeld.",created:n.day})||changed;
+    }
+    return changed;
+  }
+  const ib=(text,id,style="inbox-gold",disabled=false)=>inboxUI.bt(text,"inbox-run-"+id,style,disabled);
+  function inboxActivity(m){
+    if(!I.open(m))return m.key==="finance"?ib("Finanzen ansehen","finances","inbox-secondary"):"";
+    const day=state.world.day;
+    if(m.task==="training"){
+      const skills=inboxSkills(),focus=skills.slice().sort((a,b)=>devValue(state,a.id)-devValue(state,b.id))[0];
+      return (focus?`<p>Empfehlung des Trainerteams · ${safe(focus.name)}</p>`+ib("Vereinstraining starten","train-"+focus.id):"")+inboxUI.training(state,skills);
+    }
+    if(m.task==="trainer"){
+      const t=inboxTrainer();
+      return inboxUI.trainer(state,t,staffTerms.block(state,t)||t&&atAttributeCap(t.skill)?"Verlängerung ist derzeit nicht möglich. "+(staffTerms.block(state,t)||"Das Attribut hat sein Maximum erreicht."):"");
+    }
+    if(m.task==="ad"){
+      const deal=state.life.sponsors.find(x=>x.key===m.key.deal&&x.status==="active"),sp=life.D.sponsors[m.key.id];
+      const ready=deal&&deal.postedDay!==day&&deal.posts===m.key.index&&deal.nextPay===m.key.period&&m.due>=day;
+      return `<div class="inbox-ad"><span class="inbox-meta">Vorschau des Werbebeitrags · ${safe(m.sender)}</span>
+        ${m.key.recording?'<label>Motiv der Aufnahme<select id="inbox-ad-creative"><option value="training">Einblick ins Training</option><option value="stadium">Vor dem Spieltag</option><option value="product">Kampagnenvorstellung</option></select></label>':`<p>Heute mit meinem Partner ${safe(m.sender)} im Einsatz. Danke für die Unterstützung auf meinem Weg.</p>`}
+        <p class="inbox-meta">Vergütung ${signedMoney((sp?.month||0)*.08)} · ${deal?.posts||0} von ${sp?.posts||0} Beiträgen veröffentlicht</p></div>
+        ${ready?"":'<p class="inbox-meta">Dieser Beitrag ist verfügbar, sobald der vorherige Beitrag erledigt und die Wartezeit von einem Spieltag vorbei ist.</p>'}
+        <div class="inbox-act-row">${ib("Werbebeitrag veröffentlichen","ad","inbox-gold",!ready)}${inboxUI.bt("Später erledigen","inbox-close","inbox-secondary")}</div>`;
+    }
+    if(m.task==="offer"){
+      const offer=inboxOffers().find(o=>offerKey(o)===m.key);
+      if(!offer)return "";
+      life.F.offer(state,offer,overall(),age());
+      const terms=life.F.statusFields.map(([key,label])=>`<div><dt>${safe(label)}</dt><dd>${safe(key==="role"?life.D.roles[offer.terms[key]]:key==="raise"?offer.terms[key]+" %":["years","option"].includes(key)?offer.terms[key]+" Jahre":signedMoney(offer.terms[key]))}</dd></div>`).join("");
+      return `<dl class="life-terms">${terms}</dl><div class="inbox-act-row">${ib("Unterschreiben","offer-accept")}${ib("Ablehnen","offer-decline","inbox-secondary")}${ib("Angebot verhandeln","offer-negotiate","inbox-secondary")}</div>`;
+    }
+    if(m.task==="sponsor"){
+      const sp=life.D.sponsors[m.key.id];
+      return `<p>${safe(sp.group)} · ${sp.months} Monate · ${signedMoney(sp.month)} monatliche Grundvergütung · ${sp.posts} Werbebeiträge je Abrechnungszeitraum</p>
+        <div class="inbox-act-row">${ib(m.key.renew?"Verlängerung annehmen":"Angebot annehmen","sponsor")}${ib("Ablehnen","sponsor-decline","inbox-secondary")}</div>`;
+    }
+    if(m.task==="rehab")return `<div class="inbox-detail-options">${life.D.specialists.map(x=>`<div><div><strong>${safe(x.name)}</strong><small>${x.price?signedMoney(x.price):"Im Verein enthalten"}</small></div>${ib("Behandlung buchen","rehab-"+x.id,"inbox-gold",state.money<x.price)}</div>`).join("")}</div>`;
+    if(m.task==="interview")return `<div class="inbox-detail-options">${life.D.answers.map(([label,quote],i)=>`<div><div><strong>${safe(label)}</strong><small>${safe(quote)}</small></div>${ib("Antworten","interview-"+i)}</div>`).join("")}</div>`;
+    if(m.task==="team-session"){
+      const peers=inboxContext().teammates,lead=state.life.role>=7;
+      return `<label class="inbox-field">Mitspieler<select id="inbox-player">${peers.map(p=>`<option value="${safe(p.id)}">${safe(p.name)}</option>`).join("")}</select></label>
+        <div class="inbox-act-row">${ib("Gemeinsame Aktivität","team-together")}${lead?ib("Mitspieler unterstützen","team-support","inbox-secondary")+ib("Mannschaft motivieren","team-motivate","inbox-secondary"):""}</div>`;
+    }
+    if(m.task==="award"){
+      const award=state.life.awards[m.key];
+      return ib(award?.settled?"Preisverleihung ansehen":"Nominierungen ansehen","award");
+    }
+    if(m.task==="club-contract"){
+      return `<div class="inbox-act-row">${ib("Verlängerung anfragen","club-contract","inbox-gold",Boolean(state.offer)||day<state.nextTalk)}
+        ${life.F.contract(state)?.terms.option?ib("Vertragsoption ziehen","club-option","inbox-secondary"):""}${ib("Vertragsdetails ansehen","contract-details","inbox-secondary")}</div>`;
+    }
+    if(m.task==="fixture")return ib("Zum Spiel","fixture","inbox-gold",state.energy<15);
+    if(m.task==="physio")return ib("Gebuchte Behandlung nutzen","physio");
+    if(m.task==="recovery")return ib("Regenerieren","recovery");
+    return "";
+  }
+  function inboxEnter(id,showList=true){
+    const m=I.state(state).items[id];
+    if(!m)return;
+    if(showList&&tab!=="inbox"){tab="inbox";inboxControls.filter=m.archived?"archive":"all";inboxControls.category="";inboxControls.query="";}
+    inboxId=id;inboxChoice=-1;inboxReturnOnClose=false;
+    I.mark(state,id);persist();render();
+  }
+  function shutInbox(){
+    const m=inboxItem(),e=inboxEvent(m);
+    if(e?.answer===null&&I.important.has(e.type))return;
+    if(e?.answer===null)e.presented=true;
+    if(inboxReturnOnClose)tab="inbox";
+    inboxReturnOnClose=false;inboxId="";inboxChoice=-1;
+    persist();render();
+  }
+  function drawInboxDialog(){
+    const isPlaying=screen!=="game"||!!state.match;
+    if(isPlaying){
+      if(inboxDialog.open)inboxDialog.close();
+      document.body.classList.remove("inbox-dialog-open");
+      return;
+    }
+    const nextEvent=!inboxId&&I.nextEvent(state);
+    const automatic=nextEvent&&(!I.state(state).returnId||I.important.has(nextEvent.type))?nextEvent:null;
+    if(automatic){
+      inboxId="event:"+automatic.id;inboxChoice=-1;inboxReturnOnClose=false;
+      if(I.mark(state,inboxId))persist();
+    }
+    const item=inboxItem();
+    if(!item){
+      if(inboxDialog.open)inboxDialog.close();
+      document.body.classList.remove("inbox-dialog-open");
+      return;
+    }
+    const priorTop=inboxDialog.scrollTop;
+    const wasOpen=inboxDialog.open,priorId=inboxDialog.dataset.id;
+    const e=inboxEvent(item);
+    const model=e&&life.D.events.find(x=>x.id===e.type);
+    const archivedEvent=item.category==="event"&&item.status==="done";
+    const scene=model||archivedEvent;
+    inboxDialog.classList.toggle("career-decision",!!scene);
+    inboxDialog.dataset.id=item.id;
+    inboxDialog.setAttribute("aria-label",item.title);
+    if(scene){
+      const choices=model?.choices||[];
+      inboxDialog.innerHTML=inboxUI.scene(item,e||{answer:-1},choices,inboxChoice,
+        e&&e.answer===null?choices.map((_,i)=>life.eventPreview(state,e,i)):[],
+        e?.result||item.result,e&&I.important.has(e.type));
+    }else{
+      inboxDialog.innerHTML=`<div class="inbox-detail-shell"><div class="inbox-detail-top"><strong>Posteingang</strong>${inboxUI.bt("Schließen","inbox-close","inbox-close")}</div>
+        ${inboxUI.details(state,item,{activity:inboxActivity(item)})}</div>`;
+    }
+    if(!wasOpen)inboxDialog.showModal();
+    document.body.classList.add("inbox-dialog-open");
+    if(wasOpen&&priorId===item.id)inboxDialog.scrollTop=priorTop;
+    else inboxDialog.scrollTop=0;
+  }
+  function returnToInbox(id,note=""){
+    const box=I.state(state);
+    box.returnId=null;tab="inbox";inboxId=id;inboxChoice=-1;
+    if(note&&box.items[id])box.items[id].note=note;
+    persist();
+  }
+  function inboxNavigate(id,callback){
+    I.state(state).returnId=id;inboxId="";inboxChoice=-1;
+    callback();persist();
+  }
+  function chooseEvent(m){
+    const e=inboxEvent(m);
+    if(!e||!Number.isInteger(inboxChoice)||e.answer!==null)return;
+    inboxDepth++;
+    try{
+      const answer=life.answerEvent(state,e.id,inboxChoice);
+      if(!answer)return;
+      if(answer.seek){
+        const previous=state.offer;
+        makeOffer(true,"transfer");
+        if(!previous&&state.offer)e.result.reaction+=" Ein konkretes Angebot ist eingegangen.";
+        else if(!state.offer)e.result.reaction+=" Zurzeit liegt kein passendes Angebot vor.";
+      }
+      if(answer.renew&&!state.offer&&!state.freeAgent){
+        actionsBeforeInbox("talk-renew");
+        if(state.offer)e.result.reaction+=" Der Verein hat dir ein Angebot vorgelegt.";
+      }
+      for(const [key,dest,label] of [["contract","contract","Vertragsangebot prüfen"],["sponsors","sponsors","Sponsoren ansehen"],["medical","medical","Medizinische Optionen"],["interview","press","Interview ansehen"]]){
+        if(answer[key])e.result.destination={page:dest,label};
+      }
+      if(answer.renew&&state.offer)e.result.destination={page:"contract",label:"Verlängerung ansehen"};
+      e.presented=true;
+      I.finish(state,m.id,"done",e.result.choice);m.result=e.result;
+      syncLifeSocial();persist();tab="inbox";
+      inboxReturnOnClose=true;inboxDialog.scrollTop=0;
+    }finally{inboxDepth--;}
+    render();
+  }
+  function performInbox(m,request){
+    if(!m||state.match||m.archived)return;
+    if(request==="finances"){inboxNavigate(m.id,()=>goLife("finance"));render();return;}
+    if(!I.open(m)||state.life.retired&&request!=="award")return;
+    const id=m.id,d=state.world.day,beforeMoney=state.money;
+    let result="",done=false;
+    inboxDepth++;
+    try{
+      if(request==="trainer"&&m.task==="trainer"){
+        const offer=inboxTrainer();
+        const renewal=offer&&!atAttributeCap(offer.skill)?staffTerms.renew(state,m.key):{error:"Dieses Attribut hat bereits das Maximum erreicht."};
+        done=!!renewal.next;result=renewal.error||"Verlängerung gebucht. Start am "+dateText(renewal.next.start)+".";
+      }else if(request==="waive"&&m.task==="trainer"){
+        if(staffTerms.waive(state,m.key)){I.finish(state,id,"declined","Das Paket läuft wie vereinbart aus.");result="Das Paket läuft wie vereinbart aus.";}
+      }else if(request==="trainers"&&m.task==="trainer"){
+        const offer=inboxTrainer();if(offer)staffFocus=String(offer.skill);
+        inboxNavigate(id,()=>actionsBeforeInbox("open-staff"));
+      }else if(request.startsWith("train-")&&m.task==="training"&&inboxSkills().some(s=>request==="train-"+s.id)){
+        actionsBeforeInbox(request);done=state.training;result=notice;
+      }else if(request==="physio"&&m.task==="physio"){
+        const booking=state.staff.physio,remaining=booking?.remaining;
+        if(!booking||m.id!=="physio:"+booking.uid+":"+remaining)return;
+        actionsBeforeInbox("staff-recover");done=(state.staff.physio?.remaining||0)<remaining;result=notice;
+      }else if(request==="recovery"&&m.task==="recovery"){
+        const before=state.energy;actionsBeforeInbox("rest");done=state.energy>before;result=notice;
+      }else if(request.startsWith("rehab-")&&m.task==="rehab"&&life.D.specialists.some(x=>x.id===request.slice(6))){
+        result=life.rehab(state,request.slice(6));done=state.life.rehabDay===d;
+      }else if(request==="ad"&&m.task==="ad"){
+        const x=m.key,deal=state.life.sponsors.find(o=>o.key===x.deal&&o.status==="active");
+        if(!deal||deal.nextPay!==x.period||deal.posts!==x.index||m.due<d)return;
+        const creative=m.key.recording?document.querySelector("#inbox-ad-creative")?.value:undefined;
+        result=life.F.publishAd(state,x.id,life.reporter(state),creative);done=deal.posts>x.index;
+      }else if(request==="sponsor-decline"&&m.task==="sponsor"){
+        I.finish(state,id,"declined","Du hast das Sponsorenangebot abgelehnt.");result="Angebot abgelehnt.";
+      }else if(request==="sponsor"&&m.task==="sponsor"&&inboxContext().sponsors.some(x=>x.id===m.key.id&&x.renew===m.key.renew)){
+        const response=life.F.signSponsor(state,m.key.id,overall(),life.reporter(state),m.key.renew);
+        done=!!response.ok;result=response.error||"Sponsorenvertrag abgeschlossen.";
+      }else if(request.startsWith("interview-")&&m.task==="interview"){
+        done=life.answerInterview(state,m.key,Number(request.slice(10)));result=done?"Interview veröffentlicht.":"Dieses Interview ist abgeschlossen.";
+      }else if(["offer-accept","offer-decline","offer-negotiate"].includes(request)&&m.task==="offer"){
+        const offer=inboxOffers().find(o=>offerKey(o)===m.key);
+        if(!offer||offer.expires<d)return;
+        if(request==="offer-decline"){
+          if(state.offer&&offerKey(state.offer)===m.key)actionsBeforeInbox("offer-decline");
+          else if(state.seasonBook)state.seasonBook.offers=state.seasonBook.offers.filter(o=>offerKey(o)!==m.key);
+          I.finish(state,id,"declined","Vertragsangebot abgelehnt.");result="Vertragsangebot abgelehnt.";
+        }else if(request==="offer-negotiate"){
+          state.offer=life.F.offer(state,{...offer},overall(),age());
+          inboxNavigate(id,()=>goLife("contract"));
+        }else{
+          state.offer=life.F.offer(state,{...offer},overall(),age());
+          actionsBeforeInbox("offer-accept");
+          done=!state.offer;
+          if(done&&state.seasonBook)state.seasonBook.offers=state.seasonBook.offers.filter(o=>offerKey(o)!==m.key);
+          result=done?"Vertrag unterschrieben.":notice;
+        }
+      }else if(request==="club-contract"&&m.task==="club-contract"){
+        if(!state.offer&&d>=state.nextTalk){actionsBeforeInbox("talk-renew");done=!!state.offer;result=done?"Der Verein hat dir ein Verlängerungsangebot geschickt.":"Der Verein möchte mit der Verlängerung noch abwarten.";}
+        tab="inbox";
+      }else if(request==="club-option"&&m.task==="club-contract"){
+        const before=state.contractEnd;actionsBeforeInbox("life-option");done=state.contractEnd>before;result=notice;
+      }else if(request==="contract-details"&&m.task==="club-contract"){
+        inboxNavigate(id,()=>goLife("contract"));
+      }else if(request==="fixture"&&m.task==="fixture"){
+        const fixture=inboxFixture();
+        if(fixture?.id!==m.key||state.energy<15||I.nextEvent(state)&&I.important.has(I.nextEvent(state).type))return;
+        inboxNavigate(id,()=>actionsBeforeInbox(fixture.action));
+        if(!state.match){returnToInbox(id,notice);result=notice;}
+      }else if(request.startsWith("team-")&&m.task==="team-session"&&inboxContext().teammates.length){
+        const person=document.querySelector("#inbox-player")?.value;
+        result=life.teamAction(state,request.slice(5),person);done=state.life.teamActionDay===d;
+      }else if(request==="award"&&m.task==="award"){
+        const award=state.life.awards[m.key];
+        if(!award)return;
+        inboxNavigate(id,()=>{goLife("awards");actionsBeforeInbox("life-"+(award.settled?"ceremony":"award")+"-"+encodeURIComponent(m.key));});
+        done=award.seen;result=done?"Die Preisverleihung wurde angesehen.":"Die Nominierungen stehen fest.";
+      }else return;
+      if(done){
+        I.finish(state,id,"done",result);
+        if(beforeMoney!==state.money&&m.task==="trainer")m.note=result+" Kontostand "+signedMoney(state.money)+".";
+      }else if(result)m.note=result;
+      syncLifeSocial();persist();
+      if(inboxId===id){tab="inbox";inboxReturnOnClose=true;}
+    }finally{inboxDepth--;}
+    render();
+  }
+  const actionsBeforeInbox=actions,renderBeforeInbox=render;
+  actions=function(action){
+    if(inboxDepth||screen!=="game"||state.match&&action!=="leave")return actionsBeforeInbox(action);
+    if(action.startsWith("inbox-")){
+      const a=action.slice(6),m=inboxItem();
+      if(a.startsWith("open-"))return inboxEnter(decodeURIComponent(a.slice(5)));
+      if(a.startsWith("category-")){inboxControls.category=a.slice(9)==="all"?"":a.slice(9);inboxControls.limit=30;}
+      else if(a.startsWith("filter-")){inboxControls.filter=a.slice(7);inboxControls.limit=30;}
+      else if(/^sort-(new|urgent|old)$/.test(a)){inboxControls.sort=a.slice(5);inboxControls.limit=30;}
+      else if(a==="read-all")I.markAll(state);
+      else if(a==="more")inboxControls.limit+=30;
+      else if(a==="close")return shutInbox();
+      else if(a==="return"){const id=I.state(state).returnId;if(id)returnToInbox(id);}
+      else if(a.startsWith("archive-")){
+        const id=decodeURIComponent(a.slice(8)),row=I.state(state).items[id];
+        if(row&&I.archive(state,id,!row.archived))inboxId="";
+      }else if(a.startsWith("unread-")){
+        const id=decodeURIComponent(a.slice(7));I.mark(state,id,false);inboxId="";
+      }else if(a.startsWith("choice-")){
+        inboxChoice=Number(a.slice(7));render();
+        inboxDialog.querySelector('[data-action="inbox-choice-'+inboxChoice+'"]')?.focus({preventScroll:true});return;
+      }else if(a==="confirm")return chooseEvent(m);
+      else if(a==="event-next"){
+        const next=inboxEvent(m)?.result?.destination||m?.result?.destination;if(!next)return;
+        inboxNavigate(m.id,()=>goLife(next.page));
+      }else if(a.startsWith("run-"))return performInbox(m,a.slice(4));
+      else return;
+      persist();render();return;
+    }
+    if(action.startsWith("life-event-")){
+      const id=decodeURIComponent(action.slice("life-event-".length).split("~")[0]);
+      const event=state.life.events.find(x=>x.id===id);
+      if(!event)return;
+      const item=I.eventEntry(state,event,life.D,inboxContext());
+      if(item){I.put(state,item);return inboxEnter(item.id);}
+    }
+    if(action==="life-open-events"){tab="inbox";inboxControls.category="event";inboxControls.filter="all";render();return;}
+    const link=I.state(state).returnId,beforeMatch=state.match,offer=state.offer&&offerKey(state.offer);
+    const startsTime=/^(play|play-comp|calendar-next|next-season|trial)$/.test(action);
+    const e=startsTime&&!beforeMatch&&I.nextEvent(state);
+    if(e&&I.important.has(e.type)){render();return;}
+    const trace=action==="staff-recover"?state.staff.physio?.uid:action==="rest"?state.energy:null;
+    const rehabBefore=state.life.rehabDay,activityBefore=state.life.teamActionDay;
+    const sponsor=action.startsWith("life-sponsor-")?Number(action.split("-")[2]):null;
+    const oldSponsor=sponsor===null?null:state.life.sponsors.findLast(x=>x.id===sponsor)?.key;
+    const morningTrainer=action.startsWith("hire-staff-")?inboxTrainer():null;
+    const seasonOffer=/^seasonoffer-(accept|decline)-/.test(action)?validOffers().find(o=>o.id===Number(action.split("-").at(-1))):null;
+    let outcome;
+    inboxDepth++;
+    try{
+      outcome=actionsBeforeInbox(action);
+      if(screen==="game"){
+        const box=I.state(state);
+        if(offer&&!state.offer&&["offer-accept","offer-decline"].includes(action))I.finish(state,"offer:"+offer,action==="offer-accept"?"done":"declined",action==="offer-accept"?"Vertrag unterschrieben.":"Angebot abgelehnt.");
+        if(action==="staff-recover"&&trace){
+          const previous=box.active.find(id=>id.startsWith("physio:"+trace+":"));
+          if(previous&&previous!=="physio:"+trace+":"+state.staff.physio?.remaining)I.finish(state,previous,"done",notice);
+        }
+        if(action==="rest"&&state.energy>trace)I.finish(state,"recovery:"+state.world.day,"done",notice);
+        if(action.startsWith("life-rehab-")&&state.life.rehabDay!==rehabBefore)
+          for(const id of box.active.filter(x=>x.startsWith("rehab:")))I.finish(state,id,"done",notice);
+        if(action.startsWith("life-team-")&&state.life.teamActionDay!==activityBefore)
+          I.finish(state,"team-session:"+state.world.day,"done",notice);
+        if(sponsor!==null&&state.life.sponsors.findLast(x=>x.id===sponsor)?.key!==oldSponsor)
+          for(const id of box.active.filter(x=>x.startsWith("sponsor-offer:"+sponsor+":")))I.finish(state,id,"done",notice);
+        if(morningTrainer&&state.staff.trainer?.tier===morningTrainer.tier&&state.staff.trainer?.skill===morningTrainer.skill&&state.staff.trainer.uid!==morningTrainer.uid)
+          I.finish(state,"trainer:"+morningTrainer.uid,"done","Personal Trainer erneut gebucht.");
+        if(seasonOffer&&!validOffers().some(o=>offerKey(o)===offerKey(seasonOffer)))
+          I.finish(state,"offer:"+offerKey(seasonOffer),action.startsWith("seasonoffer-accept-")?"done":"declined",notice);
+        if(link&&beforeMatch&&!state.match&&action==="leave"){
+          I.finish(state,link,"done","Der Spieltag wurde abgeschlossen.");returnToInbox(link);
+        }else if(link&&["offer-accept","offer-decline","staff-back"].includes(action)&&!state.match){
+          if(["offer-accept","offer-decline"].includes(action))I.finish(state,link,action==="offer-accept"?"done":"declined",notice);
+          returnToInbox(link);
+        }
+      }
+    }finally{inboxDepth--;}
+    render();return outcome;
+  };
+  render=function(){
+    if(inboxDepth)return;
+    if(screen==="game"&&inboxCareer!==state.life){
+      inboxCareer=state.life;inboxId="";inboxChoice=-1;fixtureCache=null;
+      Object.assign(inboxControls,{filter:"all",category:"",query:"",sort:"new",limit:30});
+    }
+    if(screen==="game"&&!state.match&&inboxSync())persist();
+    renderBeforeInbox();
+    const inInbox=screen==="game"&&!state.match&&tab==="inbox";
+    document.body.classList.toggle("inbox-screen",inInbox);
+    if(inInbox)main.innerHTML=inboxUI.listing(state,inboxControls);
+    if(screen==="game"&&!state.match&&!inInbox&&I.state(state).returnId){
+      main.insertAdjacentHTML("afterbegin",`<div class="inbox-return-bar">${inboxUI.bt("Zurück zum Posteingang","inbox-return","inbox-secondary")}</div>`);
+    }
+    drawInboxDialog();
+  };
+  document.addEventListener("input",e=>{
+    if(e.target.id!=="inbox-search"||screen!=="game")return;
+    inboxControls.query=e.target.value;inboxControls.limit=30;
+    document.querySelector("#inbox-messages").innerHTML=inboxUI.rows(I.list(state,inboxControls),state.world.day,inboxControls.limit);
+  });
+  inboxDialog.addEventListener("cancel",e=>{e.preventDefault();shutInbox();});
+  window.STARTELF_RELEASE="3.1.0";
+  window.STARTELF_UPDATE_CONTEXT=()=>({busy:inboxDialog.open||screen==="creator"||(screen==="game"&&!!state.match&&(!state.match.done||state.match.finalResult?.won&&!state.match.finalCelebrationSeen)),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=async()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;
     return screen==="game"?persist():true;
