@@ -20,26 +20,36 @@ globalThis.StartelfMatchCamera=(()=>{
   }
 
   function frame(width,height,ball,players,goal,bar,inset=0){
-    const close=height>width*1.14&&ball.y>4&&ball.y<33&&Math.abs(ball.x)<23;
-    const pitch=.57+clamp(ball.y/90,0,.8)*.39;
-    const sin=Math.sin(pitch),cos=Math.cos(pitch),yaw=(ball.x<-12?1:-1)*(close?.19:.075);
+    const close=ball.y<29&&Math.abs(ball.x)<26;
+    const pitch=(close?1.00:.88)+(height>width*1.14?.045:0);
+    const sin=Math.sin(pitch),cos=Math.cos(pitch);
+    // View the play diagonally from the near side and keep the goal ahead.
+    const yaw=(ball.x<-12?1:-1)*(close?.37:.25);
     const side=Math.sin(yaw),forward=Math.cos(yaw);
-    const y=clamp(ball.y+2,9,78),x=ball.x*.68;
-    const teammates=players.filter(p=>p.team!=="away");
-    const distance=Math.max((close?14:21)+y*.53,...teammates.map(p=>8+((p.y-y)*forward-(p.x-x)*side)*cos));
+    const y=clamp(ball.y+2,7,82),x=ball.x*.74;
+    const subjects=players.filter(p=>p.team!=="away"||Math.hypot(p.x-ball.x,p.y-ball.y)<22);
+    const distance=Math.max((close?15:23)+y*.55,...subjects.map(p=>9+((p.y-y)*forward-(p.x-x)*side)*cos));
     const v={eyeX:x-side*distance*cos,eyeY:y+forward*distance*cos,eyeZ:distance*sin,
       sin,cos,yaw,side,forward,focal:1,cx:0,cy:0};
-    const goalPoints=[{x:-goal,y:0,z:bar},{x:goal,y:0,z:bar}];
-    const points=[...goalPoints,...teammates.map(p=>({x:p.x,y:p.y,z:1.75})),{x:ball.x,y:ball.y+2.6}];
+    const goalPoints=[{x:-goal,y:0,z:bar},{x:goal,y:0,z:bar},{x:0,y:0,z:0}];
+    const points=[...goalPoints,...subjects.flatMap(p=>[{x:p.x,y:p.y,z:1.9},p]),ball];
     const projected=points.map(p=>project(v,p.x,p.y,p.z||0));
     const minX=Math.min(...projected.map(p=>p.x)),maxX=Math.max(...projected.map(p=>p.x));
     const minY=Math.min(...projected.map(p=>p.y)),maxY=Math.max(...projected.map(p=>p.y));
-    const top=Math.max(inset+48,height*(close?.15:.19)),floor=height*.84;
-    v.focal=Math.max(1,Math.min(width*1.90,height*1.23,(width-34)/Math.max(.2,maxX-minX),
-      (floor-top)/Math.max(.12,maxY-minY)));
-    v.cx=clamp(width*.5-(minX+maxX)*v.focal*.5,17-minX*v.focal,width-17-maxX*v.focal);
-    const goalBase=project(v,0,0);
-    v.cy=clamp(height*(close?.22:.27)-goalBase.y,top-minY*v.focal,floor-maxY*v.focal);
+    const margin=clamp(width*.06,15,28);
+    const top=Math.max(inset+12,height*.18),floor=height*.88;
+    const groundBall=project(v,ball.x,ball.y).y;
+    const roomBelowBall=close?(floor-height*.48)/Math.max(.075,maxY-groundBall):Infinity;
+    v.focal=Math.max(1,Math.min(width*1.95,height*1.45,(width-2*margin)/Math.max(.09,maxX-minX),
+      (floor-top)/Math.max(.13,maxY-minY),roomBelowBall));
+
+    // Compose around the ball, subject to keeping the goal and passing options in view.
+    const atBall=project(v,ball.x,ball.y);
+    const centerX=(minX+maxX)*v.focal*.5;
+    v.cx=clamp(width*.50-(atBall.x*.38+centerX*.62),margin-minX*v.focal,width-margin-maxX*v.focal);
+    const ballAnchor=height*(close?.59:.65);
+    const sceneAnchor=(top+floor-(minY+maxY)*v.focal)*.5;
+    v.cy=clamp((ballAnchor-atBall.y)*.86+sceneAnchor*.14,top-minY*v.focal,floor-maxY*v.focal);
     return v;
   }
 

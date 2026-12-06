@@ -62,3 +62,22 @@ test("the pass target uses the same projected position as its on-screen player",
   assert.equal(pass.target,1);
   assert.equal(pass.p,direction.p);
 });
+
+test("close rebounds keep the ball and passing options in the playable center",()=>{
+  for(const [w,h,header] of [[320,553,108],[393,760,112],[660,610,72]]){
+    for(const x of [-16,0,16]){
+      const b={x,y:8.5};
+      const close=[
+        {id:0,team:"home",x,y:10},{id:1,team:"home",x:x-10,y:11},
+        {id:2,team:"home",x:x+8,y:20},{id:10,team:"away",x:x+3,y:6},
+      ];
+      const v=C.frame(w,h,b,close,7.6,2.65,header);
+      const touch=C.project(v,b.x,b.y);
+      assert(touch.y>h*.45&&touch.y<h*.74);
+      for(const player of close){
+        const body=C.project(v,player.x,player.y,1.9);
+        assert(body.x>10&&body.x<w-10&&body.y>header&&body.y<h*.90);
+      }
+    }
+  }
+});

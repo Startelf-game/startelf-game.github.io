@@ -117,5 +117,26 @@ globalThis.StartelfScenes=(()=>{
     };
     return table[action]?.[category==="finish"?0:category==="defense"?2:1]??0;
   }
-  return {actual,descriptor,weights,chooseSlots,points};
+  function spread(players,keeper,kind){
+    const crowd=[...players,keeper];
+    const fixed=p=>p.id===0||p.keeper||(kind==="free"&&p.id>=10&&p.id<=12);
+    // Create space between players on the pitch while preserving the penalty
+    // setup and the three defenders in a free-kick wall.
+    for(let round=0;round<7;round++)for(let i=0;i<crowd.length;i++)for(let j=i+1;j<crowd.length;j++){
+      const a=crowd[i],b=crowd[j];
+      if(fixed(a)&&fixed(b))continue;
+      let dx=b.x-a.x,dy=b.y-a.y;
+      if(Math.abs(dx)+Math.abs(dy)<.001)dx=(i+j)%2?.01:-.01;
+      const lateral=a.id===0||b.id===0?2.45:2.0,depth=kind==="corner"?2.9:3.35;
+      const gap=Math.hypot(dx/lateral,dy/depth);
+      if(gap>=1)continue;
+      const move=(1-gap)/gap/(fixed(a)||fixed(b)?1:2);
+      const minY=kind==="penalty"?21:2.4;
+      if(!fixed(a)){a.x=clamp(a.x-dx*move,-32,32);a.y=clamp(a.y-dy*move,minY,85);}
+      if(!fixed(b)){b.x=clamp(b.x+dx*move,-32,32);b.y=clamp(b.y+dy*move,minY,85);}
+    }
+    for(const p of players){p.sx=p.x;p.sy=p.y;}
+  }
+
+  return {actual,descriptor,weights,chooseSlots,points,spread};
 })();

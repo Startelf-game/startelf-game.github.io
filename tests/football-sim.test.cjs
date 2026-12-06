@@ -106,3 +106,19 @@ test("ice-cold form and weak finishing yield fewer goals than an in-form striker
   assert.ok(run(82,65)>ordinary*1.19);
   assert.ok(run(18,65)<ordinary*.85);
 });
+
+test("starting positions make room around the ball without moving the keeper or free-kick wall",()=>{
+  const move=globalThis.StartelfScenes.spread;
+  const carrier={id:0,x:0,y:18};
+  const keeper={id:99,keeper:true,x:0,y:2};
+  const wall=[{id:10,x:-1.24,y:9},{id:11,x:0,y:9},{id:12,x:1.24,y:9}];
+  const runners=[{id:1,x:0,y:18},{id:2,x:0,y:18},{id:13,x:0,y:18}];
+  move([carrier,...wall,...runners],keeper,"free");
+  assert.deepEqual([carrier.x,carrier.y],[0,18]);
+  assert.deepEqual(wall.map(p=>[p.x,p.y]),[[-1.24,9],[0,9],[1.24,9]]);
+  assert.deepEqual([keeper.x,keeper.y],[0,2]);
+  for(const player of runners){
+    assert(Math.hypot(player.x/2.45,(player.y-18)/3.35)>.95);
+    assert.deepEqual([player.sx,player.sy],[player.x,player.y]);
+  }
+});

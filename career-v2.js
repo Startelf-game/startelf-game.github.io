@@ -2072,7 +2072,7 @@
     document.querySelector("#inbox-messages").innerHTML=inboxUI.rows(I.list(state,inboxControls),state.world.day,inboxControls.limit);
   });
   inboxDialog.addEventListener("cancel",e=>{e.preventDefault();shutInbox();});
-  window.STARTELF_RELEASE="3.6.0";
+  window.STARTELF_RELEASE="3.7.0";
   window.STARTELF_UPDATE_CONTEXT=()=>({busy:inboxDialog.open||screen==="creator"||(screen==="game"&&!!state.match&&(!state.match.done||state.match.finalResult?.won&&!state.match.finalCelebrationSeen)),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=async()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;

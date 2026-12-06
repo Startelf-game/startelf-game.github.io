@@ -37,30 +37,31 @@ globalThis.StartelfMatchRender=(()=>{
     return {width,codes};
   }
   async function loadAthletes(){
-    const response=await fetch("./match-art/athletes-hd.json");
+    const response=await fetch("./match-art/athletes-detail.json");
     if(!response.ok)throw Error("athlete map");
     const data=await response.json(),pages=[];
-    // Load the standing and walking poses first so the opening view can paint.
+    // Load the standing and ready poses first. Decode other sheets in turn
+    // to keep peak memory down on phones.
     pages[0]=await decodePage(data.pages[0]);
     layout=data;atlas=pages;
-    await Promise.all(data.pages.slice(1).map(async (file,i)=>{pages[i+1]=await decodePage(file);}));
+    for(let i=1;i<data.pages.length;i++)pages[i]=await decodePage(data.pages[i]);
   }
   loadAthletes().catch(()=>{});
   const rgb=color=>/^#[0-9a-f]{6}$/i.test(color)?[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)):[220,225,222];
   function palette(kit,p,mode){
     const dark=rgb(kit.primary).reduce((a,b)=>a+b,0)<255;
-    const hair=p.hairstyle==="glatze"?p.skin:p.hair||["#261a13","#62452b","#312c27","#96734e"][p.id%4];
-    const colors=[kit.primary,kit.shorts,kit.socks,p.skin,hair,["#1b2527","#b1bbbf","#802523","#08969a"][p.id%4],kit.secondary,"#f0f3f5"];
+    const hair=p.hairstyle==="glatze"?p.skin:p.hair||["#221a17","#4c352a","#292725","#786244"][p.id%4];
+    const colors=[kit.primary,kit.shorts,kit.socks,p.skin,hair,["#1b2527","#b1bbbf","#802523","#08969a"][p.id%4],kit.secondary,"#e7ebed","#15202a"];
     const key=colors.join("|")+String(kit.pattern)+mode;
     if(!palettes.has(key)){
       const snow=mode==="cold",night=mode==="night";
-      const tint=snow?[.92,.98,1.08]:night?[.82,.91,1.04]:[1.04,1.02,.96];
+      const tint=snow?[.95,.99,1.04]:night?[.92,.97,1.03]:[1.04,1.02,.97];
       const values=colors.map(rgb);
-      const table=Array.from({length:10},(_,i)=>new Uint8ClampedArray(768));
-      for(let i=1;i<=9;i++){
-        const color=i===9?values[6]:values[i-1];
+      const table=Array.from({length:11},()=>new Uint8ClampedArray(768));
+      for(let i=1;i<=10;i++){
+        const color=i===10?values[6]:values[i-1];
         for(let l=0;l<256;l++)for(let k=0;k<3;k++){
-          table[i][l*3+k]=color[k]*(.39+.65*l/255)*tint[k]+Math.max(0,l-148)*((i===1&&dark)?.30:.20);
+          table[i][l*3+k]=color[k]*(.25+.84*l/255)*tint[k]+Math.max(0,l-143)*((i===1&&dark)?.34:i===4?.26:.20);
         }
       }
       if(palettes.size>=96)palettes.delete(palettes.keys().next().value);
@@ -82,7 +83,7 @@ globalThis.StartelfMatchRender=(()=>{
       const code=codes[(y0+y)*atlasWidth+x0+x];
       if(!code)continue;
       const i=(y*width+x)*4,material=(code>>8)&15;
-      const table=palette.table[material===1&&palette.stripe&&(code&4096)?9:material];
+      const table=palette.table[material===1&&palette.stripe&&(code&4096)?10:material];
       if(!table)continue;
       const a=(code&255)*3;
       output[i]=table[a];output[i+1]=table[a+1];output[i+2]=table[a+2];
@@ -154,7 +155,7 @@ globalThis.StartelfMatchRender=(()=>{
 
   function field(c,s,env,w,h){
     const {view:v,weather,preset}=s,camera=v.camera;
-    const edge=Math.max(0,Math.min(pos(-40,-4,v).y,pos(40,-4,v).y)-5),tile=texture(preset);
+    const edge=v.rail,tile=texture(preset);
     c.fillStyle="#446c32";c.fillRect(0,edge,w,h-edge);
     if(tile)turf(c,v,w,h,edge,tile,preset);
     const tone=env.season===2?"#7e623836":env.season===1?"#c5ab5527":"#7892450d";
@@ -194,24 +195,33 @@ globalThis.StartelfMatchRender=(()=>{
   }
 
   function markings(c,v,near){
-    const point=(x,y)=>pos(x,y,v);
+    function stroke(points,scale){
+      c.beginPath();
+      let previous=null;
+      for(const q of points){
+        if(!q||q.depth<.5){previous=null;continue;}
+        if(previous)c.lineTo(q.x,q.y);
+        else c.moveTo(q.x,q.y);
+        previous=q;
+      }
+      c.lineJoin="round";c.lineCap="butt";
+      c.strokeStyle="#263b2b58";c.lineWidth=clamp(scale*.185,.9,3.8)+.8;c.stroke();
+      c.strokeStyle="#edf5e6ee";c.lineWidth-=.8;c.stroke();
+    }
     function segment(x,y,u,t){
       if(y>near&&t>near)return;
       if(y>near){x=mix(u,x,(near-t)/(y-t));y=near;}
       if(t>near){u=mix(x,u,(near-y)/(t-y));t=near;}
-      const a=point(x,y),b=point(u,t);
-      c.lineCap="round";
-      c.strokeStyle="#263b2b91";c.lineWidth=clamp((a.scale+b.scale)*.11,.8,4.7)+1.2;
-      c.beginPath();line(c,a.x,a.y,b.x,b.y);c.stroke();
-      c.strokeStyle="#eff8e8ed";c.lineWidth-=1.1;c.stroke();
+      const a=pos(x,y,v),b=pos(u,t,v);
+      stroke([a,b],(a.scale+b.scale)*.5);
     }
     function arc(x,y,r,from,to){
       if(y-r>near)return;
-      let a=from;
-      for(let i=1;i<=38;i++){
-        const b=mix(from,to,i/38);
-        segment(x+Math.cos(a)*r,y+Math.sin(a)*r,x+Math.cos(b)*r,y+Math.sin(b)*r);a=b;
-      }
+      const points=Array.from({length:57},(_,i)=>{
+        const angle=mix(from,to,i/56),groundY=y+Math.sin(angle)*r;
+        return groundY>near?null:pos(x+Math.cos(angle)*r,groundY,v);
+      });
+      stroke(points,pos(x,Math.min(y,near),v).scale);
     }
     segment(-33.8,0,33.8,0);segment(-33.8,90,33.8,90);
     for(const side of [-1,1]){
@@ -224,8 +234,8 @@ globalThis.StartelfMatchRender=(()=>{
     segment(-33.8,45,33.8,45);arc(0,45,9.15,0,tau);
     for(const y of [11,45]){
       if(y>near)continue;
-      const q=point(0,y);
-      ellipse(c,q.x,q.y,q.scale*.15,q.scale*.10,"#eff8e8");
+      const q=pos(0,y,v);
+      ellipse(c,q.x,q.y,q.scale*.15,q.scale*.115,"#eff8e8");
     }
   }
 
@@ -237,7 +247,7 @@ globalThis.StartelfMatchRender=(()=>{
     c.drawImage(bitmap,(bitmap.naturalWidth-width)/2,top,width,Math.min(height,bitmap.naturalHeight),x,y,w,h);
   }
   function staticStands(c,s,env,w){
-    const {view:v,weather}=s,h=Math.max(22,pos(0,-3.3,v).y),local=env.stadium==="local",medium=env.stadium==="medium";
+    const {view:v,weather}=s,h=v.rail-12,local=env.stadium==="local",medium=env.stadium==="medium";
     c.fillStyle=gradient(c,0,0,0,h,[[0,weather.dusk>.28?"#666054":"#162b40"],[.7,"#324b52"],[1,"#0b1720"]]);c.fillRect(0,0,w,h+1);
     if(local){
       polygon(c,[[0,h*.48],[w*.16,h*.19],[w*.33,h*.44],[w*.50,h*.11],[w*.64,h*.45],[w*.83,h*.31],[w,h*.53],[w,h],[0,h]],weather.cover>.1?"#a8b7b7":"#425552");
@@ -277,7 +287,7 @@ globalThis.StartelfMatchRender=(()=>{
     c.fillStyle="#536163";c.fillRect(0,h,w,1.6);
   }
   function stadiumLive(c,s,env,w,time){
-    const {view:v,weather,preset,kits}=s,y=pos(0,-3.3,v).y,edge=pos(0,-1.7,v).y;
+    const {view:v,weather,preset,kits}=s,y=v.rail-12,edge=v.rail;
     const local=env.stadium==="local",strong=env.major||env.derby;
     c.save();
     const rng=E.random(env.seed^20533);
@@ -386,7 +396,9 @@ globalThis.StartelfMatchRender=(()=>{
     if(p.kick>0)return ["kick",.46+clamp(1-p.kick/.25,0,.99)*.53];
     if(p.receive>0&&mo?.type==="think")return ["receive",clamp(mo.time/.25,0,.99)];
     if(mo?.type==="dribble"&&mo.id===p.id)return ["dribble",p.walk/tau];
-    if(!mo)return ["idle",now*.51+p.id*.122];
+    if(!mo&&(s.owner===p.id||p.team==="away"&&Math.hypot(s.b.x-p.x,s.b.y-p.y)<9))return ["ready",now*.62+p.id*.29];
+    if(!mo&&p.speed>.16)return ["walk",p.walk/tau];
+    if(!mo)return ["idle",now*.49+p.id*.233];
     if(p.speed>3.7)return ["run",p.walk/tau];
     if(p.speed>.16)return ["walk",p.walk/tau];
     return ["idle",now*.51+p.id*.122];
@@ -406,10 +418,9 @@ globalThis.StartelfMatchRender=(()=>{
     const {view:v,weather,preset}=s;
     const pt=pos(p.x,p.y,v),physical=(p.height??177)/177;
     if(pt.depth<=1)return;
-    const perspective=clamp(pt.scale/v.nearScale,.52,1.20);
-    const scale=clamp(pt.scale*(.057+.058*perspective),.25,2.05)*physical;
-    const figureW=80*scale,figureH=figureW*.98;
-    p.figureHeight=figureH*.63;
+    const height=clamp(pt.scale*2.85*physical,17,Math.min(83,v.width*.17));
+    const figureH=height/.55,figureW=figureH*.93;
+    p.figureHeight=height;
     if(!atlas||!layout){
       ellipse(c,pt.x,pt.y-p.figureHeight*.45,figureW*.12,figureH*.205,kit.primary);
       ellipse(c,pt.x,pt.y-p.figureHeight*.83,figureW*.064,figureH*.073,p.skin);
@@ -418,7 +429,8 @@ globalThis.StartelfMatchRender=(()=>{
     const roll=pose(p,s,now),definition=layout.poses[roll[0]];
     const progress=((roll[1]%1)+1)%1;
     const index=Math.min(definition[1]-1,Math.floor(progress*definition[1]));
-    const direction=Math.round((p.angle+Math.PI/2-v.camera.yaw)*layout.directions/tau+layout.directions)%layout.directions;
+    const facing=p.angle+Math.PI/2-v.camera.yaw;
+    const direction=Math.round(facing*layout.directions/tau+layout.directions)%layout.directions;
     let frame=(definition[0]+index)*layout.directions+direction;
     if(!atlas[layout.frames[frame][0]])frame=layout.poses[p.keeper?"keeper":"idle"][0]*layout.directions+direction;
     const region=layout.frames[frame];
@@ -430,12 +442,12 @@ globalThis.StartelfMatchRender=(()=>{
     const sx=width/layout.size,sy=figureH/layout.size;
     c.drawImage(person,pt.x-width*.5+left*sx,pt.y-figureH*.8125+top*sy,cropW*sx,cropH*sy);
     if(p.captain){c.fillStyle="#ffc85b";c.fillRect(pt.x-width*.16,pt.y-figureH*.39,width*.065,Math.max(1,figureH*.037));}
-    if(p.number&&p.figureHeight>13&&(p.id===0||preset.body>1)&&Math.abs(direction-layout.directions/2)>1){
-      c.font="800 "+Math.max(3,figureH*.12)+"px system-ui";
+    if(p.number&&p.figureHeight>23&&Math.cos(facing)>.43){
+      c.font="800 "+Math.max(4,figureH*.099)+"px system-ui";
       c.textAlign="center";c.textBaseline="middle";
       const dark=rgb(kit.primary).reduce((a,b)=>a+b,0)<360;
-      c.fillStyle=dark?"#e9edf0ee":"#16201bee";
-      c.fillText(p.number,pt.x,pt.y-figureH*.425);
+      c.fillStyle=dark?"#ecf2f6":"#13212a";
+      c.fillText(p.number,pt.x+figureW*.051*Math.sin(facing),pt.y-figureH*.385);
     }
     if(weather.cold&&!s.quiet&&Math.sin(now*1.6+p.id)>.71){
       const r=figureW*.10;
@@ -454,12 +466,12 @@ globalThis.StartelfMatchRender=(()=>{
     for(const p of players){
       const q=pos(p.x,p.y,v),u=q.scale;
       if(q.depth<1)continue;
-      const shift=u*(1.65+weather.dusk*1.75+weather.night*.85);
-      if(preset.body>0){
-        const g=gradient(c,q.x,q.y,q.x+shift*2.15,q.y+shift*.9,[[0,"#10281481"],[1,"#11231700"]]);
-        polygon(c,[[q.x-u*.28,q.y],[q.x+u*.29,q.y-u*.18],[q.x+shift*2.1,q.y+shift*.84],[q.x+shift*1.62,q.y+shift*.97]],g);
+      const tip=pos(p.x+1.6+weather.dusk*1.42,p.y+2.6+weather.night*.72,v);
+      if(preset.body>0&&tip.depth>.5){
+        const g=gradient(c,q.x,q.y,tip.x,tip.y,[[0,"#0b211787"],[.58,"#10251d43"],[1,"#11231700"]]);
+        polygon(c,[[q.x-u*.18,q.y],[q.x+u*.24,q.y-u*.15],[tip.x+u*.33,tip.y-u*.06],[tip.x-u*.42,tip.y+u*.12]],g);
       }
-      ellipse(c,q.x+.45,q.y+.7,u*.64,u*.30,"#10241980");
+      ellipse(c,q.x+.45,q.y+.7,u*.43,u*.29,"#10241991");
       if(weather.night>.55&&preset.body>=2)ellipse(c,q.x-u*.57,q.y-u*.21,u*.94,u*.22,"#10211f29",.44);
     }
   }
@@ -499,7 +511,7 @@ globalThis.StartelfMatchRender=(()=>{
   function football(c,s,now){
     const {view:v,b,weather}=s,q=pos(b.x,b.y,v,b.z+.13);
     if(q.depth<1)return;
-    const ground=pos(b.x,b.y,v),radius=clamp(q.scale*.62,4.2,11.6);
+    const ground=pos(b.x,b.y,v),radius=clamp(q.scale*.48,4.5,8.5);
     const img=balls[weather.winterBall?1:0];
     const state=s.ballTrail??={x:b.x,y:b.y,spin:0};
     const moved=Math.hypot(state.x-b.x,state.y-b.y);
@@ -534,8 +546,9 @@ globalThis.StartelfMatchRender=(()=>{
       c.fillRect(0,v.oy-15,w,63);
     }
     if(weather.fog>.08){
-      c.fillStyle=gradient(c,0,0,0,v.oy+h*.31,[[0,"rgba(195,215,229,"+weather.fog*.29+")"],[.46,"rgba(207,222,230,"+weather.fog*.12+")"],[1,"#cfe0ef00"]]);
-      c.fillRect(0,0,w,v.oy+h*.31);
+      const depth=v.rail+h*.20;
+      c.fillStyle=gradient(c,0,0,0,depth,[[0,"rgba(195,215,229,"+weather.fog*.21+")"],[.50,"rgba(207,222,230,"+weather.fog*.09+")"],[1,"#cfe0ef00"]]);
+      c.fillRect(0,0,w,depth);
     }
     const samples=s.particles;
     if(weather.rain>.025){
@@ -593,14 +606,14 @@ globalThis.StartelfMatchRender=(()=>{
     c.imageSmoothingQuality="high";
     stadiumLive(c,s,env,w,now);
     flags(c,s,now);
-    const roster=[...s.players,s.gk].sort((a,b)=>a.y-b.y);
+    const roster=[...s.players,s.gk].sort((a,b)=>pos(b.x,b.y,v).depth-pos(a.x,a.y,v).depth);
     shadows(c,s,roster);surfaceTraces(c,s,roster,now);
     goal(c,s,geom,now);
     guides?.(c,s);
     for(const p of roster){
       const marked=p.id===0||p.id===s.passTarget||p.id===s.motion?.passTarget;
       const q=pos(p.x,p.y,v);
-      if(marked&&q.depth>1)ring(c,q.x,q.y,clamp(q.scale*.92,4,19),now,p.id===0?"#d9ff55":"#80dcff",p.id===0,s.quiet);
+      if(marked&&q.depth>1)ring(c,q.x,q.y,clamp(q.scale*.81,4,15),now,p.id===0?"#d9ff55":"#80dcff",p.id===0,s.quiet);
       model(c,p,s,p.keeper?s.kits[2]:p.team==="home"?s.kits[0]:s.kits[1],now,marked);
     }
     football(c,s,now);

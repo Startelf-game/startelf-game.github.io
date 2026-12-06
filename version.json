@@ -1,9 +1,9 @@
 {
-  "version": "3.6.0",
-  "name": "Stadionperspektive und direkte Ballsteuerung",
+  "version": "3.7.0",
+  "name": "Klarer Blick aufs Spiel",
   "notes": [
-    "Schlüsselszenen zeigen das Stadion aus einer tieferen Perspektive. Rasen, Spielfeldlinien, Spieler und Ball skalieren mit der Entfernung.",
-    "Ziehe den Ball in Richtung des Ziels und lasse los. Die Länge der Bewegung bestimmt die Stärke von Pässen und Schüssen.",
-    "Ein Zielpfeil und die Stärkeanzeige helfen beim Ausrichten. Du kannst einen Mitspieler auch als Passziel antippen."
+    "Eine höhere, schräge Kamera hält den Ball, das Tor und die Passoptionen im Bild. Nahe Schlüsselszenen bekommen mehr Raum.",
+    "Spieler haben detailliertere Trikots, Schuhe, Haut und Haare sowie natürlichere Haltungen.",
+    "Spielstand und Szeneninfos stehen gemeinsam oben. Der Rasen bleibt für Spieler, Ball und Zielpfeil frei."
   ]
 }

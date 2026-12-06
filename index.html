@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="de" data-startelf-build="3.6.0">
+<html lang="de" data-startelf-build="3.7.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1723">
-<link rel="stylesheet" href="./career-life.css?v=3.6.0">
-<link rel="stylesheet" href="./career-inbox.css?v=3.6.0">
+<link rel="stylesheet" href="./career-life.css?v=3.7.0">
+<link rel="stylesheet" href="./career-inbox.css?v=3.7.0">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/startelf-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -158,8 +158,8 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   background-size:5px 5px;background-repeat:no-repeat;
 }
 </style>
-<link rel="stylesheet" href="./career-shell.css?v=3.6.0">
-<link rel="stylesheet" href="./match-hd.css?v=3.6.0">
+<link rel="stylesheet" href="./career-shell.css?v=3.7.0">
+<link rel="stylesheet" href="./match-hd.css?v=3.7.0">
 </head>
 <body>
 <div class="shell">
@@ -179,21 +179,21 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   <button type="button" id="update-later" class="wide">Später</button>
  </section>
 </div>
-<script src="world-data.js?v=3.6.0"></script>
-<script src="world-data-extra.js?v=3.6.0"></script>
-<script src="rating-data.js?v=3.6.0"></script>
-<script src="football-sim.js?v=3.6.0"></script>
-<script src="performance-rating.js?v=3.6.0"></script>
-<script src="football-scenes.js?v=3.6.0"></script>
-<script src="career-people.js?v=3.6.0"></script>
-<script src="world-engine.js?v=3.6.0"></script>
-<script src="competitions.js?v=3.6.0"></script>
-<script src="career-storage.js?v=3.6.0"></script>
-<script src="match-environment.js?v=3.6.0"></script>
-<script src="match-camera.js?v=3.6.0"></script>
-<script src="match-pass.js?v=3.6.0"></script>
-<script src="match-audio.js?v=3.6.0"></script>
-<script src="match-render.js?v=3.6.0"></script>
+<script src="world-data.js?v=3.7.0"></script>
+<script src="world-data-extra.js?v=3.7.0"></script>
+<script src="rating-data.js?v=3.7.0"></script>
+<script src="football-sim.js?v=3.7.0"></script>
+<script src="performance-rating.js?v=3.7.0"></script>
+<script src="football-scenes.js?v=3.7.0"></script>
+<script src="career-people.js?v=3.7.0"></script>
+<script src="world-engine.js?v=3.7.0"></script>
+<script src="competitions.js?v=3.7.0"></script>
+<script src="career-storage.js?v=3.7.0"></script>
+<script src="match-environment.js?v=3.7.0"></script>
+<script src="match-camera.js?v=3.7.0"></script>
+<script src="match-pass.js?v=3.7.0"></script>
+<script src="match-audio.js?v=3.7.0"></script>
+<script src="match-render.js?v=3.7.0"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -515,21 +515,28 @@ function sceneView(m,a,b){
  return `<section class="match-stage" data-weather="${safe(weather.label)}" data-stadium="${env.stadium}">
  <div class="pitch-wrap">
  <canvas id="pitch" aria-label="Fußballfeld. Ziehe den Ball zum Ziel. Je länger du ziehst, desto stärker wird die Aktion. Tippe einen Mitspieler als Passziel an. Mit Pfeiltasten und Enter spielst du per Tastatur." tabindex="0"></canvas>
- <div class="match-hud-heading"><div class="match-wordmark"><strong aria-hidden="true">★</strong><span>STARTELF</span></div>
- <small>${safe(weather.label)} · ${env.temp} °C</small></div>
- <div class="field-info"><strong>${m.minute}′ · ${m.rating.toFixed(1)}</strong><span>${stage}</span></div>
- ${m.life?.title?`<span class="scene-importance">${safe(m.life.title)}</span>`:""}
- <div class="field-score">
-   <b data-side="home">${logoBadge(a,"field-crest",true)}<span class="field-team-name">${safe(a.name.toUpperCase())}</span><strong>${m.home}</strong></b>
-   <b data-side="away">${logoBadge(b,"field-crest",true)}<span class="field-team-name">${safe(b.name.toUpperCase())}</span><strong>${m.away}</strong></b>
- </div>
- <p class="match-selection" hidden id="match-selection" aria-live="polite"></p>
- <p class="match-gesture-hint" id="match-gesture-hint">Ball zum Ziel ziehen</p>
- <div class="match-power" id="match-power" hidden aria-hidden="true"><div><b></b><span></span></div><i></i></div>
+ <header class="match-hud">
+  <div class="match-hud-row">
+   <div class="match-wordmark"><strong aria-hidden="true">★</strong><span>STARTELF</span></div>
+   <div class="field-score" aria-label="Spielstand">
+    <b data-side="home" title="${safe(a.name)}">${logoBadge(a,"field-crest",true)}<span class="field-team-name">${safe(initials(a))}</span><strong aria-label="${safe(a.name)} ${m.home}">${m.home}</strong></b>
+    <b data-side="away" title="${safe(b.name)}"><strong aria-label="${safe(b.name)} ${m.away}">${m.away}</strong><span class="field-team-name">${safe(initials(b))}</span>${logoBadge(b,"field-crest",true)}</b>
+   </div>
+   <div class="field-info"><strong>${m.minute}′ · ${m.rating.toFixed(1)}</strong></div>
+  </div>
+  <div class="match-hud-meta"><span>${stage}${m.life?.title?" · "+safe(m.life.title):""}</span><small>${safe(weather.label)} · ${env.temp} °C</small></div>
+ </header>
  <p class="scene-celebration" hidden id="scene-celebration" aria-live="polite"></p>
  <div class="scene-loading" id="scene-loading" role="status">Stadion wird geladen …</div>
  </div>
- <div class="scene-actions">${button("Dribbeln","act-dribble")}${button("Schuss","act-shot")}${button("Pass","act-pass")}</div></section>`;
+ <footer class="match-controls">
+  <div class="match-feedback">
+   <p class="match-gesture-hint" id="match-gesture-hint">Ball zum Ziel ziehen</p>
+   <p class="match-selection" hidden id="match-selection" aria-live="polite"></p>
+   <div class="match-power" id="match-power" hidden aria-hidden="true"><b></b><i></i><span></span></div>
+  </div>
+  <div class="scene-actions">${button("Dribbeln","act-dribble")}${button("Schuss","act-shot")}${button("Pass","act-pass")}</div>
+ </footer></section>`;
 }
 const W=68,L=90,GW=7.6,GH=2.65; // wider, readable arcade goal, world coordinates
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -557,18 +564,25 @@ function generateScene(m){
   p.height=p.id===0?(state.meta?.height||177):p.keeper?185+look()*8:167+look()*24;
   p.build=p.id===0?clamp((state.meta?.weight||72)/(p.height*.4),.84,1.15):.87+look()*.24;
   p.hairstyle=p.id===0?state.meta?.hairstyle:["kurz","locken","buzz","glatze"][Math.floor(look()*4)];
-  p.angle=p.team==="home"?-Math.PI/2:Math.atan2(y-p.y,x-p.x);
+  p.angle=p.id===0?Math.atan2(-y,-x*.60):p.keeper||p.team==="away"?Math.atan2(y-p.y,x-p.x):
+    Math.atan2(y-p.y-Math.max(2,y*.22),x-p.x)+(look()-.5)*.49;
   return p;
  };
  const players=[{...make(0,"home",x,y+1.6,local.find(p=>p.id==="player")),captain:m.life?.captain}];
  const breakout=design?.pattern==="break",wide=Math.abs(x)>19;
  const n=k==="penalty"?3:4+Math.floor(r()*2)-(breakout&&design?.category==="finish"?1:0);
- const line=clamp(y*.57,6,24);
+ const line=clamp(y*.57,5,24),close=design?.category==="finish"&&y<24;
+ const flank=x<0?-1:1;
+ const [towardX,towardY]=norm(-x,-y);
+ const partnersClose=[[x-flank*8,y-4],[x+flank*8,y+1],[x-flank*13,y+4.5],[x+flank*3.4,y+11],[x+flank*13,y+6.5]];
+ const defendersClose=[[x+flank*2.7,y-3.8],[x-flank*5,y-6],[x+flank*10,y+3],
+  [x-flank*10,y+1],[x+flank*4.5,y+7.5],[x-flank*7,y+9.5]];
  for(let i=0;i<n;i++){
   const partner=partners[i];
   let px=(r()-.5)*49,py=Math.max(5,y-7-r()*22);
   if(k==="corner"){px=i===0?x*.63:(r()-.5)*27;py=4+r()*12;}
-  else if(k==="penalty"){py=18+r()*12;}
+  else if(k==="penalty"){px=(i-1)*8.5+3;py=21.5+i*2.9;}
+  else if(close){[px,py]=partnersClose[i];px=clamp(px+(r()-.5)*2,-30,30);py=Math.max(4,py+(r()-.5)*1.6);}
   else if(design){
    if(i===0){px=wide?-x*.22:clamp(x*.25+(r()-.5)*12,-12,12);py=Math.max(line+2,Math.min(y-3,design.category==="finish"?y-2:14+y*.14));}
    else if(i===1){px=wide?-x*.92:x>=0?-21:21;py=clamp(y-5,9,65);}
@@ -582,11 +596,13 @@ function generateScene(m){
   players.push(teammate);
  }
  for(let i=0;i<n+1;i++){
-  let px=(r()-.5)*49,py=k==="penalty"?18+r()*14:k==="free"&&i<3?y-9.15:(k==="corner"?3+r()*16:Math.max(4,y-5-r()*27));
-  if(k==="free"&&i<3)px=x*.7+(i-1)*1.6;
+  let px=(r()-.5)*49,py=k==="corner"?3+r()*16:Math.max(4,y-5-r()*27);
+  if(k==="penalty"){px=(i-1.5)*7.4-1;py=22.3+i%2*4.3;}
+  if(k==="free"&&i<3){const gap=(i-1)*1.24;px=x+towardX*9.15-towardY*gap;py=y+towardY*9.15+towardX*gap;}
   if(design){
    if(breakout&&design.category==="finish"){px=clamp(x+(i%2===0?-1:1)*(5+i*4),-32,32);py=clamp(y+1+i*3,3,78);}
-   else if(design.pattern==="hold"&&i===0){px=x+1.65;py=y+1.1;}
+   else if(design.pattern==="hold"&&i===0){px=x+2.6;py=y+.9;}
+   else if(close){[px,py]=defendersClose[i];px=clamp(px+(r()-.5)*1.7,-31,31);py=Math.max(3,py+(r()-.5)*1.5);}
    else if(i===0){px=x*.44+(x>=0?-5:5);py=line;}
    else if(i===1){px=x*.27+(x>=0?5:-5);py=line+2.7;}
    else{px=clamp(px+(wide?-x*.24:0),-32,32);py=clamp(line+3+r()*Math.max(6,y-line+2),6,80);}
@@ -596,6 +612,7 @@ function generateScene(m){
  const keeper=opponents.find(p=>p.role==="GK"),keeping=keeper?.attributes.keeping??away.rating;
  const gk={...make(99,"away",k==="penalty"?0:clamp(x*.23,-GW*.8,GW*.8),k==="penalty"?.1:clamp(1.3+(36-y)*.055+(breakout?2:0),1.3,6.1),keeper),
   rating:clamp(keeping+(r()-.5)*6,12,99),keeper:true,pose:"ready",react:0,dive:0,recover:design?.pattern==="rebound"?.17:0};
+ StartelfScenes.spread(players,gk,k);
  const b={x,y,z:0,vx:0,vy:0,vz:0,spin:0};
  const scene={key:`${m.seed}:${m.index}`,kind:k,design,players:players.map(dress),gk:dress(gk),b,owner:0,passTarget:null,
   action:k==="corner"||design?.action==="pass"?"pass":"shot",motion:null,drag:null,clock:0,elapsed:0,actions:0,random:r,lastPass:null,lastTouch:0,
@@ -639,11 +656,11 @@ function updateControls(){
  const liveRating=document.querySelector(".field-info strong");
  if(liveRating){const m=state.match;liveRating.textContent=m.minute+"′ · "+m.rating.toFixed(1);}
  const hint=document.querySelector("#match-gesture-hint");
- if(hint)hint.hidden=!canAim(s)||s.actions>0||!!s.drag;
+ if(hint)hint.hidden=!canAim(s)||!!s.drag||s.passTarget!==null;
  const selection=document.querySelector("#match-selection");
  const target=s.passTarget===null?null:s.players.find(p=>p.id===s.passTarget);
  if(selection){
-  selection.hidden=!target||s.action!=="pass"||!!s.motion;
+  selection.hidden=!target||s.action!=="pass"||!canAim(s)||!!s.drag;
   selection.textContent=target?"Passziel · "+target.name:"";
  }
 }
@@ -661,17 +678,17 @@ function mountPitch(canvas){
  const ownAtHome=typeof m.fixture?.home==="number"?m.fixture.home===m.club:!m.fixture?.home||m.fixture.home===m.ownSide;
  s.kits=kitsFor(teamFor(m,"home"),teamFor(m,"away"),ownAtHome);
  StartelfMatchAudio.ambience({...s.weather,attendance:s.environment.occupancy});
- const surface=canvas.closest(".match-stage");
+ const hud=document.querySelector(".match-hud");
  const loading=document.querySelector("#scene-loading"),power=document.querySelector("#match-power");
  const powerLabel=power.querySelector("b"),powerValue=power.querySelector("span");
  let cssW,cssH,measuredInset,last=performance.now(),lastDraw=0,acc=0,measure=true,wait=0,qualityAt=last,draws=0,slowWindows=0;
  const observer=new ResizeObserver(()=>{measure=true;});
- observer.observe(canvas);
+ observer.observe(canvas);observer.observe(hud);
  stopPitch=()=>{observer.disconnect();stopPitch=null;};
  function resize(reframe=false){
   const rect=canvas.getBoundingClientRect(),width=rect.width||420,height=rect.height||630;
   const dpr=StartelfMatchEnvironment.pixelRatio(preset,window.devicePixelRatio||1,width,height);
-  const inset=parseFloat(getComputedStyle(surface).getPropertyValue("--match-top-inset"))||0;
+  const inset=hud.getBoundingClientRect().bottom-rect.top;
   measure=false;
   if(!reframe&&width===cssW&&height===cssH&&dpr===s.view.dpr&&inset===measuredInset)return;
   cssW=width;cssH=height;measuredInset=inset;
@@ -679,7 +696,9 @@ function mountPitch(canvas){
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;s.pitchCache=null;}
   const camera=StartelfMatchCamera.frame(cssW,cssH,s.b,s.players,GW,GH,inset);
   const end=StartelfMatchCamera.project(camera,0,0),meter=StartelfMatchCamera.project(camera,0,1);
-  s.view={camera,width:cssW,height:cssH,nearScale:StartelfMatchCamera.project(camera,s.b.x,s.b.y).scale,scale:end.scale,scaleY:meter.y-end.y,oy:end.y,dpr,pixelW:pw,pixelH:ph};
+  const bar=StartelfMatchCamera.project(camera,0,0,GH);
+  const rail=clamp(bar.y-16,inset+1,Math.max(inset+2,cssH*.24));
+  s.view={camera,width:cssW,height:cssH,rail,scale:end.scale,scaleY:meter.y-end.y,oy:end.y,dpr,pixelW:pw,pixelH:ph};
   if(!reframe){s.drag=null;syncDrag();}
  }
  function fromScreen(e){
@@ -695,7 +714,9 @@ function mountPitch(canvas){
    power.style.setProperty("--power",aim.p);
   }
   const hint=document.querySelector("#match-gesture-hint");
-  if(hint)hint.hidden=!canAim(s)||s.actions>0||!!s.drag;
+  if(hint)hint.hidden=!canAim(s)||!!s.drag||s.passTarget!==null;
+  const selection=document.querySelector("#match-selection");
+  if(selection)selection.hidden=!!aim||s.passTarget===null||!canAim(s)||s.action!=="pass";
  }
  function cancel(e){if(s.drag?.id===e.pointerId){s.drag=null;syncDrag();}}
  canvas.addEventListener("pointerdown",e=>{
@@ -1150,7 +1171,7 @@ function startSceneOutcome(s,kind,details={}){
   StartelfMatchAudio.play("net",clamp(details.hit.force,.55,1.25));
   StartelfMatchAudio.play("goal");
   const score=document.querySelector('.field-score [data-side="home"] strong');
-  if(score)score.textContent=String(m.home+1);
+  if(score){score.textContent=String(m.home+1);score.setAttribute("aria-label",teamFor(m,"home").name+" "+(m.home+1));}
   const caption=document.querySelector("#scene-celebration");
   if(caption&&feature){caption.hidden=false;caption.textContent=feature;}
  }
@@ -1285,18 +1306,18 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="trophy-data.js?v=3.6.0"></script>
-<script src="award-art.js?v=3.6.0"></script>
-<script src="career-life-data.js?v=3.6.0"></script>
-<script src="career-inbox.js?v=3.6.0"></script>
-<script src="career-staff.js?v=3.6.0"></script>
-<script src="career-finance.js?v=3.6.0"></script>
-<script src="career-awards.js?v=3.6.0"></script>
-<script src="career-life.js?v=3.6.0"></script>
-<script src="career-life-ui.js?v=3.6.0"></script>
+<script src="trophy-data.js?v=3.7.0"></script>
+<script src="award-art.js?v=3.7.0"></script>
+<script src="career-life-data.js?v=3.7.0"></script>
+<script src="career-inbox.js?v=3.7.0"></script>
+<script src="career-staff.js?v=3.7.0"></script>
+<script src="career-finance.js?v=3.7.0"></script>
+<script src="career-awards.js?v=3.7.0"></script>
+<script src="career-life.js?v=3.7.0"></script>
+<script src="career-life-ui.js?v=3.7.0"></script>
 <dialog id="startelf-inbox-dialog" class="inbox-dialog" aria-label="Posteingang"></dialog>
-<script src="career-inbox-ui.js?v=3.6.0"></script>
-<script src="career-v2.js?v=3.6.0"></script>
-<script src="pwa-update.js?v=3.6.0"></script>
+<script src="career-inbox-ui.js?v=3.7.0"></script>
+<script src="career-v2.js?v=3.7.0"></script>
+<script src="pwa-update.js?v=3.7.0"></script>
 </body>
 </html>
