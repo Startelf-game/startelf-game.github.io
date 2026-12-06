@@ -6,12 +6,13 @@ globalThis.StartelfMatchPass=(()=>{
     let best=null, smallest=Infinity;
     for(const p of players){
       if(p.team!=="home"||p.id===0)continue;
-      const x=view.ox+p.x*view.scale,y=view.oy+p.y*view.scaleY;
+      const pointOnPitch=view.camera?StartelfMatchCamera.project(view.camera,p.x,p.y):{x:view.ox+p.x*view.scale,y:view.oy+p.y*view.scaleY,scale:view.scale};
+      const {x,y,scale}=pointOnPitch;
       if(x<0||x>bounds.width||y<0||y>bounds.height)continue;
-      const head=y-(p.figureHeight??Math.max(18,view.scale*4.4));
+      const head=y-(p.figureHeight??Math.max(18,scale*4.4));
       const d=Math.hypot(point.x-x,point.y-clamp(point.y,head,y));
       const score=d+Math.abs(point.y-(head+y)*.5)*.11;
-      if(d<=Math.max(11,view.scale*1.65)&&score<smallest){best=p;smallest=score;}
+      if(d<=clamp(scale*1.55,13,22)&&score<smallest){best=p;smallest=score;}
     }
     return best?.id??null;
   }

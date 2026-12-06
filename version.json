@@ -1,9 +1,9 @@
 {
-  "version": "3.5.0",
-  "name": "Klarere Karriere und einfachere Menüs",
+  "version": "3.6.0",
+  "name": "Stadionperspektive und direkte Ballsteuerung",
   "notes": [
-    "Die Karriereseite zeigt zuerst das nächste Spiel oder eine offene Entscheidung.",
-    "Entwicklung ist in Übersicht, Training, Attribute und Verlauf aufgeteilt.",
-    "In der Fußballwelt und unter Mehr sind die Bereiche thematisch geordnet. Posteingang und Spielabschluss zeigen die wichtigsten Informationen zuerst."
+    "Schlüsselszenen zeigen das Stadion aus einer tieferen Perspektive. Rasen, Spielfeldlinien, Spieler und Ball skalieren mit der Entfernung.",
+    "Ziehe den Ball in Richtung des Ziels und lasse los. Die Länge der Bewegung bestimmt die Stärke von Pässen und Schüssen.",
+    "Ein Zielpfeil und die Stärkeanzeige helfen beim Ausrichten. Du kannst einen Mitspieler auch als Passziel antippen."
   ]
 }
