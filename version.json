@@ -1,9 +1,9 @@
 {
-  "version": "2.5.0",
-  "name": "Spielerentwicklung",
+  "version": "2.5.1",
+  "name": "Neue Menü-Icons",
   "notes": [
-    "Training heißt jetzt Entwicklung: sieben Attribute mit eigenen Fortschrittsbalken.",
-    "Gute Spielaktionen sammeln gezielt Fähigkeitspunkte; Fortschritt wird nach Abpfiff gutgeschrieben.",
-    "Zusätzliches individuelles Training bleibt möglich. Höhere Werte benötigen mehr Erfahrung."
+    "Alle fünf Menüpunkte verwenden die neuen illustrierten Grafiken.",
+    "Transparente WebP-Icons mit angepasster Größe für Smartphone und Desktop.",
+    "Die Icons stehen nach erfolgreichem PWA-Update auch offline bereit."
   ]
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-startelf-build="2.5.0">
+<html lang="de" data-startelf-build="2.5.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -99,6 +99,16 @@ body.in-scene{background:#175b12!important}body.in-scene .top,body.in-scene #nav
 
 /* Attribute development: readable on narrow portrait screens. */
 .dev-hero h1{font-size:clamp(2.5rem,10vw,4rem);line-height:1}.dev-hero h1 small{font-size:.85rem;letter-spacing:0}.dev-hero .between>div:last-child{text-align:right}.dev-attributes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-top:12px}.dev-attribute{border:1px solid var(--line);border-radius:11px;padding:12px;background:#ffffff06;min-width:0}.dev-attribute-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dev-attribute-head h3{margin:0 0 4px;font-size:.95rem}.dev-attribute-head p{line-height:1.35}.dev-value{font-size:1.6rem;line-height:1.05;color:var(--green);font-variant-numeric:tabular-nums}.dev-progress{height:8px;overflow:hidden;border-radius:20px;background:#101914;margin:12px 0 8px;box-shadow:inset 0 1px 3px #0005}.dev-progress span{display:block;height:100%;border-radius:20px;background:var(--club-accent,var(--green));transition:width .25s}.dev-foot{gap:7px;flex-wrap:wrap}.dev-foot button{min-height:37px}.dev-standard-title{margin-top:22px}.development-summary .between{padding:7px 0;border-bottom:1px solid var(--line);gap:10px;font-size:.83rem}.development-summary .between b{color:var(--green);text-align:right}.hub-shell #nav button[data-tab="training"]{font-size:clamp(.61rem,2.25vw,.78rem)}
+
+/* User-supplied illustrated menu icons, with transparent backgrounds. */
+.hub-shell #nav button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:74px;padding:4px 1px;line-height:1.15;touch-action:manipulation}
+.hub-shell #nav button .nav-art{display:block;width:clamp(34px,10.4vw,43px);height:clamp(34px,10.4vw,43px);max-width:100%;object-fit:contain;flex:none;pointer-events:none;filter:drop-shadow(0 1px 2px #0005)}
+.hub-shell #nav button .nav-label{display:block;width:auto;max-width:100%;min-width:0;margin:0;font:inherit;line-height:1.15;overflow-wrap:anywhere;pointer-events:none;text-align:center}
+.hub-shell #nav button[aria-current] .nav-art{filter:drop-shadow(0 1px 2px #0005)}
+.hub-shell main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+@media(max-width:350px){.hub-shell #nav{gap:2px;padding-left:3px;padding-right:3px}.hub-shell #nav button{font-size:.62rem}.hub-shell #nav button[data-tab="training"]{font-size:.60rem}}
+@media(min-width:1024px){.hub-shell #nav button{flex-direction:row;justify-content:flex-start;gap:9px;min-height:58px;padding:6px 6px;font-size:.81rem}.hub-shell #nav button[data-tab="training"]{font-size:.81rem}.hub-shell #nav button .nav-art{width:39px;height:39px}.hub-shell #nav button .nav-label{text-align:left}.hub-shell main{padding-bottom:30px}}
+
 </style>
 </head>
 <body>
@@ -119,11 +129,11 @@ body.in-scene{background:#175b12!important}body.in-scene .top,body.in-scene #nav
   <button type="button" id="update-later" class="wide">Später</button>
  </section>
 </div>
-<script src="world-data.js?v=2.5.0"></script>
-<script src="world-data-extra.js?v=2.5.0"></script>
-<script src="rating-data.js?v=2.5.0"></script>
-<script src="world-engine.js?v=2.5.0"></script>
-<script src="competitions.js?v=2.5.0"></script>
+<script src="world-data.js?v=2.5.1"></script>
+<script src="world-data-extra.js?v=2.5.1"></script>
+<script src="rating-data.js?v=2.5.1"></script>
+<script src="world-engine.js?v=2.5.1"></script>
+<script src="competitions.js?v=2.5.1"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -827,7 +837,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="career-v2.js?v=2.5.0"></script>
-<script src="pwa-update.js?v=2.5.0"></script>
+<script src="career-v2.js?v=2.5.1"></script>
+<script src="pwa-update.js?v=2.5.1"></script>
 </body>
 </html>

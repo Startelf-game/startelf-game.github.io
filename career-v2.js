@@ -388,8 +388,10 @@
     return `${ticker}<div class="hub-grid"><div class="hub-main">${panels}</div>${feedPreview()}${leaguePanel()}</div>`;
   };
   function moreView(){return heading("Weitere Bereiche","Deine Karriere verwalten")+`<section class="card more-grid">${[["▤","Vereinszentrale","open-manage"],["◎","Tagesaufgabe","hub-daily"],["◇","Battle Pass","hub-pass"],["◉","Wettbewerbe","open-competitions"],["⚑","Nationalmannschaften","open-nations"],["⌂","Hauptmenü","main-menu"]].map(([icon,label,action])=>`<button data-action="${action}"><span aria-hidden="true">${icon}</span><b>${label}</b></button>`).join("")}</section>`;}
-  function updateNav(){const primary=[["career","⌂","Karriere"],["training","↗","Entwicklung"],["feed","●","Social Feed"],["world","◉","Fußballwelt"],["more","☰","Mehr"]],active=["manage","challenge","pass","cups","nations"].includes(tab)?"more":tab;
-    nav.innerHTML=primary.map(([key,icon,label])=>`<button data-tab="${key}" ${active===key?'aria-current="page"':''}><span aria-hidden="true">${icon}</span>${label}</button>`).join("");
+  function updateNav(){
+    const primary=[["career","Karriere"],["training","Entwicklung"],["feed","Social Feed"],["world","Fußballwelt"],["more","Mehr"]];
+    const active=["manage","challenge","pass","cups","nations"].includes(tab)?"more":tab;
+    nav.innerHTML=primary.map(([key,label])=>`<button data-tab="${key}" ${active===key?'aria-current="page"':''}><img class="nav-art" src="./icons/nav-${key}.webp" width="96" height="96" alt="" aria-hidden="true" draggable="false" decoding="async"><span class="nav-label">${label}</span></button>`).join("");
   }
   render=function(){
     const t=screen==="game"?currentClub():screen==="menu"&&validSave(saved)?teams[saved.club]:null;
@@ -427,7 +429,7 @@
   document.addEventListener("input",e=>{if(screen==="creator"&&e.target.id==="create-search"){const v=document.querySelector("#create-club");setTheme(v&&v.value!==""?teams[Number(v.value)]:null);}});
 
   // Update bridge: never reload during a live match or an unsaved player-creation form.
-  window.STARTELF_RELEASE="2.5.0";
+  window.STARTELF_RELEASE="2.5.1";
   window.STARTELF_UPDATE_CONTEXT=()=>({busy:screen==="creator"||(screen==="game"&&!!state.match&&!state.match.done),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;

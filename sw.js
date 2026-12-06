@@ -4,7 +4,8 @@
  const url=p=>new URL(p,root).href;
  const files=["index.html","world-data.js","world-data-extra.js","rating-data.js","world-engine.js","competitions.js","career-v2.js","pwa-update.js"].map(p=>url(p+"?v="+BUILD));
  const shell=files[0];
- const assets=new Set([...files,url("manifest.webmanifest"),url("icons/startelf-192.png"),url("icons/startelf-512.png")]);
+ const navAssets=["career","training","feed","world","more"].map(key=>url("icons/nav-"+key+".webp"));
+ const assets=new Set([...files,url("manifest.webmanifest"),url("icons/startelf-192.png"),url("icons/startelf-512.png"),...navAssets]);
  self.addEventListener("install",e=>e.waitUntil((async()=>{
    const cache=await caches.open(CACHE);
    try{
@@ -38,4 +39,4 @@
    // Old tabs can still load their own versioned assets after another tab updates.
    if(files.some(f=>new URL(f).pathname===u.pathname)&&u.searchParams.has("v")){e.respondWith((async()=>{const v=u.searchParams.get("v");if(/^\d+\.\d+\.\d+$/.test(v)){const old=await caches.open(PREFIX+v),hit=await old.match(req);if(hit)return hit;}return fetch(req);})());}
  });
-})("2.5.0");
+})("2.5.1");
