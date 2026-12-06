@@ -1,9 +1,10 @@
 {
-  "version": "2.5.2",
-  "name": "Spielerprofil & Karriereübersicht",
+  "version": "2.6.0",
+  "name": "Finale, Transfers & Saisonarchiv",
   "notes": [
-    "Karriereübersicht ohne Social-Feed-Vorschau und Karrierebilanz.",
-    "Persönliches Spielerprofilbild neben dem Namen; Gesicht altert mit dem Karrierejahr.",
-    "Neue Auswahl für Frisur, Augenfarbe und Gesichtsform mit Live-Vorschau. Bestehende Karrieren erhalten automatisch ein Profilbild."
+    "Goldener Konfettiregen und große Trophäe bei gewonnenen Finalspielen – auch nach Elfmeterschießen.",
+    "Leistungsabhängige Vertragsangebote von mehreren Vereinen zum Saisonwechsel.",
+    "Stats nach Saison, Mannschaft und Wettbewerb: Tore, Vorlagen, Pässe, Passquote und Titel.",
+    "Dauerhaftes Saisonarchiv mit Abschlusstabellen und allen K.-o.-Runden deiner Wettbewerbe."
   ]
 }

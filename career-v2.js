@@ -152,7 +152,7 @@
     else{if(o.type==="loan")state.loan={parent:old,until:Math.min(o.until,state.contractEnd)};else state.loan=null;state.club=o.id;state.freeAgent=false;state.salary=o.salary;if(o.type!=="loan")state.contractEnd=state.world.day+o.years*365;state.trust=clamp(62-Math.round((currentClub().rating-overall())*.45),20,67);state.badStreak=state.noPlay=0;state.history.unshift({day:state.world.day,club:state.club,from:old,type:o.type==="loan"?"Leihe":"Verpflichtung"});news("Du wechselst zu "+currentClub().name+".");}
     state.offer=false;syncCalendar();persist();render();
   }
-  function seasonAchievements(){for(const h of state.world.history.filter(x=>x.winner===state.club&&state.world.day-E.date(x.year,1,1)<800)){const k=h.key+":"+h.year;if(state.awards.some(a=>a.key===k))continue;const cs=state.clubStats[state.club+":"+h.year];if(cs?.matches>=3)state.awards.unshift({key:k,name:E.specs[h.key].name+" – Meister",day:state.world.day});}}
+  function seasonAchievements(){syncSeasonTitles();}
   function award(name,key){if(!state.awards.some(x=>x.key===key)){state.awards.unshift({name,key,day:state.world.day});state.xp+=35;news("Auszeichnung: "+name);}}
   function recordPersonal(m,minutes,isYouth){const goals=m.goals||0,assists=m.assists||0;if(isYouth){state.youthMatches+=minutes>0?1:0;state.youthGoals+=goals;state.youthAssists+=assists;}
     else if(minutes>0){state.matches++;state.minutes+=minutes;state.goals+=goals;state.assists+=assists;state.ratingSum+=m.rating;const k=state.club+":"+(m.fixture?.year||new Date(state.world.day*86400000).getUTCFullYear());const t=state.clubStats[k]??={club:state.club,year:m.fixture?.year||2025,matches:0,goals:0,assists:0,minutes:0};t.matches++;t.minutes+=minutes;t.goals+=goals;t.assists+=assists;if(goals>=3)award("Hattrick","hat:"+state.world.day);if(m.rating>=8.5)award("Spieler des Spiels","motm:"+state.world.day);}
@@ -183,7 +183,7 @@
   careerView=function(){const t=currentClub(),f=nextFixture(),c=E.leagueFor(state.world,state.club),rank=c?E.rank(c).findIndex(x=>x.id===state.club)+1:0,role=f?selectedRole(f):null;const l=state.last;
     return `<section class="hero career-hero" data-number="${state.meta.number}"><div class="label">${safe(positions[state.position])} · ${state.freeAgent?"Vereinslos":safe(trustStatus())}</div><div class="career-identity">${playerPortrait(state.meta,age(),t,"portrait-small")}<div class="career-identity-copy"><h1>${safe(state.name)}</h1><p>${safe(state.freeAgent?"Ohne Vertrag":t.name+" · "+t.league)} · ${age()} Jahre · ${dateText(state.world.day)}</p></div></div><div class="row" style="margin-top:12px">${button("Hauptmenü","main-menu","compact")}${button("Vereinszentrale","open-manage","compact")}</div></section><div class="grid stats">${stat("Stärke",overall())}${stat("Energie",state.energy+"%")}${stat("Trainer",state.trust+"%")}${stat("Form",state.form+"%")}</div>
     ${offerHTML()}
-    <section class="card"><div class="label">${f?safe(E.specs[f.key].name)+" · Spieltag "+(f.round+1)+" · "+dateText(f.day):"Spielkalender"}</div>${state.freeAgent?`<h2>Ohne Verein</h2><p>Halte dich fit und finde einen neuen Vertrag.</p>${button("Probetraining suchen","trial","primary wide",!!state.offer)}`:f?`<div class="next-match"><div>${emblem(t)}</div><b>VS</b><div>${emblem(clubOf(f.opponent))}</div></div><p class="muted">${safe(roleLabel(role))} · ${f.home===state.club?"Heimspiel":"Auswärtsspiel"} · Tabellenplatz ${rank||"—"}</p>${role.role==="youth"?'<p class="tiny muted">Du sammelst Spielpraxis im Nachwuchs; das Profispiel wird separat simuliert.</p>':role.minutes===0?'<p class="tiny muted">Keine geplante Einsatzzeit. Du kannst den Spielverlauf trotzdem verfolgen.</p>':""}${button("Zum Spiel","play","primary wide",state.energy<15)}<div class="row">${button("Kalender bis Spieltag","calendar-next","compact",f.day<=state.world.day)}${button("Tabelle","open-world","compact")}</div>`:`<h2>Saison beendet</h2><p>Der nächste Saisonstart steht bevor.</p>${button("Zur nächsten Saison","next-season","primary wide")}`}</section>
+    <section class="card"><div class="label">${f?safe(E.specs[f.key].name)+" · Spieltag "+(f.round+1)+" · "+dateText(f.day):"Spielkalender"}</div>${state.freeAgent?`<h2>Ohne Verein</h2><p>Halte dich fit und finde einen neuen Vertrag.</p>${button("Probetraining suchen","trial","primary wide",!!state.offer)}`:f?`<div class="next-match"><div>${emblem(t)}</div><b>VS</b><div>${emblem(clubOf(f.opponent))}</div></div><p class="muted">${safe(roleLabel(role))} · ${f.home===state.club?"Heimspiel":"Auswärtsspiel"} · Tabellenplatz ${rank||"—"}</p>${role.role==="youth"?'<p class="tiny muted">Du sammelst Spielpraxis im Nachwuchs; das Profispiel wird separat simuliert.</p>':role.minutes===0?'<p class="tiny muted">Keine geplante Einsatzzeit. Du kannst den Spielverlauf trotzdem verfolgen.</p>':""}${button("Zum Spiel","play","primary wide",state.energy<15)}<div class="row">${button("Kalender bis Spieltag","calendar-next","compact",f.day<=state.world.day)}${button("Tabelle","open-world","compact")}</div>`:`<h2>Saison beendet</h2><p>Der nächste Saisonstart steht bevor.</p>${button("Saisonarchiv ansehen","open-seasonbook","wide")}${button("Zur nächsten Saison","next-season","primary wide")}`}</section>
     ${l?`<section class="card"><h2>Letztes Spiel · ${l.home}:${l.away}</h2><p>${l.youth?"Nachwuchs · ":""}Note ${safe(l.rating)} · ${l.minutes??90} Minuten · ${l.goals} Tore · ${l.assists} Assists</p>${l.interview?`<div class="row">${button("Team loben","team")}${button("Selbstbewusst auftreten","press")}</div>`:""}</section>`:""}
     `;
   };
@@ -242,9 +242,8 @@
   document.addEventListener("submit",e=>{if(e.target.id!=="create-career")return;e.preventDefault();startNew(e.target);});
   document.addEventListener("change",e=>{const id=e.target.id;if(id==="create-country"){updateCreator(true);}else if(id==="create-league"){updateCreator();}else if(id==="create-club"){creatorPreview();}else if(id==="world-country"){worldCountry=e.target.value;worldLeague="";worldClub=null;render();}else if(id==="world-league"){worldLeague=e.target.value;worldClub=null;render();}});
   document.addEventListener("input",e=>{if(e.target.id==="create-search")updateCreator();if(e.target.id==="world-search"){const q=e.target.value.toLowerCase();document.querySelectorAll(".world-team").forEach(el=>{el.hidden=!el.dataset.name.includes(q);});}});
-  if(window.StartelfCompetitionEngine){
-
-  const C=window.StartelfCompetitionEngine(E);
+  const C=window.StartelfCompetitionEngine?.(E);
+  if(C){
   nationalities.splice(0,nationalities.length,...Object.values(C.nations).map(x=>x.name).sort((a,b)=>a.localeCompare(b,"de")));
   const leagueMigrate=migrate,leagueBegin=begin,leagueFinish=finishLeague,leagueAdvance=advanceTime,leagueCareerView=careerView,leagueWorldView=worldView,leagueActions=actions,leagueRender=render,leagueManagementView=managementView;
   let compFilter="Alle",compDetail="",nationFilter="Alle",nationDetail="";
@@ -269,7 +268,7 @@
   function compTeam(id){return C.team(state.world,state.comp,id)||{id,name:"Noch offen",rating:0,primary:"#70828a",secondary:"#ffffff"};}
   function resultName(id){return id?compTeam(id).name:"—";}
   function nextCompHorizon(){const f=nextFixture();return f?Math.max(state.world.day,f.day-1):state.world.day+35;}
-  function applyCompAwards(){for(const h of state.comp.history.slice(0,100)){const p=state.compParticipation[h.id];if(p?.minutes>0&&h.winner===p.side&&!h.key.startsWith("qual:"))award(h.name+" gewonnen","cup:"+h.id);}}
+  function applyCompAwards(){syncSeasonTitles();}
   function openTournament(f){
     const own=f.type==="club"?"c:"+state.club:nationId();if(!own||![f.home,f.away].includes(own))return;
     if(f.day<state.world.day){notice="Der Termin liegt bereits im laufenden Kalender. Bitte öffne den nächsten Spieltag.";render();return;}
@@ -283,7 +282,8 @@
     const std=["free","penalty","corner"].filter((_,i)=>state.standards[i]>=Math.max(30,(f.age?Math.min(52,home.rating*.67):home.rating-13)));
     const scenes=Array.from({length:count},()=>std.length&&r()<.21?std[Math.floor(r()*std.length)]:"open");
     const span=Math.max(1,role.end-role.start-4),sceneMinutes=scenes.map((_,i)=>clamp(Math.floor(role.start+3+span*(i+r()*.7)/count),role.start+1,Math.min(89,role.end-1)));
-    state.match={mode:"league",kind:f.type==="nation"?"national":"cup",tournament:true,competition:f.name,fixture:f,ownSide:own,teams:{home,away},seed:E.hash(state.name+":"+f.id),club:state.club,rival:other.startsWith("c:")?+other.slice(2):state.club,week:f.round,scenes,sceneMinutes,starter:role.role==="starter",role:role.role,subIn:role.role==="bench"&&role.minutes?role.start:null,subOut:role.role==="starter"&&role.end<90?role.end:null,minutes:role.minutes,index:0,minute:0,home:0,away:0,goals:0,assists:0,successes:0,chances:0,passes:0,rating:6,phase:"ticker",done:false,events:[],resolved:0};
+    state.match={mode:"league",kind:f.type==="nation"?"national":"cup",tournament:true,finalStage:!!f.isFinal,competition:f.name,fixture:f,ownSide:own,teams:{home,away},seed:E.hash(state.name+":"+f.id),club:state.club,rival:other.startsWith("c:")?+other.slice(2):state.club,week:f.round,scenes,sceneMinutes,starter:role.role==="starter",role:role.role,subIn:role.role==="bench"&&role.minutes?role.start:null,subOut:role.role==="starter"&&role.end<90?role.end:null,minutes:role.minutes,index:0,minute:0,home:0,away:0,goals:0,assists:0,successes:0,chances:0,passes:0,rating:6,phase:"ticker",done:false,events:[],resolved:0};
+    if(f.isFinal)event(0,"Heute geht es um den Titel!","neutral","chance","FINALE");
     if(f.type==="nation"){event(0,"Du wurdest für "+home.name+(f.age?" · U"+f.age:"")+" nominiert.","home","chance","NATIONALMANNSCHAFT");}
     event(0,roleLabel(role)+" · "+f.name,"home","normal","Aufstellung");event(0,"Der Schiedsrichter gibt die Partie frei.","neutral","normal","Anpfiff");tab="career";activeScene=null;persist();render();
   }
@@ -460,10 +460,10 @@
     const table=leaguePanel();
     return `<div class="hub-grid career-clean${table?"":" career-clean-single"}"><div class="hub-main">${panels}</div>${table}</div>`;
   };
-  function moreView(){return heading("Weitere Bereiche","Deine Karriere verwalten")+`<section class="card more-grid">${[["▤","Vereinszentrale","open-manage"],["◎","Tagesaufgabe","hub-daily"],["◇","Battle Pass","hub-pass"],["◉","Wettbewerbe","open-competitions"],["⚑","Nationalmannschaften","open-nations"],["⌂","Hauptmenü","main-menu"]].map(([icon,label,action])=>`<button data-action="${action}"><span aria-hidden="true">${icon}</span><b>${label}</b></button>`).join("")}</section>`;}
+  function moreView(){return heading("Weitere Bereiche","Deine Karriere verwalten")+`<section class="card more-grid">${[["▤","Vereinszentrale","open-manage"],["▥","Stats","open-stats"],["▣","Saisonarchiv","open-seasonbook"],["◎","Tagesaufgabe","hub-daily"],["◇","Battle Pass","hub-pass"],["◉","Wettbewerbe","open-competitions"],["⚑","Nationalmannschaften","open-nations"],["⌂","Hauptmenü","main-menu"]].map(([icon,label,action])=>`<button data-action="${action}"><span aria-hidden="true">${icon}</span><b>${label}</b></button>`).join("")}</section>`;}
   function updateNav(){
     const primary=[["career","Karriere"],["training","Entwicklung"],["feed","Social Feed"],["world","Fußballwelt"],["more","Mehr"]];
-    const active=["manage","challenge","pass","cups","nations"].includes(tab)?"more":tab;
+    const active=["manage","challenge","pass","cups","nations","stats","seasonbook"].includes(tab)?"more":tab;
     nav.innerHTML=primary.map(([key,label])=>`<button data-tab="${key}" ${active===key?'aria-current="page"':''}><img class="nav-art" src="./icons/nav-${key}.webp" width="96" height="96" alt="" aria-hidden="true" draggable="false" decoding="async"><span class="nav-label">${label}</span></button>`).join("");
   }
   render=function(){
@@ -504,8 +504,187 @@
   // Update bridge: never reload during a live match or an unsaved player-creation form.
   document.addEventListener("input",e=>{if(screen==="creator"&&e.target?.closest?.("#create-career"))creatorPortrait();});
   document.addEventListener("change",e=>{if(screen==="creator"&&e.target?.closest?.("#create-career"))creatorPortrait();});
-  window.STARTELF_RELEASE="2.5.2";
-  window.STARTELF_UPDATE_CONTEXT=()=>({busy:screen==="creator"||(screen==="game"&&!!state.match&&!state.match.done),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
+
+  // Long-term career ledger and competition archive.
+  const {ensureSeasonBook,trackLeague,leagueSnapshot,cupSnapshot,matchContext,recordSeasonMatch,syncSeasonTitles,seasonOfferCandidates,processSeasonEnd,validOffers,statsView,archiveView,listArchive,finalHTML,koLabel}=(function integrate(){
+ const N=x=>Math.max(0,Number(x)||0), lid=c=>c.key+":"+c.year;
+ const seasonLabel=(key,y)=>E.specs[key]?.season==="2025"?String(y):y+"/"+String(y+1).slice(-2);
+ const yearAt=d=>new Date(d*86400000).getUTCFullYear();
+ const careerSeason=d=>{const x=new Date(d*86400000),y=x.getUTCFullYear()-(x.getUTCMonth()<6?1:0);return y+"/"+String(y+1).slice(-2);};
+ const statKey=(season,side,level)=>season+"|"+side+"|"+level;
+ let statSeason="",archiveSeason="",archiveSelected="";
+ function row(season,side,level,legacy=false){return {season,side,level,games:0,minutes:0,goals:0,assists:0,passes:0,completed:0,trackedGames:0,ratingGames:0,ratingSum:0,legacy,byComp:{}};}
+ function leagueSnapshot(c,rolled){return {id:lid(c),key:c.key,year:c.year,name:E.specs[c.key]?.name||c.key,season:seasonLabel(c.key,c.year),rollover:c.rollover,day:c.rounds[c.round-1]?.day||state.world.day,finished:!!rolled||c.round>=c.rounds.length,rolled:!!rolled,rows:E.rank(c).map(x=>[x.id,x.mp,x.w,x.d,x.l,x.gf,x.ga,x.pts])};}
+ function cupSnapshot(t){
+  const count={};for(const m of t.matches||[])if(m.phase==="ko")count[m.round]=(count[m.round]||0)+1;
+  return {id:t.id,key:t.key,name:t.name,year:t.year,type:t.type,age:t.age||0,mode:t.mode,day:t.nextDay,finished:!!t.finished,winner:t.winner||null,groups:(t.groups||[]).map(g=>C.rank(Object.fromEntries(g.filter(id=>t.table[id]).map(id=>[id,t.table[id]]))).map(x=>[x.id,x.mp,x.gf,x.ga,x.pts])),ko:(t.matches||[]).filter(m=>m.phase==="ko").map(m=>[m.round,m.home,m.away,m.g,m.h,m.pen||null,m.winner||null,m.roundSize||count[m.round]*2])};
+ }
+ function addTitle(b,id,name,season,side,level,day){
+  if(b.titles.some(x=>x.id===id&&x.side===side))return false;
+  b.titles.push({id,name,season,side,level,day});return true;
+ }
+ function ensureSeasonBook(){
+  if(!state.world)return null;
+  if(state.seasonBook?.version===1)return state.seasonBook;
+  const b=state.seasonBook={version:1,stats:{},leagueRefs:{},cupRefs:{},leagues:{},cups:{},titles:[],offered:{},offers:[],legacy:!!(state.matches||state.youthMatches||state.caps||state.youthCaps)};
+  if(state.match&&!state.match.done&&state.match.mode==="league"&&state.match.passes>0)state.match.statsPartial=true;
+  for(const x of Object.values(state.clubStats||{})){
+   if(!Number.isInteger(x.club)||!teams[x.club]||!x.year||!N(x.matches))continue;
+   const season=seasonLabel(teams[x.club].leagueKey||E.leagueFor(state.world,x.club)?.key,x.year),side="c:"+x.club,id=statKey(season,side,"pro"),r=b.stats[id]??=row(season,side,"pro",true);
+   r.games+=N(x.matches);r.minutes+=N(x.minutes);r.goals+=N(x.goals);r.assists+=N(x.assists);
+  }
+  for(const [id,p] of Object.entries(state.compParticipation||{})){
+   const active=state.comp?.active?.[id],t=active||state.comp?.history?.find(x=>x.id===id);if(!t||!p.side||!N(p.minutes))continue;
+   const date=t.start||t.day||E.date(t.year,7,1),level=p.side.startsWith("c:")?"pro":t.age||C?.map[t.key]?.age?"U"+(t.age||C.map[t.key].age):"national";
+   const season=p.side.startsWith("c:")?seasonLabel(teams[+p.side.slice(2)]?.leagueKey,t.year):careerSeason(date);
+   b.cupRefs[id]=[{side:p.side,season,level,games:N(p.matches),minutes:N(p.minutes),legacy:true}];
+   if(active?.finished)b.cups[id]=cupSnapshot(active);
+   else if(!active)b.cups[id]={id,key:t.key,name:t.name,year:t.year,type:t.type,finished:true,winner:t.winner||null,groups:[],ko:[],legacyMissing:true,day:t.day||date};
+   // National cup appearances were not included in the old senior club statistics.
+   if(p.side.startsWith("n:")){const r=b.stats[statKey(season,p.side,level)]??=row(season,p.side,level,true);r.games+=N(p.matches);r.minutes+=N(p.minutes);r.goals+=N(p.goals);r.assists+=N(p.assists);}
+  }
+  for(const a of state.awards||[]){
+   if(a.key?.startsWith("cup:")){const id=a.key.slice(4),p=b.cupRefs[id]?.[0],t=state.comp?.history?.find(x=>x.id===id);if(p&&t?.winner===p.side)addTitle(b,a.key,a.name,p.season,p.side,p.level,t.day||a.day);}
+   else{const h=state.world.history.find(x=>a.key===x.key+":"+x.year);if(h&&Number.isInteger(h.winner))addTitle(b,a.key,a.name,seasonLabel(h.key,h.year),"c:"+h.winner,"pro",a.day);}
+  }
+  trackLeague();return b;
+ }
+ function trackLeague(){
+  const b=state.seasonBook;if(!b||state.freeAgent)return;
+  const c=E.leagueFor(state.world,state.club);if(!c)return;
+  const id=lid(c),ref=b.leagueRefs[id]??={clubs:[],season:seasonLabel(c.key,c.year)};
+  if(!ref.clubs.includes(state.club))ref.clubs.push(state.club);
+  if(c.round>=c.rounds.length&&!b.leagues[id])b.leagues[id]=leagueSnapshot(c,false);
+ }
+ E.setArchiveHook((w,c,rolled)=>{
+  if(w!==state.world||!state.seasonBook)return;
+  const b=state.seasonBook,id=lid(c);
+  if(!state.freeAgent&&c.members.includes(state.club)){const ref=b.leagueRefs[id]??={clubs:[],season:seasonLabel(c.key,c.year)};if(!ref.clubs.includes(state.club))ref.clubs.push(state.club);}
+  if(b.leagueRefs[id])b.leagues[id]=leagueSnapshot(c,rolled||b.leagues[id]?.rolled);
+ });
+ C?.setArchiveHook((w,c,t)=>{if(w===state.world&&c===state.comp&&state.seasonBook?.cupRefs[t.id])state.seasonBook.cups[t.id]=cupSnapshot(t);});
+ function matchContext(m){
+  const c=E.leagueFor(state.world,m.club),f=m.fixture,national=m.kind==="national",side=national?m.ownSide:"c:"+m.club,level=national?(f?.age?"U"+f.age:"national"):m.kind==="youth"?"youth":"pro";
+  const season=national?careerSeason(f?.day||state.world.day):seasonLabel(!m.tournament&&f?.key?f.key:c?.key||teams[m.club]?.leagueKey,!m.tournament&&f?.year?f.year:c?.year||yearAt(f?.day||state.world.day));
+  const compId=m.tournament?f?.competitionId:!f?"legacy-match":(level==="youth"?"youth:":"league:")+f.key+":"+f.year;
+  return {season,side,level,compId:compId||m.competition||"Spiel",compName:m.competition||"Ligaspiel"};
+ }
+ function cupRef(m,ctx){if(!m.tournament||!m.fixture?.competitionId||!m.ownSide)return null;const a=ensureSeasonBook().cupRefs[m.fixture.competitionId]??=[];let p=a.find(x=>x.side===ctx.side&&x.season===ctx.season&&x.level===ctx.level);if(!p){p={side:ctx.side,season:ctx.season,level:ctx.level,games:0,minutes:0};a.push(p);}return p;}
+ function recordSeasonMatch(m,ctx){
+  if(m.mode!=="league"||m.seasonRecorded)return;m.seasonRecorded=true;
+  const b=ensureSeasonBook(),minutes=N(m.minutes??90),p=cupRef(m,ctx);if(p&&minutes){p.games++;p.minutes+=minutes;}if(!minutes)return;
+  const r=b.stats[statKey(ctx.season,ctx.side,ctx.level)]??=row(ctx.season,ctx.side,ctx.level);
+  const c=r.byComp[ctx.compId]??={name:ctx.compName,games:0,minutes:0,goals:0,assists:0,passes:0,completed:0,trackedGames:0};
+  for(const x of [r,c]){x.games++;x.minutes+=minutes;x.goals+=N(m.goals);x.assists+=N(m.assists);if(!m.statsPartial){x.passes+=N(m.passes);x.completed+=Math.min(N(m.passes),N(m.completedPasses));x.trackedGames++;}}
+  r.ratingGames++;r.ratingSum+=Number.isFinite(m.rating)?m.rating:6;
+ }
+ function syncSeasonTitles(){
+  const b=state.seasonBook;if(!b)return;
+  for(const [id,a] of Object.entries(b.leagues)){
+   const winner=a.rows[0]?.[0],side="c:"+winner,r=b.stats[statKey(a.season,side,"pro")];
+   if(!a.finished||winner===undefined||!b.leagueRefs[id]?.clubs.includes(winner)||!(r?.byComp?.["league:"+id]?.games>0))continue;
+   const name=a.name+" – Meister";if(addTitle(b,id,name,a.season,side,"pro",a.day))award(name,id);
+  }
+  for(const [id,a] of Object.entries(b.cups)){
+   if(!a.finished||!a.winner||a.key?.startsWith("qual:")||a.mode==="friendly"||a.key==="friendly")continue;
+   const refs=(b.cupRefs[id]||[]).filter(x=>x.side===a.winner);
+   if(!refs.some(x=>x.minutes>0))continue;
+   const p=refs.slice().sort((x,y)=>y.season.localeCompare(x.season))[0],name=a.name+" gewonnen";
+   if(addTitle(b,"cup:"+id,name,p.season,p.side,p.level,a.day))award(name,"cup:"+id);
+  }
+ }
+ function seasonOfferCandidates(season,source){
+  const b=state.seasonBook,side="c:"+source,pro=b.stats[statKey(season,side,"pro")],youth=b.stats[statKey(season,side,"youth")];
+  const games=N(pro?.games)+N(youth?.games),minutes=N(pro?.minutes)+N(youth?.minutes),rated=N(pro?.ratingGames)+N(youth?.ratingGames),mean=rated?(N(pro?.ratingSum)+N(youth?.ratingSum))/rated:state.form/25+3.9;
+  const ga=N(pro?.goals)+N(pro?.assists)+N(youth?.goals)+N(youth?.assists),per90=ga*90/Math.max(90,minutes),impact=clamp((mean-6.3)*20+Math.min(1.7,per90)*(state.position===2?9:13)+(state.form-55)*.17,0,65);
+  if(games<5||minutes<220||impact<10)return [];
+  const count=impact>=40&&games>=15?4:impact>=23?3:2,own=clubOf(source),rating=overall(),target=clamp(rating+9+impact*.31,12,95),maxLevel=Math.min(99,Math.max(rating+16+impact*.22,own.rating+Math.min(9,impact*.16))),rng=E.rng(E.hash(state.name+":"+season+":"+source+":market"));
+  return real.filter(v=>v.id!==source&&(age()>=18||v.country===own.country)&&E.rating(state.world,v.id)<=maxLevel&&Math.abs(E.rating(state.world,v.id)-target)<22).map(v=>({v,score:Math.abs(E.rating(state.world,v.id)-target)+rng()*8})).sort((a,b)=>a.score-b.score).slice(0,count).map(({v})=>{const tr=E.rating(state.world,v.id);return {id:v.id,type:state.freeAgent?"free":"transfer",origin:source,season,expires:state.world.day+45,years:age()<18?2:2+Math.floor(rng()*2),salary:Math.max(25,Math.round(tr*2.15+rating*1.6+impact*1.25)),fee:state.freeAgent?0:Math.round(market()*(.65+impact/100)),until:state.world.day+365,reason:"Interesse nach deiner Saison "+season+" · "+games+" Einsätze"+(rated?" · Ø "+mean.toFixed(2):"")+(ga?" · "+ga+" Scorerpunkte":"")+".",clubRating:tr};});
+ }
+ function validOffers(){return (state.seasonBook?.offers||[]).filter(o=>o.origin===state.club&&o.expires>=state.world.day&&teams[o.id]);}
+ function processSeasonEnd(){
+  const b=state.seasonBook;if(!b)return;b.offers=validOffers();
+  const completed=Object.values(b.leagues).filter(a=>a.rolled&&a.rollover<=state.world.day&&state.world.day-a.rollover<=45&&b.leagueRefs[a.id]?.clubs.includes(state.club)).sort((a,z)=>z.rollover-a.rollover);
+  for(const a of completed){const key=a.id+"|"+state.club;if(b.offered[key])continue;b.offered[key]=true;const offers=seasonOfferCandidates(a.season,state.club);if(offers.length){b.offers=offers;news("Saisonende: "+offers.length+" Vereine möchten dich aufgrund deiner Leistungen verpflichten.");}break;}
+ }
+ function offersHTML(){const a=validOffers();return a.length?`<section class="card season-offers"><div class="label">TRANSFERMARKT · SAISONENDE</div><h2>${a.length} Vertragsangebote</h2><p class="tiny muted">Auf Grundlage deiner Leistungen · 45 Kalendertage gültig.</p>${a.map(o=>`<article class="season-offer"><h3>${logoName(clubOf(o.id))}</h3><p>${safe(o.reason)}</p><p class="tiny muted">${o.clubRating} GES · ${o.years} Jahre · ${fmtMoney(o.salary)} / Monat${o.fee?" · Ablöse "+fmtMoney(o.fee):""}</p><div class="row">${button("Annehmen","seasonoffer-accept-"+o.id,"primary compact")}${button("Ablehnen","seasonoffer-decline-"+o.id,"compact")}</div></article>`).join("")}</section>`:"";}
+ function sideTeam(id){return id?.startsWith("c:")?clubOf(+id.slice(2)):C?.team(state.world,state.comp,id)||{id,name:"Noch offen",rating:0,primary:"#70828a",secondary:"#fff"};}
+ const sideName=id=>sideTeam(id).name,sideLogo=id=>logoName(sideTeam(id));
+ function allSeasons(){const b=ensureSeasonBook(),c=E.leagueFor(state.world,state.club);return [...new Set([c?seasonLabel(c.key,c.year):careerSeason(state.world.day),...Object.values(b.stats).map(x=>x.season),...Object.values(b.leagueRefs).map(x=>x.season),...Object.values(b.cupRefs).flat().map(x=>x.season),...b.titles.map(x=>x.season)])].sort((a,z)=>z.localeCompare(a));}
+ function seasonSelect(id,value,seasons){return `<label>Saison<select id="${id}"><option value="">Alle Spielzeiten</option>${seasons.map(x=>`<option value="${safe(x)}" ${x===value?"selected":""}>${safe(x)}</option>`).join("")}</select></label>`;}
+ function passLabel(r,complete=false){return r.trackedGames?String(complete?r.completed:r.passes)+(r.trackedGames<r.games?" seit Update":""):"Nicht erfasst";}
+ const levelName=s=>s==="pro"?"Profis":s==="youth"?"Nachwuchs":s==="national"?"A-Nationalmannschaft":s;
+ function statsView(){
+  const b=ensureSeasonBook(),seasons=allSeasons();if(statSeason&&!seasons.includes(statSeason))statSeason="";
+  const rows=Object.values(b.stats).filter(x=>!statSeason||x.season===statSeason).sort((a,z)=>z.season.localeCompare(a.season)||a.side.localeCompare(z.side)||a.level.localeCompare(z.level)),titles=b.titles.filter(x=>!statSeason||x.season===statSeason).sort((a,z)=>z.day-a.day);
+  return heading("Stats","Deine Leistungen pro Saison und Mannschaft")+`<section class="card">${seasonSelect("stats-season",statSeason,seasons)}<p class="tiny muted">Pässe zählen deine tatsächlich ausgeführten Zuspiele. Die Passquote bezieht sich auf erfolgreich angenommene Zuspiele.</p>${b.legacy?'<p class="tiny muted">Ältere Spielstände: Nur vorhandene Statistiken sind übernommen; frühere Passzahlen und Teile der Nachwuchs- bzw. Wettbewerbsstatistik wurden nicht erfasst.</p>':""}</section>${rows.map(r=>`<section class="card stats-season-card"><div class="label">${safe(r.season)} · ${safe(levelName(r.level))}</div><h2>${sideLogo(r.side)}</h2><div class="stats-metrics">${[["Spiele",r.games],["Minuten",r.minutes],["Tore",r.goals],["Assists",r.assists],["Pässe",passLabel(r)],["Angekommen",passLabel(r,true)],["Passquote",r.trackedGames&&r.passes?Math.round(r.completed/r.passes*100)+"%":"—"],["Ø Note",r.ratingGames?(r.ratingSum/r.ratingGames).toFixed(2)+(r.ratingGames<r.games?"*":""):"—"]].map(([n,v])=>`<div><span class="label">${n}</span><b>${safe(String(v))}</b></div>`).join("")}</div>${Object.keys(r.byComp).length?`<details class="stat-details"><summary>Nach Wettbewerb</summary>${Object.values(r.byComp).map(x=>`<div class="stat-competition"><b>${safe(x.name)}</b><p class="tiny muted">${x.games} Sp. · ${x.goals} T · ${x.assists} A · ${safe(passLabel(x))} Pässe (${safe(passLabel(x,true))} angekommen)</p></div>`).join("")}</details>`:""}<p class="label" style="margin-top:12px">Trophäen</p>${titles.filter(x=>x.season===r.season&&x.side===r.side&&x.level===r.level).map(x=>`<div class="stat-trophy">🏆 ${safe(x.name)}</div>`).join("")||'<p class="tiny muted">Keine erfassten Titel.</p>'}</section>`).join("")||'<section class="card"><p>Noch keine Spiele in dieser Auswahl.</p></section>'}<section class="card"><h2>Gewonnene Trophäen</h2>${titles.map(x=>`<div class="stat-trophy">🏆 <div><b>${safe(x.name)}</b><p class="tiny muted">${safe(x.season)} · ${safe(sideName(x.side))}</p></div></div>`).join("")||'<p class="muted">Dein erster Titel wartet auf dich.</p>'}</section><section class="card">${button("Saisonarchiv ansehen","open-seasonbook","wide")}${button("Zurück zu Mehr","stats-back","wide")}</section>`;
+ }
+ function listArchive(){
+  const b=ensureSeasonBook();trackLeague();const out=[];
+  for(const [id,p] of Object.entries(b.leagueRefs)){const live=state.world.leagues[id.slice(0,id.lastIndexOf(":"))],a=b.leagues[id]||(live&&lid(live)===id?leagueSnapshot(live,false):null);if(a)out.push({id:"l|"+id,season:[p.season],name:a.name,subtitle:p.clubs.map(c=>clubOf(c).name).join(" · "),finished:a.finished,data:a,sides:p.clubs.map(x=>"c:"+x),type:"league"});}
+  for(const [id,p] of Object.entries(b.cupRefs)){const active=state.comp?.active?.[id],a=b.cups[id]||(active?cupSnapshot(active):null);if(a)out.push({id:"c|"+id,season:[...new Set(p.map(x=>x.season))],name:a.name,subtitle:[...new Set(p.map(x=>sideName(x.side)))].join(" · "),finished:a.finished,data:a,sides:p.map(x=>x.side),type:"cup"});}
+  return out.sort((a,z)=>N(z.data.day)-N(a.data.day)||a.name.localeCompare(z.name));
+ }
+ const koLabel=n=>n===2?"Finale":n===4?"Halbfinale":n===8?"Viertelfinale":n===16?"Achtelfinale":n===32?"Runde der letzten 32":"K.-o.-Runde · "+n+" Teams";
+ function archiveTable(rows,league,sides){return `<div class="table-scroll"><table class="league-table archive-table"><thead><tr><th>#</th><th>Mannschaft</th><th>Sp</th>${league?"<th>S</th><th>U</th><th>N</th>":""}<th>TD</th><th>PKT</th></tr></thead><tbody>${rows.map((r,i)=>{const id=league?"c:"+r[0]:r[0];return `<tr class="${sides.includes(id)?"my-club":""}"><td>${i+1}</td><td>${sideLogo(id)}</td><td>${r[1]}</td>${league?`<td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]-r[6]}</td><td><b>${r[7]}</b></td>`:`<td>${r[2]-r[3]}</td><td><b>${r[4]}</b></td>`}</tr>`;}).join("")}</tbody></table></div>`;}
+ function archiveDetail(item){
+  const a=item.data;let body="";
+  if(a.legacyMissing)body='<p class="muted">Dieser Wettbewerb liegt vor dem Archiv-Update. Die damaligen vollständigen Tabellen und K.-o.-Ergebnisse wurden nicht gespeichert.</p>';
+  else if(item.type==="league")body=`<h3>${a.finished?"Abschlusstabelle":"Aktuelle Tabelle"}</h3>${archiveTable(a.rows,true,item.sides)}`;
+  else{body=(a.groups||[]).map((g,i)=>`<h3 class="archive-round">${a.mode==="league36"?"Ligaphase":"Gruppe "+String.fromCharCode(65+i)}</h3>${archiveTable(g,false,item.sides)}`).join("");const rounds=[...new Set((a.ko||[]).map(x=>x[0]))].sort((x,y)=>x-y);body+=rounds.map(r=>{const matches=a.ko.filter(x=>x[0]===r);return `<h3 class="archive-round">${koLabel(matches[0][7])}</h3>${matches.map(x=>`<div class="archive-ko ${item.sides.includes(x[1])||item.sides.includes(x[2])?"archive-own":""}"><div>${sideLogo(x[1])}</div><b>${x[3]}:${x[4]}${x[5]?`<small>${x[5][0]}:${x[5][1]} i.E.</small>`:""}</b><div>${sideLogo(x[2])}</div>${x[6]?`<p class="tiny muted">${x[7]===2?"Sieger":"Weiter"}: ${safe(sideName(x[6]))}</p>`:""}</div>`).join("")}`;}).join("");if(!body)body='<p class="muted">Keine abgeschlossenen Tabellen oder K.-o.-Spiele vorhanden.</p>';}
+  const winner=item.type==="league"?(a.finished&&a.rows.length?"c:"+a.rows[0][0]:null):a.winner;
+  return heading(safe(item.name),safe(item.season.join(" · ")))+`<section class="card">${button("Zurück zum Saisonarchiv","seasonbook-back","wide")}<p class="muted">${a.finished?"Abgeschlossen":"Laufend"} · ${safe(item.subtitle)}</p>${winner&&!a.key?.startsWith("qual:")?`<div class="archive-champion">🏆 ${sideLogo(winner)}</div>`:""}${body}</section>`;
+ }
+ function archiveView(){const b=ensureSeasonBook(),seasons=allSeasons(),items=listArchive(),selected=items.find(x=>x.id===archiveSelected);if(selected)return archiveDetail(selected);if(archiveSeason&&!seasons.includes(archiveSeason))archiveSeason="";const shown=items.filter(x=>!archiveSeason||x.season.includes(archiveSeason));
+ return heading("Saisonarchiv","Tabellen und K.-o.-Phasen deiner Wettbewerbe")+`<section class="card">${seasonSelect("archive-season",archiveSeason,seasons)}<p class="tiny muted">Abgeschlossene Tabellen und alle K.-o.-Runden bleiben über Saisonwechsel erhalten.${b.legacy?" Ältere Austragungen können unvollständig sein.":""}</p></section>${shown.map(x=>`<section class="card archive-entry"><div class="label">${safe(x.season.join(" · "))} · ${x.finished?"Abgeschlossen":"Laufend"}</div><h2>${safe(x.name)}</h2><p class="muted">${safe(x.subtitle)}</p>${button("Ansehen","seasonbook-detail-"+encodeURIComponent(x.id),"wide")}</section>`).join("")||'<section class="card"><p class="muted">Noch keine archivierten Wettbewerbe in dieser Auswahl.</p></section>'}<section class="card">${button("Stats ansehen","open-stats","wide")}${button("Zurück zu Mehr","stats-back","wide")}</section>`;}
+ function trophyArt(){return `<svg class="champion-cup" viewBox="0 0 220 230" role="img" aria-label="Goldene Siegestrophäe"><defs><linearGradient id="trophyGold" x1="0" x2="1" y1=".15" y2=".75"><stop stop-color="#9f5d09"/><stop offset=".23" stop-color="#f8c64b"/><stop offset=".43" stop-color="#fff5c3"/><stop offset=".58" stop-color="#d89a21"/><stop offset=".8" stop-color="#ffdf72"/><stop offset="1" stop-color="#95600a"/></linearGradient><radialGradient id="trophyGlow"><stop stop-color="#ffe5a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffcc58" stop-opacity="0"/></radialGradient></defs><circle cx="110" cy="99" r="105" fill="url(#trophyGlow)"/><g fill="none" stroke="url(#trophyGold)" stroke-width="10" stroke-linejoin="round"><path d="M56 41H27v18q0 52 45 53"/><path d="M164 41h29v18q0 52 -45 53"/></g><path d="M54 26h112l-7 55q-6 39 -36 52l-3 23h21v12H79v-12h21l-3-23q-30-13-36-52Z" fill="url(#trophyGold)" stroke="#fff1b1" stroke-width="1.7"/><path d="M70 34l7 44q6 27 22 40" fill="none" stroke="#fff3bc" stroke-width="4" stroke-linecap="round" opacity=".8"/><ellipse cx="110" cy="26" rx="56" ry="8" fill="#ffdd7d" stroke="#fff4c4" stroke-width="2"/><ellipse cx="110" cy="27" rx="46" ry="4" fill="#bc7e17"/><path d="M85 169h50l17 16H68Z" fill="url(#trophyGold)" stroke="#ffedac"/><rect x="57" y="185" width="106" height="28" rx="6" fill="#29251d" stroke="#b98c3f"/><rect x="84" y="191" width="52" height="15" rx="2" fill="url(#trophyGold)"/><path d="M110 51l5.5 11 12.5 1.8-9 9 2.2 12.3-11.2-5.8-11.2 5.8 2.2-12.3-9-9 12.5-1.8Z" fill="#fff3bd" opacity=".85"/></svg>`;}
+ function finalHTML(m){
+  const f=m.finalResult;if(!f||!m.done)return "";const won=f.won,score=m.home+":"+m.away+(m.penaltyResult?" · "+m.penaltyResult.join(":")+" i.E.":"");
+  const summary=`<section class="card final-result-card ${won?"final-won":""}"><div class="label">FINALE · ${safe(f.name)}</div><h2>${won?"🏆 TITEL GEWONNEN!":"Finale beendet"}</h2><p>${safe(sideName(f.winner))} · ${safe(score)}</p>${won?button("Siegesfeier ansehen","final-celebration-open","wide"):""}</section>`;
+  if(!won||m.finalCelebrationSeen)return summary;
+  const rng=E.rng(E.hash(f.id+":gold")),gold=["#e7ac31","#ffdf74","#fff1b2","#ad751a","#ffd348"],confetti=Array.from({length:64},(_,i)=>`<i style="--cx:${(rng()*100).toFixed(2)}%;--cd:${(3.1+rng()*3.5).toFixed(2)}s;--cl:${(-rng()*5).toFixed(2)}s;--dr:${Math.round((rng()-.5)*140)}px;--spin:${Math.round((rng()-.5)*1600)}deg;--gold:${gold[i%gold.length]};--cw:${5+Math.round(rng()*6)}px"></i>`).join("");
+  return summary+`<div class="champion-overlay" role="dialog" aria-modal="true" aria-labelledby="champion-title"><div class="gold-confetti" aria-hidden="true">${confetti}</div><section class="champion-dialog"><div class="label">FINALE GEWONNEN</div>${trophyArt()}<h2 id="champion-title">WIR SIND CHAMPIONS!</h2><p class="champion-competition">${safe(f.name)}</p><div class="champion-team">${sideLogo(f.winner)}</div><p class="champion-score">${safe(score)}</p><p class="tiny">${f.personal?"Dein Titel wurde in deiner Saisonstatistik gespeichert.":"Deine Mannschaft hat das Finale gewonnen."}</p>${button("Weiter","final-celebration-close","primary wide")}</section></div>`;
+ }
+ const prevMigrate=migrate,prevFinish=finishLeague,prevAdvance=advanceTime,prevBegin=begin,prevActions=actions,prevRender=render,prevMatchView=matchView,prevOfferHTML=offerHTML;
+ migrate=function(data){prevMigrate(data);ensureSeasonBook();trackLeague();statSeason=archiveSeason=archiveSelected="";};
+ advanceTime=function(target){ensureSeasonBook();trackLeague();const out=prevAdvance(target);trackLeague();syncSeasonTitles();processSeasonEnd();persist();return out;};
+ begin=function(mode){if(mode!=="daily"){ensureSeasonBook();trackLeague();}return prevBegin(mode);};
+ finishLeague=function(m){
+  const b=ensureSeasonBook();trackLeague();const ctx=matchContext(m),f=m.fixture;
+  if(m.tournament&&f){cupRef(m,ctx);const t=state.comp.active[f.competitionId];m.finalStage=!!(f.isFinal||t?.phase==="ko"&&t.pairs?.length===1&&!t.byes?.length);}
+  const out=prevFinish(m);recordSeasonMatch(m,ctx);
+  if(m.tournament&&f){const t=state.comp.active[f.competitionId];if(t?.finished)b.cups[t.id]=cupSnapshot(t);
+   if(m.finalStage&&t?.finished&&t.winner){const result=t.matches.find(x=>x.day===f.day&&x.home===f.home&&x.away===f.away&&x.round===f.round);if(result?.winner===t.winner){const won=t.winner===m.ownSide,personal=(b.cupRefs[t.id]||[]).some(x=>x.side===m.ownSide&&x.minutes>0);m.finalResult={id:t.id,name:t.name,winner:t.winner,won,personal:won&&personal};event(90,won?"Der Pokal gehört deiner Mannschaft!":"Das Finale ist entschieden.",won?"home":"away",won?"goal":"normal",won?"FINALE GEWONNEN!":"FINALE BEENDET",t.name);}}
+  }
+  trackLeague();syncSeasonTitles();processSeasonEnd();return out;
+ };
+ offerHTML=function(){return prevOfferHTML()+offersHTML();};
+ matchView=function(){const m=state.match,content=prevMatchView();return m?.done?finalHTML(m)+content:content;};
+ render=function(){if(screen==="game"&&!state.match&&(tab==="stats"||tab==="seasonbook"))main.innerHTML="";prevRender();if(screen==="game"&&!state.match){if(tab==="stats")main.innerHTML=statsView();else if(tab==="seasonbook")main.innerHTML=archiveView();}};
+ actions=function(action){
+  if(screen==="game"){
+   if(action==="final-celebration-close"&&state.match?.done){state.match.finalCelebrationSeen=true;persist();render();return;}
+   if(action==="final-celebration-open"&&state.match?.finalResult?.won){state.match.finalCelebrationSeen=false;persist();render();return;}
+   if(!state.match){
+    if(["open-stats","open-seasonbook","stats-back"].includes(action)){tab=action==="open-stats"?"stats":action==="open-seasonbook"?"seasonbook":"more";archiveSelected="";notice="";render();window.scrollTo(0,0);return;}
+    if(action==="seasonbook-back"){archiveSelected="";render();return;}
+    if(action.startsWith("seasonbook-detail-")){try{archiveSelected=decodeURIComponent(action.slice("seasonbook-detail-".length));}catch{archiveSelected="";}render();window.scrollTo(0,0);return;}
+    if(action.startsWith("seasonoffer-")){
+     const b=ensureSeasonBook(),accept=action.startsWith("seasonoffer-accept-"),decline=action.startsWith("seasonoffer-decline-");if(!accept&&!decline)return;
+     const id=Number(action.slice(accept?"seasonoffer-accept-".length:"seasonoffer-decline-".length)),o=validOffers().find(x=>x.id===id);if(!o)return;
+     if(decline){b.offers=b.offers.filter(x=>x.id!==id);persist();render();return;}
+     state.offer={...o,type:state.freeAgent?"free":"transfer",fee:state.freeAgent?0:o.fee};b.offers=[];const out=prevActions("offer-accept");trackLeague();persist();render();return out;
+    }
+   }
+  }
+  const club=screen==="game"?state.club:null,day=screen==="game"?state.world?.day:null;const out=prevActions(action);
+  if(screen==="game"&&!state.match&&state.seasonBook&&(state.club!==club||state.world.day!==day)){trackLeague();syncSeasonTitles();processSeasonEnd();persist();render();}return out;
+ };
+ document.addEventListener("change",e=>{if(screen!=="game"||state.match)return;if(e.target.id==="stats-season"){statSeason=e.target.value;render();}if(e.target.id==="archive-season"){archiveSeason=e.target.value;archiveSelected="";render();}});
+ return {ensureSeasonBook,trackLeague,leagueSnapshot,cupSnapshot,matchContext,recordSeasonMatch,syncSeasonTitles,seasonOfferCandidates,processSeasonEnd,validOffers,statsView,archiveView,listArchive,finalHTML,koLabel};
+})();
+  window.STARTELF_RELEASE="2.6.0";
+  window.STARTELF_UPDATE_CONTEXT=()=>({busy:screen==="creator"||(screen==="game"&&!!state.match&&(!state.match.done||state.match.finalResult?.won&&!state.match.finalCelebrationSeen)),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;
     try{if(screen==="game"){const json=JSON.stringify(state);localStorage.setItem(KEY,json);return localStorage.getItem(KEY)===json;}

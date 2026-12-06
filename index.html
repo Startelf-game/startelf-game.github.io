@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-startelf-build="2.5.2">
+<html lang="de" data-startelf-build="2.6.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -119,6 +119,10 @@ body.in-scene{background:#175b12!important}body.in-scene .top,body.in-scene #nav
 @media(min-width:1320px){.hub-grid.career-clean{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}.hub-grid.career-clean-single{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:350px){.career-identity{gap:9px}.career-identity .portrait-small{width:52px}.hub-main .career-identity h1{font-size:1.28rem}}
 
+
+.stats-season-card h2,.archive-entry h2,.season-offer h3{margin:8px 0 10px}.stats-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stats-metrics>div{border:1px solid #ffffff18;background:#10171b44;border-radius:9px;padding:10px;display:grid;gap:4px;min-width:0}.stats-metrics .label{font-size:.64rem;letter-spacing:.025em}.stats-metrics b{font-size:clamp(.87rem,4vw,1.3rem);overflow-wrap:anywhere;line-height:1.16;font-variant-numeric:tabular-nums}.stat-details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.stat-details summary{cursor:pointer;font-weight:750;font-size:.85rem;padding:5px 0}.stat-competition{padding:9px 0;border-bottom:1px solid #ffffff16}.stat-trophy{display:flex;align-items:center;gap:8px;padding:9px 0;color:#ffe0a0;font-size:.87rem;line-height:1.4;border-bottom:1px solid #ffffff12}.stat-trophy>div{min-width:0}.stat-trophy p{margin:2px 0}.archive-round{font-size:.92rem;margin:16px 0 7px}.archive-table{font-size:.72rem;min-width:360px}.archive-table td,.archive-table th{padding:7px 5px}.archive-table td:nth-child(2){min-width:115px}.archive-champion{padding:11px 8px;border:1px solid #b68b38;border-radius:10px;margin:12px 0;color:#ffdfa0;background:#b88a1917;font-weight:800;display:flex;gap:9px;align-items:center}.archive-ko{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;border:1px solid #ffffff18;border-radius:9px;padding:9px 7px;margin:5px 0;font-size:.72rem}.archive-ko>div:last-of-type{justify-self:end;text-align:right}.archive-ko>b{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.96rem}.archive-ko>b small{display:block;font-size:.6rem;font-weight:500;color:var(--muted)}.archive-ko>p{grid-column:1/-1;text-align:center;margin:0}.archive-own{border-color:var(--club-accent);background:color-mix(in srgb,var(--club-primary) 13%,#22282c)}.season-offer{border:1px solid color-mix(in srgb,var(--club-primary) 45%,#64686a);border-radius:11px;padding:12px;margin:10px 0;background:#11171b33}.season-offer p{line-height:1.4}.season-offer .row button{min-height:44px}.final-result-card.final-won{border-color:#ad8033;background:linear-gradient(140deg,#51401c,#202826);color:#fff2c6}.final-result-card .label{color:#efc76f}
+.champion-overlay{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 37%,#694b1ba8,#111719f5 66%);padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));touch-action:pan-y}.champion-dialog{position:relative;z-index:2;width:min(100%,390px);max-height:100%;overflow:auto;padding:20px;text-align:center;border-radius:23px;border:1px solid #e6b751;background:linear-gradient(155deg,#262a29f0,#151b20f8);box-shadow:0 12px 70px #000b,0 0 30px #f7bd4c33;color:#fff4d2;animation:champion-rise .5s ease-out both}.champion-dialog>.label{color:#ffdc81;letter-spacing:.13em;font-weight:900}.champion-cup{display:block;width:min(60vw,210px);max-height:35dvh;margin:5px auto;filter:drop-shadow(0 6px 18px #ffcf5e44);animation:champion-cup-rise .85s cubic-bezier(.15,.7,.25,1) both}.champion-dialog h2{color:#ffdf83;font-size:clamp(1.5rem,6.8vw,2.1rem);letter-spacing:-.05em;line-height:1.05;margin:6px 0}.champion-competition{font-weight:800;color:#fff0c8;font-size:1.05rem;margin:9px 0}.champion-team{display:flex;align-items:center;justify-content:center;margin:10px 0}.champion-score{font-size:1.3rem;font-weight:950;letter-spacing:.04em;margin:8px 0}.champion-dialog p.tiny{color:#dacbaa;margin:8px 0 15px}.champion-dialog button.primary{background:linear-gradient(#ffe49b,#d9a338);border-color:#ffdf8a;color:#241a0c;min-height:48px}.gold-confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}.gold-confetti i{position:absolute;top:-18px;left:var(--cx);width:var(--cw);height:calc(var(--cw)*1.5);border-radius:1px;background:var(--gold);opacity:.88;box-shadow:0 0 4px #ffdd7750;animation:champion-confetti var(--cd) var(--cl) linear infinite;will-change:transform}.gold-confetti i:nth-child(3n){border-radius:50%;height:var(--cw)}@keyframes champion-confetti{from{transform:translate3d(0,-6vh,0) rotate(0)}to{transform:translate3d(var(--dr),115vh,0) rotate(var(--spin))}}@keyframes champion-rise{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}@keyframes champion-cup-rise{from{opacity:.3;transform:translateY(14px) scale(.78)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.gold-confetti i{animation:none;top:calc(var(--cx)*.94);transform:rotate(35deg);opacity:.4}.champion-cup,.champion-dialog{animation:none}}@media(min-width:650px){.stats-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -139,11 +143,11 @@ body.in-scene{background:#175b12!important}body.in-scene .top,body.in-scene #nav
   <button type="button" id="update-later" class="wide">Später</button>
  </section>
 </div>
-<script src="world-data.js?v=2.5.2"></script>
-<script src="world-data-extra.js?v=2.5.2"></script>
-<script src="rating-data.js?v=2.5.2"></script>
-<script src="world-engine.js?v=2.5.2"></script>
-<script src="competitions.js?v=2.5.2"></script>
+<script src="world-data.js?v=2.6.0"></script>
+<script src="world-data-extra.js?v=2.6.0"></script>
+<script src="rating-data.js?v=2.6.0"></script>
+<script src="world-engine.js?v=2.6.0"></script>
+<script src="competitions.js?v=2.6.0"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -347,8 +351,8 @@ function matchView(){
  if(m.phase==='scene')return sceneView(m,home,away);
  const headline=`<section class="card ticker-board"><div>${emblem(home)}</div><div><div class="match-clock">${daily?'TAGESAUFGABE':safe(m.competition||home.league)} · ${matchMinute(m)}′</div><div class="score-big">${matchScore(m)}</div><div class="scene-rating">Note ${m.rating.toFixed(1)}</div></div><div>${emblem(away)}</div></section>`;
  const logs=m.events.map(e=>tickerEventHTML(e,m)).join('');
- if(m.done)return heading(daily?'Tagesaufgabe beendet':'Abpfiff')+headline+`<section class="card"><h2>Deine Matchbilanz</h2><p>${m.goals} Tore · ${m.assists} Vorlagen · ${m.chances} kreierte Chancen · ${m.passes} Pässe · ${m.offsides||0} Abseits</p><p class="muted">${daily?'Tagesbestwert '+state.dailyBest.score+'/3':'Bewertung '+state.last.rating+' · '+state.last.earned+' XP'}</p>${button('Weiter','leave','primary wide')}</section>${m.developmentResult?developmentResultHTML(m.developmentResult):''}<section class="card"><h2>Liveticker</h2><div class="ticker-list">${logs}</div></section>`;
- return heading('Liveticker',daily?'Drei Trainingssituationen':(m.competition?m.competition+' · ':'')+'Spieltag '+(m.week+1))+headline+`<section class="card"><div class="between"><div class="label">${m.minute<45?'1. Halbzeit':m.minute===45?'Halbzeit':'2. Halbzeit'}</div><span class="tiny muted">${m.minute} / 90 Min.</span></div><div class="ticker-progress"><i style="width:${m.minute/90*100}%"></i></div><div class="speeds">${[1,2,3].map((n,i)=>button(['1× Normal','2× Schnell','3× Sehr schnell'][i],'speed-'+n,tickerSpeed===n?'selected':'')).join('')}</div>${m.phase==='preview'?button('Schlüsselszene spielen','continue-ticker','primary wide'):''}<div class="ticker-list">${logs}</div></section>`;
+ if(m.done)return heading(daily?'Tagesaufgabe beendet':'Abpfiff')+headline+`<section class="card"><h2>Deine Matchbilanz</h2><p>${m.goals} Tore · ${m.assists} Vorlagen · ${m.chances} kreierte Chancen · ${m.passes} Pässe${m.statsPartial?'':' ('+(m.completedPasses||0)+' angekommen)'} · ${m.offsides||0} Abseits</p><p class="muted">${daily?'Tagesbestwert '+state.dailyBest.score+'/3':'Bewertung '+state.last.rating+' · '+state.last.earned+' XP'}</p>${button('Weiter','leave','primary wide')}</section>${m.developmentResult?developmentResultHTML(m.developmentResult):''}<section class="card"><h2>Liveticker</h2><div class="ticker-list">${logs}</div></section>`;
+ return heading(m.finalStage?'FINALE · Liveticker':'Liveticker',daily?'Drei Trainingssituationen':(m.competition?m.competition+' · ':'')+'Spieltag '+(m.week+1))+headline+`<section class="card"><div class="between"><div class="label">${m.minute<45?'1. Halbzeit':m.minute===45?'Halbzeit':'2. Halbzeit'}</div><span class="tiny muted">${m.minute} / 90 Min.</span></div><div class="ticker-progress"><i style="width:${m.minute/90*100}%"></i></div><div class="speeds">${[1,2,3].map((n,i)=>button(['1× Normal','2× Schnell','3× Sehr schnell'][i],'speed-'+n,tickerSpeed===n?'selected':'')).join('')}</div>${m.phase==='preview'?button('Schlüsselszene spielen','continue-ticker','primary wide'):''}<div class="ticker-list">${logs}</div></section>`;
 }
 function scheduleTicker(){clearTimeout(tickerTimer);tickerTimer=setTimeout(()=>tick(),[0,650,290,95][tickerSpeed]);}
 function tick(force=false){
@@ -632,7 +636,7 @@ function updatePlayers(s,dt){
 function takeBall(s,p){
  const m=state.match,prev=s.motion;if(offsideTouch(s,p)){offsideWhistle(s,p);return;}s.offside=null;s.owner=p.id;s.motion=null;s.b.vx=s.b.vy=s.b.vz=s.b.z=0;s.b.x=p.x;s.b.y=p.y-.9;s.lastTouch=p.id;s.shot=null;
  if(p.team==='away'){endScene('Der Gegner erobert den Ball.','away');return;}
- if(prev?.action==='pass'&&prev.kicker===0&&p.id!==0){sceneDevelopment(s,1,8);if(prev.standard===0||prev.standard===2)sceneDevelopment(s,prev.standard+3,10);s.good=true;m.rating=clamp(m.rating+.16,1,10);m.chances++;s.comment=`${p.name} nimmt ${s.kind==='corner'?'deine Hereingabe':'deinen Pass'} an.`;}
+ if(prev?.action==='pass'&&prev.kicker===0&&p.id!==0){m.completedPasses=(m.completedPasses||0)+1;sceneDevelopment(s,1,8);if(prev.standard===0||prev.standard===2)sceneDevelopment(s,prev.standard+3,10);s.good=true;m.rating=clamp(m.rating+.16,1,10);m.chances++;s.comment=`${p.name} nimmt ${s.kind==='corner'?'deine Hereingabe':'deinen Pass'} an.`;}
  if(p.id===0){if(prev?.action==='pass'&&prev.kicker!==0&&s.players.some(q=>q.id===prev.kicker&&q.team==='home'))sceneDevelopment(s,2,6);s.comment='Du hast den Ball – entscheide selbst.';s.action='shot';updateControls();return;}
  s.motion={type:'think',time:0,id:p.id};updateControls();
 }
@@ -847,7 +851,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="career-v2.js?v=2.5.2"></script>
-<script src="pwa-update.js?v=2.5.2"></script>
+<script src="career-v2.js?v=2.6.0"></script>
+<script src="pwa-update.js?v=2.6.0"></script>
 </body>
 </html>
