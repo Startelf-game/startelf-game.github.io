@@ -1,10 +1,10 @@
 {
-  "version": "2.6.0",
-  "name": "Finale, Transfers & Saisonarchiv",
+  "version": "2.6.1",
+  "name": "Realistischer Wettbewerbskalender",
   "notes": [
-    "Goldener Konfettiregen und große Trophäe bei gewonnenen Finalspielen – auch nach Elfmeterschießen.",
-    "Leistungsabhängige Vertragsangebote von mehreren Vereinen zum Saisonwechsel.",
-    "Stats nach Saison, Mannschaft und Wettbewerb: Tore, Vorlagen, Pässe, Passquote und Titel.",
-    "Dauerhaftes Saisonarchiv mit Abschlusstabellen und allen K.-o.-Runden deiner Wettbewerbe."
+    "WM, EM, Klub-WM, Nations League und Nachwuchsturniere in realistischen Austragungszeiträumen.",
+    "Champions League, Europa League und Conference League mit getrennten Liga- und K.-o.-Phasen; bekannte Rahmentermine 2025/26 und 2026/27.",
+    "Länderspielfenster, Wochenend-Ligaspiele, Winterpausen und regionale Pokaltermine; Terminverlegung bei direkten Überschneidungen.",
+    "Bereits gespielte Ergebnisse, Titel und Karriere bleiben erhalten. Zukünftige Termine sind ein Spielmodell."
   ]
 }

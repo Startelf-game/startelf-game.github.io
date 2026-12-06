@@ -67,7 +67,105 @@ window.StartelfCompetitionEngine = function StartelfCompetitionEngine(E){
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function team(w,c,id){if(id?.startsWith("c:")){const t=E.teams[+id.slice(2)];return {...t,id,rating:E.rating(w,t.id),conf:countryConf[t.country]||"UEFA"};}const t=nations[id]||extras[id];return t?{...t,rating:c.ratings[id]??t.baseRating}:null;}
   const strength=(w,c,id)=>team(w,c,id)?.rating??35;
-  const dates=(s,y)=>[E.date(y,s.month,s.day),E.date(y+(s.cross?1:0),s.endMonth,s.endDay)];
+  const calendar=(function tournamentCalendar(){
+ const D=E.date,W=E.wd,df=(y,list)=>list.map(([m,d,o=0])=>D(y+o,m,d));
+ const align=(d,w)=>{const x=d+(w-W(d)+7)%7;return x-d>3?x-7:x;};
+ const windows=(y,m)=>E.internationalWindows(y).find(([a])=>new Date(a*86400000).getUTCMonth()+1===m);
+ const points=(a,b,n)=>Array.from({length:n},(_,i)=>n===1?b:Math.round(a+(b-a)*i/(n-1)));
+ const pick=(a,n)=>!n?[]:n===1?[a.at(-1)]:n===a.length?a.slice():n>a.length?points(a[0],a.at(-1),n):Array.from({length:n},(_,i)=>a[Math.round(i*(a.length-1)/(n-1))]);
+ const fit=(preferred,floor,deadline,gap=3)=>{const n=preferred.length;if(!n)return [];const end=Math.max(deadline,floor+(n-1)*gap);let previous=floor-gap;return preferred.map((d,i)=>previous=Math.max(previous+gap,Math.min(end-(n-i-1)*gap,d),floor));};
+ // One representative date per matchday; knockout rounds retain the game's single-leg format.
+ const exact={
+  ucl:{2025:[[9,16],[9,30],[10,21],[11,4],[11,25],[12,9],[1,20,1],[1,28,1]],2026:[[9,8],[10,13],[10,20],[11,3],[11,24],[12,8],[1,19,1],[1,27,1]]},
+  uel:{2025:[[9,25],[10,2],[10,23],[11,6],[11,27],[12,11],[1,22,1],[1,29,1]],2026:[[9,17],[10,15],[10,22],[11,5],[11,26],[12,10],[1,21,1],[1,28,1]]},
+  uecl:{2025:[[10,2],[10,23],[11,6],[11,27],[12,11],[12,18]],2026:[[10,15],[10,22],[11,5],[11,26],[12,10],[12,17]]}
+ };
+ const exactKO={
+  ucl:{2025:[[3,10,1],[4,7,1],[4,28,1],[5,30,1]],2026:[[3,9,1],[4,6,1],[4,27,1],[6,5,1]]},
+  uel:{2025:[[3,12,1],[4,9,1],[4,30,1],[5,20,1]],2026:[[3,11,1],[4,8,1],[4,29,1],[5,26,1]]},
+  uecl:{2025:[[3,12,1],[4,9,1],[4,30,1],[5,27,1]],2026:[[3,11,1],[4,8,1],[4,29,1],[6,2,1]]}
+ };
+ function uefaGroup(k,y){if(exact[k][y])return df(y,exact[k][y]);return df(y,exact[k][2026]).map(d=>{let x=align(d,k==="ucl"?2:4);while(E.isInternational(x))x+=7;return x;});}
+ function uefaKO(k,y){if(exactKO[k][y])return df(y,exactKO[k][y]);return df(y,[[3,10,1],[4,7,1],[4,28,1],k==="ucl"?[5,30,1]:k==="uel"?[5,20,1]:[5,27,1]]).map((d,i)=>align(d,i===3?k==="ucl"?6:3:k==="ucl"?2:4));}
+ function nationalAutumn(y){const sep=windows(y,9),oct=windows(y,10),nov=windows(y,11);return y===2025?[sep[0]+3,sep[0]+6,oct[0]+3,oct[0]+6,nov[0]+3,nov[0]+6]:[sep[0]+3,sep[0]+6,sep[0]+10,sep[0]+13,nov[0]+3,nov[0]+6];}
+ function bounds(s,y){
+  const k=s.key;if(exact[k])return [uefaGroup(k,y)[0],uefaKO(k,y).at(-1)];
+  if(k==="wc")return y===2030?[D(y,6,8),D(y,7,21)]:[D(y,6,11),D(y,7,19)];
+  if(k==="euro")return [D(y,6,9),D(y,7,9)];
+  if(k==="afcon")return y===2027?[D(y,6,19),D(y,7,17)]:y===2025?[D(y,12,21),D(y+1,1,18)]:[D(y,6,18),D(y,7,16)];
+  if(k==="asian")return y===2027?[D(y,12,23),D(y+1,1,21)]:[D(y,1,7),D(y,2,5)];
+  if(k==="u17wc"&&y===2026)return [D(y,11,19),D(y,12,13)];
+  if(k==="unl")return [nationalAutumn(y)[0],y===2026?D(y+1,6,13):windows(y+1,6)[1]];
+  if(k.startsWith("qual:")||k==="cnl")return [nationalAutumn(y)[0],windows(y+1,3)[1]];
+  if(k==="friendly"){const a=windows(y,6);return [a[0]+3,a[0]+6];}
+  if(k==="lib"||k==="sud")return [D(y,4,7),D(y,11,k==="lib"?28:21)];
+  if(k==="rec")return [D(y,2,25),D(y,2,25)];
+  if(k==="usuper"){const d=y===2025?D(y,8,13):align(D(y,8,12),3);return [d,d];}
+  if(k.startsWith("super:")){const country=k.slice(6),d=country==="Spanien"?align(D(y+1,1,12),0):country==="Italien"?align(D(y,12,20),0):country==="Deutschland"?align(D(y,8,16),6):align(D(y,8,3),0);return [d,d];}
+  if(k==="dom:Deutschland")return [D(y,8,y===2026?21:15),y===2025?D(2026,5,23):y===2026?D(2027,5,29):align(D(y+1,5,25),6)];
+  if(k==="dom:England")return [D(y,8,2),y===2025?D(y+1,5,16):align(D(y+1,5,18),6)];
+  if(k==="dom:Österreich")return [D(y,7,25),D(y+1,5,1)];
+  if(k==="dom:Brasilien")return [D(y,2,18),D(y,11,25)];
+  if(k==="dom:Argentinien")return [D(y,2,18),D(y,12,5)];
+  if(k==="dom:Spanien")return [D(y,10,28),align(D(y+1,4,25),6)];
+  if(k==="dom:Frankreich")return [D(y,9,15),align(D(y+1,5,23),6)];
+  return [D(y,s.month,s.day),D(y+(s.cross?1:0),s.endMonth,s.endDay)];
+ }
+ function koSlots(s,y){
+  const k=s.key,[a,b]=bounds(s,y);
+  if(exact[k])return uefaKO(k,y);
+  if(k==="unl")return [windows(y+1,3)[0]+3,y===2026?D(y+1,6,9):b-4,b];
+  if(k==="cnl")return [windows(y+1,3)[0]+1,windows(y+1,3)[0]+4,b];
+  if(k==="lib"||k==="sud")return df(y,[[8,12],[9,16],[10,21],[11,k==="lib"?28:21]]).map((d,i)=>i===3?d:align(d,k==="lib"?3:4));
+  if(k==="dom:Deutschland")return df(y,[[8,y===2026?21:15],[9,2],[10,y===2026?27:28],[12,y===2026?1:2],[2,3,1],[4,21,1]]).concat(b);
+  if(k==="dom:England")return df(y,[[8,2],[9,6],[10,25],[11,29],[1,10,1],[2,14,1],[3,7,1],[4,25,1]]).concat(b);
+  if(k==="efl")return df(y,[[8,12],[8,26],[9,23],[10,28],[12,16],[1,14,1],[3,15,1]]);
+  if(k==="dom:Österreich")return df(y,[[7,25],[8,27],[10,29],[2,6,1],[4,1,1],[5,1,1]]);
+  if(k==="dom:Spanien")return df(y,[[10,28],[12,2],[1,7,1],[1,14,1],[2,4,1],[3,4,1]]).concat(b);
+  if(k==="dom:Frankreich")return df(y,[[9,17],[10,15],[11,15],[12,20],[1,10,1],[2,4,1],[3,4,1],[4,22,1]]).concat(b);
+  if(s.domestic&&!s.supercup)return points(a,b,8).map((d,i)=>i===7?b:align(d,3));
+  if(k==="acl"||k==="acl2")return df(y,[[9,16],[10,21],[12,9],[2,17,1],[3,11,1],[4,21,1]]).concat(b);
+  if(k==="cafcl"||k==="cafcc")return df(y,[[9,12],[10,23],[2,13,1],[4,10,1]]).concat(b);
+  if(k==="ccc")return df(y,[[2,11],[3,11],[4,8],[4,29]]).concat(b);
+  if(k==="inter")return points(a,b,4);
+  if(s.supercup||s.champions&&s.size===2||a===b)return [b];
+  return [];
+ }
+ function groupSlots(s,y){
+  const k=s.key,[a,b]=bounds(s,y);
+  if(exact[k])return uefaGroup(k,y);
+  if(k.startsWith("qual:")){const mar=windows(y+1,3);return nationalAutumn(y).concat(mar[0]+3,mar[0]+6);}
+  if(k==="unl"||k==="cnl")return nationalAutumn(y);
+  if(k==="friendly")return [a,b];
+  if(k==="lib"||k==="sud")return df(y,[[4,8],[4,15],[4,29],[5,6],[5,20],[5,27]]).map(d=>align(d,k==="lib"?3:4));
+  if(k==="acl")return df(y,[[9,16],[10,21],[11,25],[12,9],[2,10,1],[2,17,1]]);
+  if(k==="ofccl")return points(a,a+10,3);
+  return points(a,a+Math.round((b-a)*.36),3);
+ }
+ function phaseDates(t,s,minDay,locked=null){
+  const [a,b]=bounds(s,t.year);let count,preferred,deadline;
+  if(t.phase==="ko"){
+   const size=t.pairs.length*2+t.byes.length;count=Math.max(1,Math.ceil(Math.log2(size)));
+   const slots=koSlots(s,t.year);
+   if(slots.length){preferred=s.mode==="ko"&&t.round===0?pick(slots,count):slots.length>=count?slots.slice(-count):pick(slots,count);}
+   else preferred=points(s.mode==="ko"?a:Math.round(a+(b-a)*.48),b,count);
+   deadline=b;
+  }else if(t.phase==="friendly"){preferred=[a];deadline=b;}
+  else{const slots=groupSlots(s,t.year),all=pick(slots,Math.max(1,t.rounds?.length||0));preferred=all.slice(t.round);if(!preferred.length)preferred=[slots.at(-1)];deadline=slots.at(-1);}
+  if(locked!==null)return [locked,...fit(preferred.slice(1),Math.max(minDay,locked+3),deadline)];
+  return fit(preferred,Math.max(a,minDay),deadline);
+ }
+ function schedule(t,s,minDay,locked=null){const d=phaseDates(t,s,minDay,locked);t.calendarVersion=2;t.nextDay=d[0];t.dateQueue=d.slice(1);t.start=bounds(s,t.year)[0];t.end=Math.max(bounds(s,t.year)[1],d.at(-1));}
+ function advanceDate(t,s,previous,transition=false){if(!transition&&t.dateQueue?.length){t.nextDay=t.dateQueue.shift();return;}schedule(t,s,previous+3);}
+ function migrate(w,c,match){
+  if(c.calendarVersion===2)return;
+  for(const t of Object.values(c.active)){if(t.finished||!map[t.key])continue;const locked=match?.tournament&&!match.done&&match.fixture?.competitionId===t.id?match.fixture.day:null,last=t.matches?.at(-1)?.day??-Infinity;schedule(t,map[t.key],Math.max(w.day,c.day,last+3),locked);}
+  c.calendarVersion=2;
+ }
+ function postponeRound(t,after){if(!t||t.finished||t.nextDay>=after)return;t.nextDay=after;let p=after;t.dateQueue=(t.dateQueue||[]).map(d=>p=Math.max(d,p+3));t.end=Math.max(t.end,t.dateQueue.at(-1)||after);}
+ return {bounds,uefaGroup,uefaKO,nationalAutumn,groupSlots,koSlots,schedule,advanceDate,migrate,postponeRound};
+})();
+  const dates=calendar.bounds;
   const sortBy=(ids,w,c)=>ids.slice().sort((a,b)=>strength(w,c,b)-strength(w,c,a)||a.localeCompare(b));
   const nationalPool=conf=>Object.values(nations).filter(n=>n.code!=="RUS"&&(conf==="ALL"||n.conf===conf)).map(n=>n.id);
   const clubPool=(w,conf)=>Object.values(w.leagues).filter(l=>E.specs[l.key].tier===1&&(conf==="ALL"||countryConf[E.specs[l.key].country]===conf)).flatMap(l=>l.members.filter(id=>!E.teams[id].legacy).map(id=>"c:"+id)).concat(Object.values(extras).filter(t=>conf==="ALL"||t.conf===conf).map(t=>t.id));
@@ -94,13 +192,11 @@ window.StartelfCompetitionEngine = function StartelfCompetitionEngine(E){
   function make(w,c,s,y){let ids=participants(w,c,s,y);if(ids.length<2)return null;const [start,end]=dates(s,y),seed=E.hash(s.key+":"+y);const t={id:s.key+":"+y,key:s.key,name:s.name,year:y,type:s.type,conf:s.conf,age:s.age||0,start,end,participants:ids,mode:s.mode,round:0,phase:s.mode==="ko"?"ko":s.mode==="friendly"?"friendly":"groups",rounds:[],groups:[],table:{},matches:[],finished:false,winner:null,byes:[],nextDay:start,step:1};
     if(s.mode==="ko"){const q=koPairs(ids,seed);t.pairs=q.pairs;t.byes=q.byes;t.step=Math.max(1,Math.floor((end-start)/Math.max(1,Math.ceil(Math.log2(ids.length))-1)));}
     else if(s.mode==="friendly"){const a=shuffle(ids,seed);t.pairs=a.slice(0,a.length-a.length%2).filter((_,i)=>!(i%2)).map((x,i)=>[x,a[i*2+1]]);}
-    else if(s.mode==="league36"){const a=shuffle(ids,seed),n=a.length,games=Math.min(s.games||8,n-1),pairs=[];for(let i=0;i<Math.floor(games/2);i++){const off=i+1;for(let j=0;j<n;j++)pairs.push([a[j],a[(j+off)%n]]);} // partition into real matchdays (each team at most one game)
-      const pending=pairs.slice();while(pending.length){const used=new Set(),r=[];for(let i=0;i<pending.length;){const [x,z]=pending[i];if(!used.has(x)&&!used.has(z)){used.add(x);used.add(z);r.push(pending.splice(i,1)[0]);}else i++;}t.rounds.push(r);}
-      t.groups=[ids];t.table=Object.fromEntries(ids.map(id=>[id,row(id)]));t.pairs=t.rounds[0];t.step=Math.max(1,Math.floor((end-start)/(t.rounds.length+5)));
-    }else{const size=s.qual?Math.max(3,Math.ceil(ids.length/Math.ceil(ids.length/5))):4;let groups=Math.ceil(ids.length/size);if(ids.length===4)groups=1;const a=sortBy(ids,w,c),arr=Array.from({length:groups},()=>[]);for(let i=0;i<a.length;i++){const pot=Math.floor(i/groups),idx=pot%2?groups-1-i%groups:i%groups;arr[idx].push(a[i]);}t.groups=arr;t.table=Object.fromEntries(ids.map(id=>[id,row(id)]));const all=arr.map(rr);t.rounds=Array.from({length:Math.max(...all.map(x=>x.length))},(_,i)=>all.flatMap(x=>x[i]||[]));t.pairs=t.rounds[0];const ko=s.qual?0:Math.ceil(Math.log2(Math.max(2,Math.floor(groups*2))));t.step=Math.max(1,Math.floor((end-start)/Math.max(1,t.rounds.length+ko+1)));}
-    return t;
+    else if(s.mode==="league36"){const a=shuffle(ids,seed),games=Math.min(s.games||8,a.length-1);t.rounds=rr(a).slice(0,games);t.groups=[ids];t.table=Object.fromEntries(ids.map(id=>[id,row(id)]));t.pairs=t.rounds[0];
+    }else{const size=s.qual?Math.max(3,Math.ceil(ids.length/Math.ceil(ids.length/5))):4;let groups=Math.ceil(ids.length/size);if(ids.length===4)groups=1;const a=sortBy(ids,w,c),arr=Array.from({length:groups},()=>[]);for(let i=0;i<a.length;i++){const pot=Math.floor(i/groups),idx=pot%2?groups-1-i%groups:i%groups;arr[idx].push(a[i]);}t.groups=arr;t.table=Object.fromEntries(ids.map(id=>[id,row(id)]));const all=arr.map(g=>{const r=rr(g);return ["unl","cnl","lib","sud","acl"].includes(s.key)?r.concat(r.map(z=>z.map(([a,b])=>[b,a]))):r;});t.rounds=Array.from({length:Math.max(...all.map(x=>x.length))},(_,i)=>all.flatMap(x=>x[i]||[]));t.pairs=t.rounds[0];const ko=s.qual?0:Math.ceil(Math.log2(Math.max(2,Math.floor(groups*2))));t.step=Math.max(1,Math.floor((end-start)/Math.max(1,t.rounds.length+ko+1)));}
+    calendar.schedule(t,s,start);return t;
   }
-  function create(w){return {version:1,day:w.day,ratings:Object.fromEntries([...Object.values(nations),...Object.values(extras)].map(x=>[x.id,x.baseRating])),active:{},history:[],created:{}};}
+  function create(w){return {version:1,calendarVersion:2,day:w.day,ratings:Object.fromEntries([...Object.values(nations),...Object.values(extras)].map(x=>[x.id,x.baseRating])),active:{},history:[],created:{}};}
   function nextCreation(w,c,limit){const year=new Date(limit*86400000).getUTCFullYear(),from=new Date(Math.max(E.date(2025,7,1),c.day)*86400000).getUTCFullYear()-1;let best=null;for(let y=Math.max(2025,from);y<=year;y++)for(const s of specs){if((y-s.anchor)%s.cycle||y<s.anchor)continue;const [d,end]=dates(s,y),id=s.key+":"+y;if(end<E.date(2025,7,1)||end<c.day||d>limit||c.created[id])continue;const start=Math.max(d,c.day);if(start<=limit&&(!best||start<best.day||start===best.day&&id.localeCompare(best.id)<0))best={s,y,id,day:start};}return best;}
   function poisson(mu,r){const p=Math.exp(-mu);let n=0,v=1;do{n++;v*=r();}while(v>p&&n<10);return n-1;}
   function score(w,c,t,a,b){const r=E.rng(E.hash(t.id+":"+t.round+":"+a+":"+b)),d=clamp((strength(w,c,a)-strength(w,c,b))/28,-2.5,2.5);return [poisson(clamp(1.33*Math.exp(.6*d),.14,6),r),poisson(clamp(1.15*Math.exp(-.6*d),.14,6),r)];}
@@ -112,15 +208,15 @@ window.StartelfCompetitionEngine = function StartelfCompetitionEngine(E){
       for(const [a,b,x,y] of [[p[0],p[1],g,h],[p[1],p[0],h,g]])if(a.startsWith("n:")&&t.age===0){const expected=1/(1+Math.pow(10,(strength(w,c,b)-strength(w,c,a))/40));c.ratings[a]=clamp(Math.round((c.ratings[a]+((x>y?1:x===y?.5:0)-expected)*1.5)*10)/10,5,99);}
     }
     if(t.phase==="friendly"){complete(w,c,t,null);return applied;}
-    if(t.phase==="ko"){if(wins.length<=1){complete(w,c,t,wins[0]);return applied;}const q=koPairs(wins,E.hash(t.id+":"+t.round));t.pairs=q.pairs;t.byes=q.byes;t.round++;t.nextDay=Math.min(t.end,Math.max(t.nextDay+1,t.nextDay+t.step));return applied;}
-    t.round++;if(t.round<t.rounds.length){t.pairs=t.rounds[t.round];t.nextDay+=t.step;return applied;}
+    if(t.phase==="ko"){if(wins.length<=1){complete(w,c,t,wins[0]);return applied;}const q=koPairs(wins,E.hash(t.id+":"+t.round));t.pairs=q.pairs;t.byes=q.byes;t.round++;calendar.advanceDate(t,s,t.nextDay);return applied;}
+    t.round++;if(t.round<t.rounds.length){t.pairs=t.rounds[t.round];calendar.advanceDate(t,s,t.nextDay);return applied;}
     if(s.qual){const q=ranking(t.table).slice(0,s.limit).map(x=>x.id);complete(w,c,t,q[0],q);return applied;}
     let adv=[];if(s.mode==="league36"){adv=ranking(t.table).slice(0,16).map(x=>x.id);}else{let thirds=[];for(const g of t.groups){const ranked=ranking(Object.fromEntries(g.map(id=>[id,t.table[id]])));adv.push(...ranked.slice(0,2).map(x=>x.id));if(ranked[2])thirds.push(ranked[2]);}let target=1;while(target<adv.length)target*=2;if(target>adv.length)adv.push(...ranking(Object.fromEntries(thirds.map(x=>[x.id,x]))).slice(0,target-adv.length).map(x=>x.id));}
-    if(adv.length<2){complete(w,c,t,adv[0]);return applied;}const q=koPairs(adv,E.hash(t.id+":ko"));t.phase="ko";t.byes=q.byes;t.pairs=q.pairs;t.nextDay+=t.step;t.step=Math.max(1,Math.floor((t.end-t.nextDay)/Math.max(1,Math.ceil(Math.log2(adv.length))-1)));return applied;
+    if(adv.length<2){complete(w,c,t,adv[0]);return applied;}const q=koPairs(adv,E.hash(t.id+":ko"));t.phase="ko";t.byes=q.byes;t.pairs=q.pairs;calendar.advanceDate(t,s,t.nextDay,true);return applied;
   }
   function peek(w,c,limit,filter){if(!c)return null;const clone=JSON.parse(JSON.stringify(c)),wc={...w,ratings:{...w.ratings}};return advance(wc,clone,limit,filter);}
   let archiveHook=null;
-  function advance(w,c,limit,filter=null,provided=null){if(limit<c.day)return null;let guard=0;while(guard++<16000){const t=Object.values(c.active).filter(x=>!x.finished&&x.nextDay<=limit).sort((a,b)=>a.nextDay-b.nextDay||a.id.localeCompare(b.id))[0];const creation=nextCreation(w,c,limit);if(creation&&(!t||creation.day<=t.nextDay)){const n=make(w,c,creation.s,creation.y);c.created[creation.id]=1;if(n){n.nextDay=Math.max(n.nextDay,creation.day,E.date(2025,7,1));c.active[creation.id]=n;}continue;}if(!t)break;
+  function advance(w,c,limit,filter=null,provided=null){if(limit<c.day)return null;let guard=0;while(guard++<16000){const t=Object.values(c.active).filter(x=>!x.finished&&x.nextDay<=limit).sort((a,b)=>a.nextDay-b.nextDay||a.id.localeCompare(b.id))[0];const creation=nextCreation(w,c,limit);if(creation&&(!t||creation.day<=t.nextDay)){const n=make(w,c,creation.s,creation.y);c.created[creation.id]=1;if(n){while(!n.finished&&n.nextDay<creation.day)finishRound(w,c,n,null);c.active[creation.id]=n;}continue;}if(!t)break;
       if(filter&&!provided){const p=t.pairs.find(p=>filter(match(t,p),team(w,c,p[0]),team(w,c,p[1])));if(p){c.day=Math.max(c.day,t.nextDay-1);return match(t,p);}}
       const playedDay=t.nextDay;finishRound(w,c,t,provided);c.day=Math.max(c.day,playedDay);
       if(t.finished){archiveHook?.(w,c,t);const retain=Object.values(c.active).filter(x=>x.finished&&x.key===t.key).sort((a,b)=>b.year-a.year);for(const old of retain.slice(1))delete c.active[old.id];t.rounds=[];t.pairs=[];t.byes=[];}
@@ -129,5 +225,5 @@ window.StartelfCompetitionEngine = function StartelfCompetitionEngine(E){
     if(guard>=16000)throw Error("Tournament simulation limit");c.day=limit;if(provided&&!provided.applied)throw Error("Tournament match not applied");return null;
   }
   function nationKey(name){const aliases={"Kapverden":"Kap Verde","Jamaica":"Jamaika","Tschechische Republik":"Tschechien","Vereinigte Staaten":"USA","Korea":"Südkorea"};return Object.values(nations).find(x=>x.name===(aliases[name]||name))?.id||null;}
-  return {nations,extras,specs,map,create,team,advance,peek,nationKey,rank:ranking,nationalPool,setArchiveHook:fn=>{archiveHook=fn;}};
+  return {nations,extras,specs,map,create,team,advance,peek,nationKey,rank:ranking,nationalPool,setArchiveHook:fn=>{archiveHook=fn;},calendar,migrateCalendar:calendar.migrate,postponeRound:calendar.postponeRound};
 };

@@ -45,15 +45,74 @@ window.StartelfWorldEngine = function StartelfWorldEngine(dataset, historical, o
   const row=id=>({id,mp:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
   function add(c,a,b,g,h){for(const [id,x,y] of [[a,g,h],[b,h,g]]){const t=c.table[id];if(!t)throw Error("Unknown club in fixture");t.mp++;t.gf+=x;t.ga+=y;t.w+=+(x>y);t.d+=+(x===y);t.l+=+(x<y);t.pts+=x>y?3:x===y?1:0;}}
   function rr(ids,double=true){let a=ids.slice();if(a.length%2)a.push(-1);const rounds=[];for(let i=0;i<a.length-1;i++){const pairs=[];for(let j=0;j<a.length/2;j++){let h=a[j],v=a[a.length-1-j];if((i+j)%2)[h,v]=[v,h];if(h>=0&&v>=0)pairs.push([h,v]);}rounds.push(pairs);a.splice(1,0,a.pop());}return double?rounds.concat(rounds.map(r=>r.map(([a,b])=>[b,a]))):rounds;}
-  function season(spec,members,year,first=false){const calendar=spec.season==="2025",arg=spec.key==="ar.1";let start=calendar?date(year,2,1):date(year,8,1),end=calendar?date(year,12,10):date(year+1,5,25);
+  const {internationalWindows,isInternational,leagueDays,bounds,migrateLeagueCalendar,deferLeague,wd,onOrAfter}=(function calendarEngine(){
+ const wd=d=>new Date(d*DAY).getUTCDay(),yearAt=d=>new Date(d*DAY).getUTCFullYear(),onOrAfter=(d,w)=>d+(w-wd(d)+7)%7,monday=(y,m,d)=>onOrAfter(date(y,m,d),1);
+ function internationalWindows(y){
+  if(y===2025)return [[date(y,3,17),date(y,3,25)],[date(y,6,2),date(y,6,10)],[date(y,9,1),date(y,9,9)],[date(y,10,6),date(y,10,14)],[date(y,11,10),date(y,11,18)]];
+  if(y===2026)return [[date(y,3,23),date(y,3,31)],[date(y,6,1),date(y,6,9)],[date(y,9,21),date(y,10,6)],[date(y,11,9),date(y,11,17)]];
+  const a=monday(y,3,19),b=monday(y,6,1),c=monday(y,9,19),d=monday(y,11,7);return [[a,a+8],[b,b+8],[c,c+15],[d,d+8]];
+ }
+ const isInternational=d=>internationalWindows(yearAt(d)).some(([a,b])=>d>=a&&d<=b);
+ function leagueBlocked(spec,d){
+  if(isInternational(d))return true;
+  const x=new Date(d*DAY),m=x.getUTCMonth()+1,n=x.getUTCDate(),y=x.getUTCFullYear(),country=spec.country;
+  if(spec.season==="2025"){
+   if((y-2026)%4===0&&d>=date(y,5,25)&&d<=date(y,7,y===2030?21:19))return true;
+   if((y-2028)%4===0&&d>=date(y,6,9)&&d<=date(y,7,9))return true;
+   if((y-2025)%4===0&&d>=date(y,6,14)&&d<=date(y,7,13))return true;
+  }else if(country==="Österreich"&&((m===12&&n>=15)||m===1||m===2&&n<=4))return true;
+  else if(country!=="England"&&((m===12&&n>=22)||m===1&&n<=5))return true;
+  if(country==="Deutschland"&&spec.tier===1&&((m===8&&n<20)||(m===5&&n>=21)))return true;
+  return false;
+ }
+ function leagueDays(spec,start,end,count){
+  if(!count)return [];
+  const allowed=[];for(let d=start;d<=end;d++)if(!leagueBlocked(spec,d))allowed.push(d);
+  const weekends=allowed.filter(d=>wd(d)===6),midweeks=allowed.filter(d=>wd(d)===3);
+  const choose=(arr,n)=>Array.from({length:n},(_,i)=>arr[Math.round(i*(arr.length-1)/Math.max(1,n-1))]);
+  if(weekends.length>=count)return choose(weekends,count);
+  const selected=new Set(weekends),needed=count-weekends.length;
+  for(const d of choose(midweeks,Math.min(needed,midweeks.length)))selected.add(d);
+  if(selected.size<count){for(const d of allowed){if(selected.size>=count)break;if(!selected.has(d)&&[...selected].every(x=>Math.abs(x-d)>=2))selected.add(d);}}
+  if(selected.size<count){for(const d of allowed){if(selected.size>=count)break;selected.add(d);}}
+  if(selected.size<count){let d=end;while(selected.size<count){d++;if(!leagueBlocked(spec,d)&&[...selected].every(x=>Math.abs(x-d)>=2))selected.add(d);}}
+  return [...selected].sort((a,b)=>a-b).slice(0,count);
+ }
+ function bounds(spec,y,first){
+  if(spec.season==="2025")return [first?date(2025,7,1):date(y,2,1),date(y,12,10)];
+  const p=({"England":[8,9],"Deutschland":spec.tier===1?[8,20]:[8,1],"Spanien":[8,15],"Italien":[8,20],"Frankreich":[8,15],"Österreich":[7,25],"Belgien":[7,25],"Portugal":[8,8],"Niederlande":[8,8]})[spec.country]||[8,1];
+  return [date(y,...p),(y+1-2026)%4===0?date(y+1,5,24):date(y+1,5,25)];
+ }
+ function migrateLeagueCalendar(w,locked){
+  if(w.calendarVersion===2)return;
+  for(const c of Object.values(w.leagues)){
+   const spec=specs[c.key];if(!spec||c.round>=c.rounds.length)continue;
+   const lockedHere=locked&&!locked.tournament&&locked.fixture?.key===c.key&&locked.fixture?.year===c.year&&locked.fixture?.round===c.round;
+   const [start,end]=bounds(spec,c.year,c.year===2025),from=c.round+(lockedHere?1:0),floor=Math.max(start,w.day+(lockedHere?2:0),from?c.rounds[from-1].day+2:0);
+   const days=leagueDays(spec,floor,Math.max(floor,end),c.rounds.length-from);
+   for(let i=from;i<c.rounds.length;i++)c.rounds[i].day=days[i-from];
+   if(c.rounds.at(-1)?.day>=c.rollover){const newDay=c.rounds.at(-1).day+1;for(const z of Object.values(w.leagues))if(specs[z.key].country===spec.country)z.rollover=Math.max(z.rollover,newDay);}
+  }
+  w.calendarVersion=2;
+ }
+ function deferLeague(w,fixture,after){
+  const c=w.leagues[fixture?.key],spec=specs[fixture?.key];if(!c||!spec||c.year!==fixture.year||c.round!==fixture.round)return false;
+  const first=c.rounds[c.round];if(!first||first.day>=after)return false;
+  let previous=after-2;for(let i=c.round;i<c.rounds.length;i++){const r=c.rounds[i];let d=Math.max(r.day,previous+2);while(leagueBlocked(spec,d))d++;r.day=d;previous=d;}
+  if(previous>=c.rollover){for(const z of Object.values(w.leagues))if(specs[z.key].country===spec.country)z.rollover=Math.max(z.rollover,previous+1);}
+  return true;
+ }
+ return {internationalWindows,isInternational,leagueDays,bounds,migrateLeagueCalendar,deferLeague,wd,onOrAfter};
+})();
+  function season(spec,members,year,first=false){const calendar=spec.season==="2025",arg=spec.key==="ar.1";let [start,end]=bounds(spec,year,first);
     if(first&&calendar)start=date(2025,7,1);
     const c={key:spec.key,year,members:members.slice(),round:0,table:Object.fromEntries(members.map(id=>[id,row(id)])),results:[],scorers:{},rounds:[],rollover:calendar?date(year+1,1,1):date(year+1,7,1)};
     let rounds=rr(members,!arg);
     if(first&&spec.key.startsWith("br.")){const played=new Set();for(const [a,b,g,h] of spec.prior){if(c.table[a]&&c.table[b]&&!played.has(a+":"+b)){played.add(a+":"+b);add(c,a,b,g,h);}}rounds=rounds.map(r=>r.filter(([a,b])=>!played.has(a+":"+b))).filter(r=>r.length);}
-    c.rounds=rounds.map((pairs,i)=>({day:Math.round(start+(end-start)*i/Math.max(1,rounds.length-1)),pairs}));
+    const dates=leagueDays(spec,start,end,rounds.length);c.rounds=rounds.map((pairs,i)=>({day:dates[i],pairs}));
     return c;
   }
-  function create(){return {version:2,day:date(2025,7,1),ratings:Object.fromEntries(teams.map(t=>[t.id,t.baseRating])),leagues:Object.fromEntries(Object.values(specs).map(s=>[s.key,season(s,s.members,2025,true)])),history:[],seasons:0};}
+  function create(){return {version:2,calendarVersion:2,day:date(2025,7,1),ratings:Object.fromEntries(teams.map(t=>[t.id,t.baseRating])),leagues:Object.fromEntries(Object.values(specs).map(s=>[s.key,season(s,s.members,2025,true)])),history:[],seasons:0};}
   const leagueFor=(w,id)=>Object.values(w.leagues).find(c=>c.members.includes(id));
   function next(w,id){const c=leagueFor(w,id);if(!c)return null;for(let i=c.round;i<c.rounds.length;i++){const p=c.rounds[i].pairs.find(p=>p.includes(id));if(p)return {key:c.key,year:c.year,round:i,day:c.rounds[i].day,home:p[0],away:p[1],opponent:p[0]===id?p[1]:p[0]};}return null;}
   function poisson(mu,r){const p=Math.exp(-mu);let n=0,v=1;do{n++;v*=r();}while(v>p&&n<12);return n-1;}
@@ -79,5 +138,5 @@ window.StartelfWorldEngine = function StartelfWorldEngine(dataset, historical, o
   }
   function rating(w,id){return w?.ratings?.[id]??teams[id]?.rating??40;}
   function dateLabel(w){return iso(w.day).split("-").reverse().join(".");}
-  return {teams,specs,date,iso,create,next,advance,leagueFor,rank,rating,squad,dateLabel,hash,rng,rr,setArchiveHook:fn=>{archiveHook=fn;}};
+  return {teams,specs,date,iso,create,next,advance,leagueFor,rank,rating,squad,dateLabel,hash,rng,rr,setArchiveHook:fn=>{archiveHook=fn;},internationalWindows,isInternational,leagueDays,migrateLeagueCalendar,deferLeague,wd,onOrAfter};
 };
