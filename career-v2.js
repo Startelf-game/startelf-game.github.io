@@ -312,16 +312,23 @@
     recordPersonal(m,minutes,youth);state.training=false;state.last={home:m.home,away:m.away,goals:m.goals,assists:m.assists,rating:minutes?m.rating.toFixed(1):"—",minutes,youth,interview:minutes>0&&win};
     const c=E.leagueFor(state.world,state.club);state.points=c?.table[state.club]?.pts||0;ageUpdates(old);seasonAchievements();makeOffer(false);
   };
-  function offerHTML(){const o=state.offer;if(!o||!teams[o.id])return "";const t=clubOf(o.id);return `<section class="card offer-card"><div class="label">${o.type==="loan"?"Leihangebot":o.type==="renew"?"Vertragsverlängerung":"Vertragsangebot"}</div><h2>${logoName(t)}</h2><p>${safe(o.reason||"")}</p><p class="muted">${o.type==="loan"?"Bis "+dateText(o.until):o.years+" Jahre"} · ${fmtMoney(o.salary)} / Monat${o.fee?" · Ablöse "+fmtMoney(o.fee):""}</p><div class="row">${button("Annehmen","offer-accept","primary")}${button("Ablehnen","offer-decline")}</div></section>`;}
   function stat(n,v){return `<div class="stat"><span class="label">${safe(n)}</span><b>${safe(v)}</b></div>`;}
-  careerView=function(){const t=currentClub(),f=nextFixture(),c=E.leagueFor(state.world,state.club),rank=c?E.rank(c).findIndex(x=>x.id===state.club)+1:0,role=f?selectedRole(f):null;const l=state.last;
-    return `<section class="hero career-hero" data-number="${state.meta.number}"><div class="label">${safe(positions[state.position])} · ${state.freeAgent?"Vereinslos":safe(trustStatus())}</div><div class="career-identity">${playerPortrait(state.meta,age(),t,"portrait-small")}<div class="career-identity-copy"><h1>${safe(state.name)}</h1><p>${safe(state.freeAgent?"Ohne Vertrag":t.name+" · "+t.league)} · ${age()} Jahre · ${dateText(state.world.day)}</p></div></div><div class="row" style="margin-top:12px">${button("Hauptmenü","main-menu","compact")}${button("Vereinszentrale","open-manage","compact")}</div></section><div class="grid stats">${stat("Stärke",overall())}${stat("Energie",state.energy+"%")}${stat("Trainer",state.trust+"%")}${stat("Form",state.form+"%")}</div>
-    ${offerHTML()}
-    <section class="card"><div class="label">${f?safe(E.specs[f.key].name)+" · Spieltag "+(f.round+1)+" · "+dateText(f.day):"Spielkalender"}</div>${state.freeAgent?`<h2>Ohne Verein</h2><p>Halte dich fit und finde einen neuen Vertrag.</p>${button("Probetraining suchen","trial","primary wide",!!state.offer)}`:f?`<div class="next-match"><div>${emblem(t)}</div><b>VS</b><div>${emblem(clubOf(f.opponent))}</div></div><p class="muted">${safe(roleLabel(role))} · ${f.home===state.club?"Heimspiel":"Auswärtsspiel"} · Tabellenplatz ${rank||"—"}</p>${role.role==="youth"?'<p class="tiny muted">Du sammelst Spielpraxis im Nachwuchs; das Profispiel wird separat simuliert.</p>':role.minutes===0?'<p class="tiny muted">Keine geplante Einsatzzeit. Du kannst den Spielverlauf trotzdem verfolgen.</p>':""}${button("Zum Spiel","play","primary wide",state.energy<15)}<div class="row">${button("Kalender bis Spieltag","calendar-next","compact",f.day<=state.world.day)}${button("Tabelle","open-world","compact")}</div>`:`<h2>Saison beendet</h2><p>Der nächste Saisonstart steht bevor.</p>${button("Saisonarchiv ansehen","open-seasonbook","wide")}${button("Zur nächsten Saison","next-season","primary wide")}`}</section>
+  careerView=function(tournamentCard=""){const t=currentClub(),f=!tournamentCard&&nextFixture(),c=E.leagueFor(state.world,state.club),rank=c?E.rank(c).findIndex(x=>x.id===state.club)+1:0,role=f?selectedRole(f):null;const l=state.last;
+    return `<section class="hero career-hero" data-number="${state.meta.number}"><div class="label">${safe(positions[state.position])} · ${state.freeAgent?"Vereinslos":safe(trustStatus())}</div><div class="career-identity">${playerPortrait(state.meta,age(),t,"portrait-small")}<div class="career-identity-copy"><h1>${safe(state.name)}</h1><p>${safe(state.freeAgent?"Ohne Vertrag":t.name+" · "+t.league)} · ${age()} Jahre · ${dateText(state.world.day)}</p></div></div><div class="row" style="margin-top:12px">${button("Vereinszentrale","open-manage","compact")}</div></section><div class="grid stats">${stat("Stärke",overall())}${stat("Energie",state.energy+"%")}${stat("Trainer",state.trust+"%")}${stat("Form",state.form+"%")}</div>
+    ${tournamentCard||`<section class="card hub-next"><div class="label">${f?safe(E.specs[f.key].name)+" · Spieltag "+(f.round+1)+" · "+dateText(f.day):"Spielkalender"}</div>${state.freeAgent?`<h2>Ohne Verein</h2><p>Halte dich fit und finde einen neuen Vertrag.</p>${button("Probetraining suchen","trial","primary wide",!!state.offer)}`:f?`<div class="next-match"><div>${emblem(t)}</div><b>VS</b><div>${emblem(clubOf(f.opponent))}</div></div><p class="muted">${safe(roleLabel(role))} · ${f.home===state.club?"Heimspiel":"Auswärtsspiel"} · Tabellenplatz ${rank||"—"}</p>${role.role==="youth"?'<p class="tiny muted">Du sammelst Spielpraxis im Nachwuchs; das Profispiel wird separat simuliert.</p>':role.minutes===0?'<p class="tiny muted">Keine geplante Einsatzzeit. Du kannst den Spielverlauf trotzdem verfolgen.</p>':""}${button("Zum Spiel","play","primary wide",state.energy<15)}<div class="row">${button("Kalender bis Spieltag","calendar-next","compact",f.day<=state.world.day)}</div>`:`<h2>Saison beendet</h2><p>Der nächste Saisonstart steht bevor.</p>${button("Saisonarchiv ansehen","open-seasonbook","wide")}${button("Zur nächsten Saison","next-season","primary wide")}`}</section>`}
     ${l?`<section class="card"><h2>Letztes Spiel · ${l.home}:${l.away}</h2><p>${l.youth?"Nachwuchs · ":""}Note ${safe(l.rating)} · ${l.minutes??90} Minuten · ${l.goals} Tore · ${l.assists} Assists</p>${l.interview?`<div class="row">${button("Team loben","team")}${button("Selbstbewusst auftreten","press")}</div>`:""}</section>`:""}
     `;
   };
-  function managementView(){const t=currentClub(),avg=state.matches?(state.ratingSum/state.matches).toFixed(2):"—";return heading("Vereinszentrale","Deine sportliche Perspektive")+offerHTML()+`<section class="card"><h2>Trainer & Vertrag</h2><div class="grid stats">${stat("Vertrauen",state.trust+"/100")}${stat("Rolle",trustStatus())}</div><p>${safe(coachName())} · Konkurrenz ${t.rating>80?"sehr hoch":t.rating>63?"hoch":"moderat"}</p><p class="muted">${state.freeAgent?"Kein Vertrag":"Vertrag bis "+dateText(state.contractEnd)+" · "+fmtMoney(state.salary)+"/Monat"}${state.loan?" · Leihe bis "+dateText(state.loan.until)+" von "+safe(teams[state.loan.parent].name):""}</p><div class="stack">${button("Sportliche Perspektive erfragen","talk-perspective","wide")}${button("Mehr Einsatzzeit verlangen","talk-time","wide",state.freeAgent||state.world.day<state.nextTalk)}${button("Leihe beantragen","talk-loan","wide",state.freeAgent||!!state.loan||!!state.offer||state.world.day<state.nextTalk)}${button("Vereinswechsel beantragen","talk-transfer","wide",!!state.offer||state.world.day<state.nextTalk)}${button("Vertragsverlängerung anfragen","talk-renew","wide",state.freeAgent||!!state.offer||state.world.day<state.nextTalk)}</div></section><section class="card"><h2>Spielerprofil</h2><div class="profile-identity">${playerPortrait(state.meta,age(),t,"portrait-medium")}<div><b>${safe(state.name)}</b><p>${age()} Jahre · Nr. ${state.meta.number}</p></div></div><p>${safe(state.meta.nationality)}${state.meta.second?" / "+safe(state.meta.second):""} · ${state.meta.height} cm · ${state.meta.weight} kg · ${safe(state.meta.foot)}</p><p class="muted">GES ${overall()} · Abschluss ${state.stats[0]} · Passspiel ${state.stats[1]} · Stellungsspiel ${state.stats[2]} · Dribbling ${state.dribbling}</p><p class="muted">Freistoß ${state.standards[0]} · Elfmeter ${state.standards[1]} · Eckball ${state.standards[2]}</p><p>Marktwert (Spielwert) ${fmtMoney(market())} · Karriereverdienst ${fmtMoney(state.income)}</p></section><section class="card"><h2>Karrierestatistik</h2><p>${state.matches} Spiele · ${state.minutes} Minuten · ${state.goals} Tore · ${state.assists} Vorlagen</p><p>Ø Spielnote ${avg} · Nachwuchs: ${state.youthMatches} Spiele</p>${Object.values(state.clubStats).sort((a,b)=>b.year-a.year).map(s=>`<div class="history-line"><b>${safe(teams[s.club]?.name)} · ${s.year}</b><span>${s.matches} Sp. · ${s.goals} T · ${s.assists} A</span></div>`).join("")}</section><section class="card"><h2>Vereinsverlauf</h2>${state.history.length?state.history.map(h=>`<div class="history-line"><span>${dateText(h.day)}</span><b>${safe(teams[h.club]?.name)} · ${safe(h.type)}</b></div>`).join(""):"<p>Noch keine Wechsel.</p>"}</section><section class="card"><h2>Trophäenraum</h2>${state.awards.length?state.awards.map(a=>`<div class="history-line"><b class="trophy-label">${trophyImage(a.key)} ${safe(a.name)}</b><span>${dateText(a.day)}</span></div>`).join(""):"<p class='muted'>Deine ersten Erfolge warten auf dich.</p>"}</section>`;}
+  function managementView(){
+    const t=currentClub();
+    return heading("Vereinszentrale",safe(t.name))+lifeUI.groups("manage")
+      +`<section class="card"><h2>Einsatzzeit</h2><p>${safe(coachName())} · Konkurrenz ${t.rating>80?"sehr hoch":t.rating>63?"hoch":"moderat"}</p>
+      ${button("Mehr Einsatzzeit verlangen","talk-time","wide",state.freeAgent||state.world.day<state.nextTalk)}</section>
+      <section class="card"><h2>Spielerprofil</h2><div class="profile-identity">${playerPortrait(state.meta,age(),t,"portrait-medium")}<div><b>${safe(state.name)}</b><p>${age()} Jahre · Nr. ${state.meta.number}</p></div></div>
+      <p>${safe(state.meta.nationality)}${state.meta.second?" / "+safe(state.meta.second):""} · ${state.meta.height} cm · ${state.meta.weight} kg · ${safe(state.meta.foot)}</p></section>
+      <section class="card"><h2>Vereinsverlauf</h2>${state.history.length?state.history.map(h=>`<div class="history-line"><span>${dateText(h.day)}</span><b>${safe(teams[h.club]?.name)} · ${safe(h.type)}</b></div>`).join(""):"<p>Noch keine Wechsel.</p>"}</section>
+      <section class="card"><h2>Trophäenraum</h2>${state.awards.length?state.awards.map(a=>`<div class="history-line"><b class="trophy-label">${trophyImage(a.key)} ${safe(a.name)}</b><span>${dateText(a.day)}</span></div>`).join(""):"<p class='muted'>Deine ersten Erfolge warten auf dich.</p>"}</section>`;
+  }
   function clubDetails(id){const t=clubOf(id),roster=E.squad(state.world,id),c=E.leagueFor(state.world,id);return `<section class="card"><div class="club-preview" style="--team:${t.primary};--ink:${contrast(t.primary)}">${emblem(t)}<div><h2>${safe(t.name)}</h2><p>${t.rating} GES · ${safe(t.league)}</p></div></div><p class="muted">Training ${t.training} · Jugend ${t.youth} · Bewertung geschätzt</p>${t.kitEstimated?'<p class="tiny muted">Vereinsfarben noch nicht verifiziert; neutrales Ersatztrikot.</p>':""}<p class="tiny muted">Historische Vereinszugehörigkeit: ${safe(t.source||"Altspielstand")}</p><h3 style="margin-top:14px">Simulierter Kader</h3><p class="tiny muted">Generierte Namen und Fähigkeiten, keine realen Spielerdaten.</p>${roster.map(p=>`<div class="history-line"><b>${safe(p.name)}</b><span>${p.position} · ${p.age} J. · ${p.rating}</span></div>`).join("")}${button("Zurück zur Liga","world-back","wide")}</section>`;}
   function leagueOptions(){const ls=Object.values(E.specs).filter(s=>s.country===worldCountry);if(!ls.some(x=>x.key===worldLeague))worldLeague=ls[0]?.key||"de.1";return ls;}
   function worldView(){const ls=leagueOptions(),c=state.world.leagues[worldLeague],spec=E.specs[worldLeague];const tabs=["Tabelle","Vereine","Spielplan","Torschützen","Historie","Rangliste","Datenstand"];if(worldClub!==null)return heading("Fußballwelt")+clubDetails(worldClub);
@@ -331,7 +338,10 @@
     else if(worldSection==="Torschützen"){const scorers=Object.values(c.scorers);content=`<p class="tiny muted">Simulierte Spielerstatistik einschließlich deiner interaktiven Spiele.</p><h3>Tore</h3>${scorers.slice().sort((a,b)=>b.g-a.g).slice(0,20).map(x=>`<div class="history-line"><span>${safe(x.name)} · ${safe(teams[x.club]?.name)}</span><b>${x.g}</b></div>`).join("")||"<p>Noch keine Tore.</p>"}<h3 style="margin-top:12px">Assists</h3>${scorers.slice().sort((a,b)=>b.a-a.a).slice(0,20).map(x=>`<div class="history-line"><span>${safe(x.name)} · ${safe(teams[x.club]?.name)}</span><b>${x.a}</b></div>`).join("")||"<p>Noch keine Vorlagen.</p>"}`;}
     else if(worldSection==="Historie"){content=state.world.history.filter(h=>h.key===c.key).map(h=>`<div class="history-line"><span>${h.year}${spec.season==="2025"?"":"/"+String(h.year+1).slice(-2)}</span><b class="trophy-label">${trophyImage(h.key)} ${safe(teams[h.winner]?.name)}</b><span>${h.pts} Pkt.</span></div>`).join("")||"<p>Die erste Saison läuft noch.</p>";}
     else{content=`<p>Historischer Datenstand: 01.07.2025. ${real.length} reale Vereine, ${Object.keys(E.specs).filter(k=>k!=="demo").length} Spielklassen, ${countries.length} Länder.</p><p class="muted tiny">Vereinslisten: OpenFootball (gemeinfrei). Ratings: Ligastärke, historische Resultate und geschätzte Kaderqualität. Kader sind generiert. Spielpläne, Auf-/Abstieg und Kalenderformate sind vereinfacht; die vollständigen Amateurpyramiden, Play-offs und Pokalregeln fehlen noch.</p><div class="stack">${countries.map(n=>`<div class="between"><b>${safe(n)}</b><span>${real.filter(t=>t.country===n).length} Vereine · ${Object.values(E.specs).filter(s=>s.country===n).length} Ligen</span></div>`).join("")}</div><p class="tiny muted">Vereinsdaten: <a href="https://github.com/openfootball/football.json" target="_blank" rel="noopener">OpenFootball</a>. Wappen: <a href="https://github.com/JoseArroyave/football-logos" target="_blank" rel="noopener">Football Logos Repository</a>, FC Südtirol: <a href="https://www.footylogos.com/logos/fc-suditrol" target="_blank" rel="noopener">FootyLogos</a>. Die Wappen gehören ihren jeweiligen Rechteinhabern. Logo-Versionen können vom historischen Spieljahr abweichen; bei fehlenden Bildern erscheint das Vereinsfarbenschild.</p>`;}
-    return heading("Fußballwelt",dateText(state.world.day)+" · Dynamische Simulation")+`<section class="card"><div class="form-grid"><label>Land<select id="world-country">${options(countries,worldCountry)}${state.club<3?'<option value="Altspielstand">Altspielstand</option>':""}</select></label><label>Liga<select id="world-league">${ls.map(x=>`<option value="${x.key}" ${x.key===worldLeague?"selected":""}>${safe(x.name)}</option>`).join("")}</select></label></div><div class="world-tabs">${tabs.map((x,i)=>button(x,"worldtab-"+i,x===worldSection?"selected compact":"compact")).join("")}</div></section><section class="card"><h2>${safe(worldSection==="Rangliste"?"Vereinsweltrangliste":worldSection==="Datenstand"?"Datenqualität":spec.name+" · "+c.year)}</h2>${content}</section>`;
+    return heading("Fußballwelt",dateText(state.world.day))+lifeUI.groups("world",[
+      sectionTile("competitions","Wettbewerbe","open-competitions"),
+      sectionTile("nations","National<wbr>mannschaften","open-nations"),
+    ])+`<section class="card"><h2>Ligen</h2><div class="form-grid"><label>Land<select id="world-country">${options(countries,worldCountry)}${state.club<3?'<option value="Altspielstand">Altspielstand</option>':""}</select></label><label>Liga<select id="world-league">${ls.map(x=>`<option value="${x.key}" ${x.key===worldLeague?"selected":""}>${safe(x.name)}</option>`).join("")}</select></label></div><div class="world-tabs">${tabs.map((x,i)=>button(x,"worldtab-"+i,x===worldSection?"selected compact":"compact")).join("")}</div></section><section class="card"><h2>${safe(worldSection==="Rangliste"?"Vereinsweltrangliste":worldSection==="Datenstand"?"Datenqualität":spec.name+" · "+c.year)}</h2>${content}</section>`;
   }
   function bookedStaffHTML(){
     return ["trainer","physio"].map(slot=>{
@@ -361,9 +371,9 @@
           :`${reason?`<p class="tiny muted">${reason}</p>`:""}${button("Paket buchen","hire-staff-"+staffFocus+"-"+index,"primary wide",Boolean(reason))}`}
       </article>`;
     }).join("");
-    return heading("Personal")+`
+    return heading("Personal Trainer &amp; Physios")+`
       <section class="card">
-        ${button("Zurück zur Entwicklung","staff-back","compact")}
+        ${button(I.state(state).returnId?"Zurück zum Posteingang":"Zurück zur Entwicklung","staff-back","compact")}
         <div class="grid stats">${stat("Guthaben",fmtMoney(state.money))}${stat("Monatsgehalt",hasActiveContract()?fmtMoney(state.salary):"Ohne aktiven Vertrag")}</div>
         ${bookedStaffHTML()}
         ${notice?`<p class="notice" role="status">${safe(notice)}</p>`:""}
@@ -375,22 +385,19 @@
 
   trainingView=function(){
     const d=ensureDevelopment(state),blocked=!!state.match||state.training||state.energy<15;
-    const {trainer,physio}=state.staff;
+    const {trainer}=state.staff;
     const desc=["Tore und gefährliche Schüsse aufs Tor","Angekommene Pässe und Torvorlagen","Ballannahmen, gute Spielpraxis und Bewegung unter Druck","Erfolgreiche direkte Freistöße und Zuspiele","Verwandelte Elfmeter und gefährliche Versuche","Angekommene Eckbälle und direkte Tore","Erfolgreiche Dribblings, besonders gegen Gegner"];
     const row=i=>{const v=devValue(state,i),cap=devCap(state,i),need=devNeed(v),atCap=v>=cap,points=Math.min(need-1,d.points[i]),pct=atCap?100:Math.floor(points/need*100);
       const coached=trainer?.skill===i;
       return `<article class="dev-attribute"><div class="dev-attribute-head"><div><h3>${DEVELOPMENT_NAMES[i]}</h3><p class="tiny muted">${desc[i]}</p></div><b class="dev-value">${v}</b></div><div class="dev-progress" role="progressbar" aria-label="${DEVELOPMENT_NAMES[i]} Fortschritt" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div><div class="between dev-foot"><span class="tiny muted">${atCap?"Maximum erreicht":points+" / "+need+" FP · nächster Wert "+(v+1)}</span>${button(coached?"Mit Trainer trainieren":"Trainieren","train-"+i,"compact",blocked||atCap)}</div></article>`;};
     const last=d.last,summary=last?developmentResultHTML(last):"";
-    const recoveryBlocked=state.energy>=100||!!state.match;
     const basePoints=Math.round(INDIVIDUAL_TRAINING_POINTS*devAgeFactor(state));
     const trainingNote=state.match?"Beende zuerst das laufende Spiel.":state.training?"Deine zusätzliche Trainingseinheit ist für diesen Spieltag bereits abgeschlossen.":"Eine zusätzliche Einheit pro Spieltag · 15 % Energie · "+basePoints+" FP für das gewählte Attribut.";
-    const recovery=physio?button("Physio nutzen · +"+Math.min(100-state.energy,STAFF_TIERS[physio.tier].physio.energy)+" Energie","staff-recover","primary wide",recoveryBlocked):"";
     return heading("Entwicklung","Werde durch deine Leistungen auf dem Platz Schritt für Schritt besser.")+
       `<section class="hero dev-hero"><div class="label">DEIN SPIELER</div><div class="between"><div><h1>${overall()} <small>GES</small></h1><p>${age()} Jahre · Potenzial ${state.potential}</p></div><div><b>${state.energy}%</b><p>Energie</p></div></div><p>Jede erfolgreiche Aktion sammelt Fähigkeitspunkte (FP). Je stärker du bist, desto länger dauert die nächste Verbesserung.</p></section>
-      <section class="card"><div class="between"><h2>Personal</h2><b>${fmtMoney(state.money)} Guthaben</b></div>${bookedStaffHTML()}${button("Trainer und Physios ansehen","open-staff","wide",!!state.match)}</section>
+      ${lifeUI.groups("training",[button('<img class="more-art" src="./icons/nav-training.webp" width="96" height="96" alt=""><strong>Personal Trainer &amp; Physios</strong>',"open-staff","section-tile",!!state.match)])}
       <section class="card"><h2>Attribute & individuelles Training</h2><p class="muted">${trainingNote}</p><p class="tiny muted">Fortschritt aus Spielen wird nach Abpfiff gutgeschrieben.</p><div class="dev-attributes">${[0,1,6,2].map(row).join("")}</div><h2 class="dev-standard-title">Standards</h2><div class="dev-attributes">${[3,4,5].map(row).join("")}</div></section>
-      ${summary}${d.history.length?`<section class="card"><h2>Letzte Fortschritte</h2>${d.history.slice(0,8).map(x=>`<div class="history-line"><div><b>${safe(x.detail||"Spiel")}</b><p class="tiny muted">${x.day?dateText(x.day):""} · ${x.source==="training"?"Training":"Spiel"}</p><p class="tiny">${x.awarded.map((n,i)=>n?DEVELOPMENT_NAMES[i]+" +"+n+" FP":"").filter(Boolean).join(" · ")}</p></div>${x.changes.length?`<b>+${x.changes.length} Attributpunkt${x.changes.length===1?"":"e"}</b>`:""}</div>`).join("")}</section>`:""}
-      <section class="card"><h2>Regeneration</h2><p class="muted">Ein Pausentag gibt dir 35 Energiepunkte und kostet 1 Formpunkt.</p>${recovery}${button("Pausentag einlegen","rest","wide",recoveryBlocked)}</section>`;
+      ${summary}${d.history.length?`<section class="card"><h2>Letzte Fortschritte</h2>${d.history.slice(0,8).map(x=>`<div class="history-line"><div><b>${safe(x.detail||"Spiel")}</b><p class="tiny muted">${x.day?dateText(x.day):""} · ${x.source==="training"?"Training":"Spiel"}</p><p class="tiny">${x.awarded.map((n,i)=>n?DEVELOPMENT_NAMES[i]+" +"+n+" FP":"").filter(Boolean).join(" · ")}</p></div>${x.changes.length?`<b>+${x.changes.length} Attributpunkt${x.changes.length===1?"":"e"}</b>`:""}</div>`).join("")}</section>`:""}`;
   };
   const screens=["Tabelle","Vereine","Spielplan","Torschützen","Historie","Rangliste","Datenstand"];
   render=function(){if(screen!=="game"){cancelAnimationFrame(frame);clearTimeout(tickerTimer);mountedCanvas=null;document.body.classList.toggle("in-scene",false);document.body.classList.add("front-screen");nav.innerHTML="";document.querySelector("#season-name").textContent=screen==="creator"?"Spieler-Ersteller":"Fußballkarriere";main.innerHTML=screen==="creator"?creatorView():menuView();if(notice)main.insertAdjacentHTML("beforeend",`<p class="notice" role="status">${safe(notice)}</p>`);if(screen==="creator"){updateCreator(true);creatorPortrait();}return;}
@@ -421,7 +428,6 @@
     }
     if(screen!=="game")return;
     if(action==="open-manage"){tab="manage";render();return;}
-    if(action==="open-world"){const t=currentClub();worldCountry=t.country;worldLeague=E.leagueFor(state.world,state.club)?.key||"";worldClub=null;worldSection="Tabelle";tab="world";render();return;}
     if(action.startsWith("worldtab-")){worldSection=screens[Number(action.slice(9))]||"Tabelle";worldClub=null;render();return;}
     if(action.startsWith("worldclub-")){worldClub=Number(action.slice(10));render();return;}
     if(action==="world-back"){worldClub=null;render();return;}
@@ -492,7 +498,7 @@
   const staffTerms=StartelfStaffTerms(life.F,STAFF_TIERS,STAFF_SESSIONS);
   if(C){
   nationalities.splice(0,nationalities.length,...Object.values(C.nations).map(x=>x.name).sort((a,b)=>a.localeCompare(b,"de")));
-  const leagueMigrate=migrate,leagueBegin=begin,leagueFinish=finishLeague,leagueAdvance=advanceTime,leagueCareerView=careerView,leagueWorldView=worldView,leagueActions=actions,leagueRender=render,leagueManagementView=managementView;
+  const leagueMigrate=migrate,leagueBegin=begin,leagueFinish=finishLeague,leagueAdvance=advanceTime,leagueCareerView=careerView,leagueActions=actions,leagueRender=render;
   let compFilter="Alle",compDetail="",nationFilter="Alle",nationDetail="";
   function ensureComp(){
     if(!state.comp||state.comp.version!==1)state.comp=C.create(state.world);
@@ -571,15 +577,12 @@
     state.last={home:m.home,away:m.away,goals:m.goals,assists:m.assists,rating:minutes?m.rating.toFixed(1):"—",minutes,youth:!!f.age,interview:false,competition:f.name};ageUpdates(old);applyCompAwards();
   };
   careerView=function(){
-    const html=leagueCareerView();if(state.match||!state.comp)return html;
-    const f=nextComp(nextCompHorizon());
-    if(!f)return html;
+    const f=state.match?null:upcomingFixture();
+    if(!f)return leagueCareerView();
     const own=f.type==="club"?"c:"+state.club:nationId(),rival=f.home===own?f.away:f.home;
-    const card=`<section class="card offer-card tournament-fixture-card"><div class="label">${safe(f.name)}</div><div class="tournament-fixture-stage"><span>${safe(fixtureStage(f))}</span><span>${dateText(f.day)}</span></div><h2>${f.type==="nation"?"Nationalmannschaft":"Pokalspiel"}</h2><div class="tournament-fixture-teams">${logoName(compTeam(own))}<span class="muted">–</span>${logoName(compTeam(rival))}</div><p class="tiny muted">${f.type==="nation"?"Du bist für dieses Spiel nominiert.":"Dieses Spiel steht vor deinem nächsten Ligatermin an."}</p>${button("Turnierspiel starten","play-comp","primary wide",state.energy<15)}<div class="tournament-fixture-links">${button("Wettbewerb ansehen","tourney-upcoming-"+encodeURIComponent(f.id),"compact")}</div></section>`;
-    return card+html;
+    const card=`<section class="card hub-next tournament-fixture-card"><div class="label">${safe(f.name)}</div><div class="tournament-fixture-stage"><span>${safe(fixtureStage(f))}</span><span>${dateText(f.day)}</span></div><h2>${f.type==="nation"?"Nationalmannschaft":"Pokalspiel"}</h2><div class="tournament-fixture-teams">${logoName(compTeam(own))}<span class="muted">–</span>${logoName(compTeam(rival))}</div><p class="tiny muted">${f.type==="nation"?"Du bist für dieses Spiel nominiert.":"Dieses Spiel steht vor deinem nächsten Ligatermin an."}</p>${button("Turnierspiel starten","play-comp","primary wide",state.energy<15)}<div class="tournament-fixture-links">${button("Wettbewerb ansehen","tourney-upcoming-"+encodeURIComponent(f.id),"compact")}</div></section>`;
+    return leagueCareerView(card);
   };
-  worldView=function(){return `<section class="card"><div class="row">${button("Wettbewerbe","open-competitions","compact")}${button("Nationalmannschaften","open-nations","compact")}</div></section>`+leagueWorldView();};
-  managementView=function(){return leagueManagementView()+`<section class="card"><h2>Nationalmannschaft</h2><p>${safe(state.nationalChoice)} · ${state.caps} A-Länderspiele · ${state.internationalGoals} Tore · ${state.nationalAssists} Assists</p><p class="muted">Nachwuchs: ${state.youthCaps} Länderspiele · ${state.youthInternationalGoals} Tore · Nationaltrainervertrauen ${state.nationalTrust}/100</p>${button("Nationalmannschaft ansehen","open-nations","wide")}</section>`;};
   function matchRows(t){return t.matches.slice().reverse().slice(0,72).map(m=>`<div class="history-line"><span>${dateText(m.day)} · ${logoName(compTeam(m.home))}</span><b>${m.g}:${m.h}${m.pen?" ("+m.pen.join(":")+" i.E.)":""}</b>${logoName(compTeam(m.away))}</div>`).join("")||"<p class='muted'>Noch keine Ergebnisse.</p>";}
   function tableFor(t,ids){return `<div class="table-scroll"><table class="league-table"><thead><tr><th>#</th><th>Mannschaft</th><th>Sp</th><th>TD</th><th>PKT</th></tr></thead><tbody>${C.rank(Object.fromEntries(ids.filter(id=>t.table[id]).map(id=>[id,t.table[id]]))).map((x,i)=>`<tr><td>${i+1}</td><td>${logoName(compTeam(x.id))}</td><td>${x.mp}</td><td>${x.gf-x.ga}</td><td><b>${x.pts}</b></td></tr>`).join("")}</tbody></table></div>`;}
   function compView(){
@@ -729,40 +732,32 @@
     return `<article class="social-post ${p.kind}${compact?" compact-post":""}"><div class="social-avatar" style="--avatar:${p.kind==="news"?"#536a79":t.primary};--avatar-ink:${p.kind==="news"?"#ffffff":contrast(t.primary)}">${p.kind==="official"?logoBadge(t,"social-crest"):safe(short)}</div><div class="social-body"><div class="social-meta"><b>${safe(p.author)}${p.kind==="official"?'<span class="official-mark" title="Simulierter Vereinskanal"> ✓</span>':""}</b><time>${dateText(p.day)}</time></div><span class="social-kind">${kind}</span>${p.title?`<h3>${safe(p.title)}</h3>`:""}<p>${safe(p.message)}</p><div class="social-engagement"><button class="social-like${p.liked?" liked":""}" data-action="social-like-${p.id}" aria-pressed="${p.liked?"true":"false"}" aria-label="${p.liked?"Gefällt mir zurücknehmen":"Gefällt mir"}"><span aria-hidden="true">${p.liked?"♥":"♡"}</span> ${p.likes+(p.liked?1:0)}</button><span title="Simulierte Kommentare">◯ ${p.comments}</span><span title="Simulierte geteilte Beiträge">↗ ${p.shares}</span></div></div></article>`;
   }
   const filtered=()=>state.social.posts.filter(p=>feedFilter==="Alle"||feedFilter==="Fans"&&p.kind==="fan"||feedFilter==="Nachrichten"&&p.kind==="news"||feedFilter==="Verein"&&p.kind==="official"||feedFilter==="Karriere"&&Object.hasOwn(lifeSources,p.kind));
-  function feedView(){ensureSocial();const list=filtered();return heading("Social Feed","Deine Fußballwelt · Fans, Sportmeldungen und Vereinsnachrichten")+`<section class="card feed-card"><div class="hub-section-head"><div><span class="live-dot"></span> SOCIAL LIVE</div><small>${dateText(state.world.day)}</small></div><div class="feed-tabs" role="group" aria-label="Feed filtern">${types.map((x,i)=>button(x,"social-filter-"+i,feedFilter===x?"selected":"")).join("")}</div><div class="social-list">${list.slice(0,feedLimit).map(p=>postHTML(p)).join("")||'<p class="muted social-empty">Noch keine Beiträge in diesem Bereich. Neue Meldungen entstehen mit deiner Karriere.</p>'}</div>${list.length>feedLimit?button("Weitere Beiträge","social-more","wide"):""}<p class="tiny muted social-disclaimer">Alle Beiträge, Konten und Reaktionen werden im Spiel simuliert. Keine Verbindung zu echten sozialen Netzwerken.</p></section>`;}
-  function feedPreview(){ensureSocial();const posts=state.social.posts,top=posts.find(p=>p.kind==="news")||posts.find(p=>p.kind==="official"),recent=posts.filter(p=>p.id!==top?.id).slice(0,3);
-    return `<section class="hub-feed card"><div class="hub-section-head"><div><span class="live-dot"></span> NEWS &amp; FANS</div><small>LIVE</small></div>${top?`<div class="hub-story"><div class="story-art" aria-hidden="true"><div class="story-field"></div><span>STARTELF <b>SPORT</b></span></div><div class="story-copy"><div class="label">TOP-STORY · ${dateText(top.day)}</div><h2>${safe(top.title||"Vereinsnews")}</h2><p>${safe(top.message)}</p></div></div>`:""}<div class="social-list">${recent.map(p=>postHTML(p,true)).join("")||'<p class="muted social-empty">Dein Feed füllt sich nach den ersten Spielen.</p>'}</div>${button("Alle Nachrichten & Fans","open-social","primary wide")}</section>`;
-  }
+  function feedView(){ensureSocial();const list=filtered();return heading("Social Feed","Fans, Vereine und Sportnachrichten")+`<section class="card feed-card"><div class="feed-tabs" role="group" aria-label="Feed filtern">${types.map((x,i)=>button(x,"social-filter-"+i,feedFilter===x?"selected":"")).join("")}</div><div class="social-list">${list.slice(0,feedLimit).map(p=>postHTML(p)).join("")||'<p class="muted social-empty">Noch keine Beiträge in diesem Bereich. Neue Meldungen entstehen mit deiner Karriere.</p>'}</div>${list.length>feedLimit?button("Weitere Beiträge","social-more","wide"):""}<p class="tiny muted social-disclaimer">Alle Beiträge, Konten und Reaktionen werden im Spiel simuliert. Keine Verbindung zu echten sozialen Netzwerken.</p></section>`;}
   function leaguePanel(){const c=E.leagueFor(state.world,state.club);if(!c||state.freeAgent)return "";const spec=E.specs[c.key],rows=E.rank(c),idx=rows.findIndex(x=>x.id===state.club),shown=rows.map((r,i)=>({...r,rank:i+1})).filter((r,i)=>i<8||i===idx);
     const fixtures=[];for(let i=c.round;i<c.rounds.length&&fixtures.length<2;i++){const f=c.rounds[i],p=f.pairs.find(x=>x.includes(state.club));if(p)fixtures.push({day:f.day,home:p[0],away:p[1]});}
-    return `<aside class="hub-table"><section class="card"><div class="hub-section-head"><div>TABELLE</div><small>${safe(spec.name)}</small></div><div class="hub-table-wrap"><table class="mini-table"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th>Pkt</th></tr></thead><tbody>${shown.map(r=>`<tr class="${r.id===state.club?"my-club":""}"><td>${r.rank}</td><td><span class="mini-club">${crest(clubOf(r.id),"mini-crest")}<span>${safe(clubOf(r.id).name)}</span></span></td><td>${r.mp}</td><td><b>${r.pts}</b></td></tr>`).join("")}</tbody></table></div>${button("Ganze Tabelle","open-world","wide compact")}</section><section class="card"><div class="hub-section-head"><div>NÄCHSTE LIGASPIELE</div></div>${fixtures.map(f=>`<div class="mini-fixture"><span class="label">${dateText(f.day)} · ${f.home===state.club?"HEIM":"AUSWÄRTS"}</span><div>${crest(clubOf(f.home),"mini-crest")}<span>${safe(clubOf(f.home).name)}</span></div><div>${crest(clubOf(f.away),"mini-crest")}<span>${safe(clubOf(f.away).name)}</span></div></div>`).join("")||'<p class="muted">Saison beendet.</p>'}</section></aside>`;
+    return `<aside class="hub-table"><section class="card"><div class="hub-section-head"><div>TABELLE</div><small>${safe(spec.name)}</small></div><div class="hub-table-wrap"><table class="mini-table"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th>Pkt</th></tr></thead><tbody>${shown.map(r=>`<tr class="${r.id===state.club?"my-club":""}"><td>${r.rank}</td><td><span class="mini-club">${crest(clubOf(r.id),"mini-crest")}<span>${safe(clubOf(r.id).name)}</span></span></td><td>${r.mp}</td><td><b>${r.pts}</b></td></tr>`).join("")}</tbody></table></div></section><section class="card"><div class="hub-section-head"><div>NÄCHSTE LIGASPIELE</div></div>${fixtures.map(f=>`<div class="mini-fixture"><span class="label">${dateText(f.day)} · ${f.home===state.club?"HEIM":"AUSWÄRTS"}</span><div>${crest(clubOf(f.home),"mini-crest")}<span>${safe(clubOf(f.home).name)}</span></div><div>${crest(clubOf(f.away),"mini-crest")}<span>${safe(clubOf(f.away).name)}</span></div></div>`).join("")||'<p class="muted">Saison beendet.</p>'}</section></aside>`;
   }
   careerView=function(){
-    ensureSocial();const source=previousView();
-    const panels=source.replace('<section class="card"><div class="label">','<section class="card hub-next"><div class="label">');
-    // Keep the full feed in its dedicated tab and career statistics in Vereinszentrale.
+    ensureSocial();const panels=previousView();
     const table=leaguePanel();
     return `<div class="hub-grid career-clean${table?"":" career-clean-single"}"><div class="hub-main">${panels}</div>${table}</div>`;
   };
+  function sectionTile(icon,label,action){
+    return `<button type="button" class="section-tile" data-action="${action}">
+      <img class="more-art" src="./icons/more-${icon}.webp" width="216" height="216" alt="" draggable="false" decoding="async">
+      <strong>${label}</strong>
+    </button>`;
+  }
   function moreView(){
-    const items = [
-      ["club", "Vereinszentrale", "open-manage"],
-      ["stats", "Stats", "open-stats"],
-      ["archive", "Saisonarchiv", "open-seasonbook"],
-      ["competitions", "Wettbewerbe", "open-competitions"],
-      ["nations", "National<wbr>mannschaften", "open-nations"],
-      ["home", "Hauptmenü", "main-menu"],
-    ];
-    return heading("Weitere Bereiche","Deine Karriere verwalten")+`<section class="card more-grid">${items.map(([icon,label,action])=>
-      `<button type="button" data-action="${action}">
-        <img class="more-art" src="./icons/more-${icon}.webp" width="216" height="216" alt="" draggable="false" decoding="async">
-        <b>${label}</b>
-      </button>`
-    ).join("")}</section>`;
+    return heading("Mehr")+lifeUI.groups("more",[
+      sectionTile("stats","Stats","open-stats"),
+      sectionTile("archive","Saisonarchiv","open-seasonbook"),
+    ])+`<section class="card main-menu-card">${sectionTile("home","Hauptmenü","main-menu")}</section>`;
   }
   function updateNav(){
     const primary=[["career","Karriere"],["training","Entwicklung"],["inbox","Posteingang"],["feed","Social Feed"],["world","Fußballwelt"],["more","Mehr"]];
-    const active=tab==="life"?(lifeUI.pages[lifePage]?.parent||"more"):["manage","cups","nations","stats","seasonbook"].includes(tab)?"more":tab==="staff"?"training":tab;
+    const section=tab==="life"?lifeUI.pages[lifePage]?.parent||"more":tab;
+    const active={manage:"career",cups:"world",nations:"world",stats:"more",seasonbook:"more",staff:"training"}[section]||section;
     const pending=StartelfInbox.count(state);
     nav.innerHTML=primary.map(([key,label])=>`<button data-tab="${key}" ${active===key?'aria-current="page"':''} ${key==="inbox"&&pending?`aria-label="Posteingang · ${pending} neue oder offene Nachrichten"`:""}><img class="nav-art" src="./icons/nav-${key}.webp" width="96" height="96" alt="" aria-hidden="true" draggable="false" decoding="async">${key==="inbox"&&pending?`<span class="inbox-nav-count" aria-hidden="true">${pending>99?"99+":pending}</span>`:""}<span class="nav-label">${label}</span></button>`).join("");
   }
@@ -771,16 +766,18 @@
     setTheme(t);
     const shell=screen==="game"&&!state.match;
     document.body.classList.toggle("hub-shell",shell);
-    document.body.classList.toggle("more-screen",shell&&tab==="more");
     if(screen==="game"&&(tab==="feed"||tab==="more"||tab==="life"||tab==="inbox"))main.innerHTML="";
     previousRender();header();
-    if(shell){updateNav();if(tab==="feed")main.innerHTML=feedView();else if(tab==="more")main.innerHTML=moreView();}
+    if(shell){
+      updateNav();
+      if(tab==="feed")main.innerHTML=feedView();
+      else if(tab==="more")main.innerHTML=moreView();
+    }
     if(screen==="creator"){const v=document.querySelector("#create-club");if(v&&v.value!=="")setTheme(teams[Number(v.value)]);}
   };
   actions=function(action){
     if(screen==="game"&&!state.match){
       ensureSocial();
-      if(action==="open-social"){tab="feed";feedFilter="Alle";feedLimit=18;notice="";render();window.scrollTo(0,0);return;}
       if(action.startsWith("social-filter-")){feedFilter=types[Number(action.slice(14))]||"Alle";feedLimit=18;render();return;}
       if(action==="social-more"){feedLimit+=18;render();return;}
       if(action.startsWith("social-like-")){const p=state.social.posts.find(p=>p.id===action.slice(12));if(p){p.liked=!p.liked;persist();render();}return;}
@@ -907,7 +904,6 @@
   const completed=Object.values(b.leagues).filter(a=>a.rolled&&a.rollover<=state.world.day&&state.world.day-a.rollover<=45&&b.leagueRefs[a.id]?.clubs.includes(state.club)).sort((a,z)=>z.rollover-a.rollover);
   for(const a of completed){const key=a.id+"|"+state.club;if(b.offered[key])continue;b.offered[key]=true;const offers=seasonOfferCandidates(a.season,state.club);if(offers.length){b.offers=offers;news("Saisonende: "+offers.length+" Vereine möchten dich aufgrund deiner Leistungen verpflichten.");}break;}
  }
- function offersHTML(){const a=validOffers();return a.length?`<section class="card season-offers"><div class="label">TRANSFERMARKT · SAISONENDE</div><h2>${a.length} Vertragsangebote</h2><p class="tiny muted">Auf Grundlage deiner Leistungen · 45 Kalendertage gültig.</p>${a.map(o=>`<article class="season-offer"><h3>${logoName(clubOf(o.id))}</h3><p>${safe(o.reason)}</p><p class="tiny muted">${o.clubRating} GES · ${o.years} Jahre · ${fmtMoney(o.salary)} / Monat${o.fee?" · Ablöse "+fmtMoney(o.fee):""}</p><div class="row">${button("Annehmen","seasonoffer-accept-"+o.id,"primary compact")}${button("Ablehnen","seasonoffer-decline-"+o.id,"compact")}</div></article>`).join("")}</section>`:"";}
  function sideTeam(id){return id?.startsWith("c:")?clubOf(+id.slice(2)):C?.team(state.world,state.comp,id)||{id,name:"Noch offen",rating:0,primary:"#70828a",secondary:"#fff"};}
  const sideName=id=>sideTeam(id).name,sideLogo=id=>logoName(sideTeam(id));
  function allSeasons(){const b=ensureSeasonBook(),c=E.leagueFor(state.world,state.club);return [...new Set([c?seasonLabel(c.key,c.year):careerSeason(state.world.day),...Object.values(b.stats).map(x=>x.season),...Object.values(b.leagueRefs).map(x=>x.season),...Object.values(b.cupRefs).flat().map(x=>x.season),...b.titles.map(x=>x.season)])].sort((a,z)=>z.localeCompare(a));}
@@ -945,7 +941,7 @@
   const rng=E.rng(E.hash(f.id+":gold")),gold=["#e7ac31","#ffdf74","#fff1b2","#ad751a","#ffd348"],confetti=Array.from({length:64},(_,i)=>`<i style="--cx:${(rng()*100).toFixed(2)}%;--cd:${(3.1+rng()*3.5).toFixed(2)}s;--cl:${(-rng()*5).toFixed(2)}s;--dr:${Math.round((rng()-.5)*140)}px;--spin:${Math.round((rng()-.5)*1600)}deg;--gold:${gold[i%gold.length]};--cw:${5+Math.round(rng()*6)}px"></i>`).join("");
   return summary+`<div class="champion-overlay" role="dialog" aria-modal="true" aria-labelledby="champion-title"><div class="gold-confetti" aria-hidden="true">${confetti}</div><section class="champion-dialog"><div class="label">FINALE GEWONNEN</div>${trophyArt(f.key || f.id)}<h2 id="champion-title">WIR SIND CHAMPIONS!</h2><p class="champion-competition">${safe(f.name)}</p><div class="champion-team">${sideLogo(f.winner)}</div><p class="champion-score">${safe(score)}</p><p class="tiny">${m.life?.captain?"Als Kapitän nimmst du den Pokal für deine Mannschaft entgegen.":f.personal?"Dein Titel wurde in deiner Saisonstatistik gespeichert.":"Deine Mannschaft hat das Finale gewonnen."}</p>${button("Weiter","final-celebration-close","primary wide")}</section></div>`;
  }
- const prevMigrate=migrate,prevFinish=finishLeague,prevAdvance=advanceTime,prevBegin=begin,prevActions=actions,prevRender=render,prevMatchView=matchView,prevOfferHTML=offerHTML;
+ const prevMigrate=migrate,prevFinish=finishLeague,prevAdvance=advanceTime,prevBegin=begin,prevActions=actions,prevRender=render,prevMatchView=matchView;
  migrate=function(data){prevMigrate(data);E.migrateLeagueCalendar(state.world,state.match?.done?null:state.match);if(C&&state.comp)C.migrateCalendar(state.world,state.comp,state.match);ensureSeasonBook();trackLeague();statSeason=archiveSeason=archiveSelected="";};
  advanceTime=function(target){ensureSeasonBook();trackLeague();const out=prevAdvance(target);trackLeague();syncSeasonTitles();processSeasonEnd();persist();return out;};
  begin=function(){
@@ -966,7 +962,6 @@
   if(life.record(state,m,overall())&&m.injuryNotice)event(90,"Das medizinische Team meldet "+m.injuryNotice+".","home","normal","Verletzung");
   life.A.advance(state,life.reporter(state),(...args)=>life.interview(state,...args));syncLifeSocial();return out;
  };
- offerHTML=function(){return prevOfferHTML()+offersHTML();};
  matchView=function(){const m=state.match,content=prevMatchView();return m?.done?finalHTML(m)+content:content;};
  render=function(){if(screen==="game"&&!state.match&&(tab==="stats"||tab==="seasonbook"))main.innerHTML="";prevRender();if(screen==="game"&&!state.match){if(tab==="stats")main.innerHTML=statsView();else if(tab==="seasonbook")main.innerHTML=archiveView();}};
  actions=function(action){
@@ -1124,10 +1119,16 @@
   }
   function lifeOptions(){
     if(state.offer)life.F.offer(state,state.offer,overall(),age());
-    return {rating:overall(),market:market(),selected:lifeSelected,filter:lifePage==="private"?privateFilter:awardFilter,
+    return {rating:overall(),market:market(),age:age(),selected:lifeSelected,filter:lifePage==="private"?privateFilter:awardFilter,
       animate:lifeAnimation,history:readHall(),confirm:retireConfirm,offers:validOffers(),limit:financeLimit};
   }
   function goLife(id){
+    if(id==="press"){
+      inboxSync();
+      const interview=I.list(state,{filter:"todo",category:"team"}).find(m=>m.task==="interview");
+      if(interview)inboxEnter(interview.id);
+      return;
+    }
     if(!Object.hasOwn(lifeUI.pages,id))return;
     lifePage=id;tab="life";lifeSelected="";lifeAnimation=false;retireConfirm=false;notice="";
     if(id==="awards")awardFilter="";
@@ -1152,22 +1153,11 @@
       const special=next&&life.situation(state,{fixture:next,club:state.club,rival:next.opponent}).title;
       const status=`<section class="card life-career-status"><div><span class="label">${safe(life.D.phases[p])}</span><b>${safe(life.D.roles[l.role])}</b></div>${l.injury?button(safe(l.injury.name),"life-open-medical","compact"):special?`<span class="life-match-badge">${safe(special)}</span>`:""}</section>`;
       const hero=main.querySelector(".career-hero");
-      if(hero)hero.insertAdjacentHTML("afterend",status+lifeUI.groups(state,"career"));
-    }else if(tab==="training"||tab==="world"){
-      main.insertAdjacentHTML("afterbegin",lifeUI.groups(state,tab));
-    }else if(tab==="more"){
-      main.querySelector(".more-grid")?.insertAdjacentHTML("beforeend",["private","finance","hall"].map(id=>lifeUI.tile(id)).join(""));
-    }else if(tab==="manage"){
-      main.insertAdjacentHTML("afterbegin",`<section class="card life-links">${["coach","squad","legend","contract"].map(id=>lifeUI.tile(id)).join("")}</section>`);
+      if(hero)hero.insertAdjacentHTML("afterend",status);
     }else if(tab==="seasonbook"){
       const honors=state.life.personalAwards;
       if(honors.length)main.insertAdjacentHTML("beforeend",`<section class="card"><h2>Persönliche Auszeichnungen</h2><div class="life-honors">${honors.map(a=>`<article>${lifeUI.awardArt(a.award,a.context)}<span>${safe(a.name+" · "+a.context)}</span></article>`).join("")}</div>${button("Alle Auszeichnungen ansehen","life-open-awards","wide")}</section>`);
     }
-  };
-  offerHTML=function(){
-    if(state.offer)life.F.offer(state,state.offer,overall(),age());
-    const offers=validOffers();
-    return lifeUI.offer(state,state.offer)+offers.map(o=>lifeUI.offer(state,o,true)).join("");
   };
   const oldMatch=matchView;
   matchView=function(){
@@ -1282,7 +1272,7 @@
   const I=StartelfInbox;
   const inboxUI=StartelfInboxUI(I,{safe,date:dateText,money:signedMoney,logo:id=>logoBadge(clubOf(id),"inbox-crest"),
     trainerPortrait:t=>lifeUI.art("advisors",(t.skill*3+t.tier)%18)});
-  const inboxControls={filter:"all",category:"",query:"",sort:"new",limit:30};
+  const inboxControls={filter:"inbox",category:"",query:"",sort:"new",limit:30};
   let inboxId="",inboxChoice=-1,inboxDepth=0,inboxReturnOnClose=false,inboxCareer=null,fixtureCache=null;
   const inboxDialog=document.querySelector("#startelf-inbox-dialog");
   const inboxItem=()=>screen==="game"?I.state(state).items[inboxId]:null;
@@ -1362,7 +1352,7 @@
     const day=state.world.day;
     if(m.task==="training"){
       const skills=inboxSkills(),focus=skills.slice().sort((a,b)=>devValue(state,a.id)-devValue(state,b.id))[0];
-      return (focus?`<p>Empfehlung des Trainerteams · ${safe(focus.name)}</p>`+ib("Vereinstraining starten","train-"+focus.id):"")+inboxUI.training(state,skills);
+      return inboxUI.training(skills,focus?.id);
     }
     if(m.task==="trainer"){
       const t=inboxTrainer();
@@ -1375,7 +1365,7 @@
         ${m.key.recording?'<label>Motiv der Aufnahme<select id="inbox-ad-creative"><option value="training">Einblick ins Training</option><option value="stadium">Vor dem Spieltag</option><option value="product">Kampagnenvorstellung</option></select></label>':`<p>Heute mit meinem Partner ${safe(m.sender)} im Einsatz. Danke für die Unterstützung auf meinem Weg.</p>`}
         <p class="inbox-meta">Vergütung ${signedMoney((sp?.month||0)*.08)} · ${deal?.posts||0} von ${sp?.posts||0} Beiträgen veröffentlicht</p></div>
         ${ready?"":'<p class="inbox-meta">Dieser Beitrag ist verfügbar, sobald der vorherige Beitrag erledigt und die Wartezeit von einem Spieltag vorbei ist.</p>'}
-        <div class="inbox-act-row">${ib("Werbebeitrag veröffentlichen","ad","inbox-gold",!ready)}${inboxUI.bt("Später erledigen","inbox-close","inbox-secondary")}</div>`;
+        <div class="inbox-act-row">${ib("Werbebeitrag veröffentlichen","ad","inbox-gold",!ready)}</div>`;
     }
     if(m.task==="offer"){
       const offer=inboxOffers().find(o=>offerKey(o)===m.key);
@@ -1412,7 +1402,7 @@
   function inboxEnter(id,showList=true){
     const m=I.state(state).items[id];
     if(!m)return;
-    if(showList&&tab!=="inbox"){tab="inbox";inboxControls.filter=m.archived?"archive":"all";inboxControls.category="";inboxControls.query="";}
+    if(showList&&tab!=="inbox"){tab="inbox";inboxControls.filter=m.archived?"archive":"inbox";inboxControls.category="";inboxControls.query="";}
     inboxId=id;inboxChoice=-1;inboxReturnOnClose=false;
     I.mark(state,id);persist();render();
   }
@@ -1422,7 +1412,12 @@
     if(e?.answer===null)e.presented=true;
     if(inboxReturnOnClose)tab="inbox";
     inboxReturnOnClose=false;inboxId="";inboxChoice=-1;
+    if(inboxDialog.open)inboxDialog.close();
     persist();render();
+    if(m&&!inboxDialog.open){
+      const trigger=[...main.querySelectorAll(".inbox-message-link")].find(el=>el.dataset.action==="inbox-open-"+encodeURIComponent(m.id));
+      (trigger||main.querySelector(".inbox-filters [aria-pressed=true]"))?.focus({preventScroll:true});
+    }
   }
   function drawInboxDialog(){
     const isPlaying=screen!=="game"||!!state.match;
@@ -1599,7 +1594,10 @@
       if(a.startsWith("category-")){inboxControls.category=a.slice(9)==="all"?"":a.slice(9);inboxControls.limit=30;}
       else if(a.startsWith("filter-")){inboxControls.filter=a.slice(7);inboxControls.limit=30;}
       else if(/^sort-(new|urgent|old)$/.test(a)){inboxControls.sort=a.slice(5);inboxControls.limit=30;}
-      else if(a==="read-all")I.markAll(state);
+      else if(a==="read-all"){
+        I.markAll(state);
+        Object.assign(inboxControls,{filter:"inbox",category:"",query:"",limit:30});
+      }
       else if(a==="more")inboxControls.limit+=30;
       else if(a==="close")return shutInbox();
       else if(a==="return"){const id=I.state(state).returnId;if(id)returnToInbox(id);}
@@ -1614,7 +1612,8 @@
       }else if(a==="confirm")return chooseEvent(m);
       else if(a==="event-next"){
         const next=inboxEvent(m)?.result?.destination||m?.result?.destination;if(!next)return;
-        inboxNavigate(m.id,()=>goLife(next.page));
+        if(next.page==="press")goLife("press");
+        else inboxNavigate(m.id,()=>goLife(next.page));
       }else if(a.startsWith("run-"))return performInbox(m,a.slice(4));
       else return;
       persist();render();return;
@@ -1626,7 +1625,6 @@
       const item=I.eventEntry(state,event,life.D,inboxContext());
       if(item){I.put(state,item);return inboxEnter(item.id);}
     }
-    if(action==="life-open-events"){tab="inbox";inboxControls.category="event";inboxControls.filter="all";render();return;}
     const link=I.state(state).returnId,beforeMatch=state.match,offer=state.offer&&offerKey(state.offer);
     const startsTime=/^(play|play-comp|calendar-next|next-season|trial)$/.test(action);
     const e=startsTime&&!beforeMatch&&I.nextEvent(state);
@@ -1673,25 +1671,30 @@
     if(inboxDepth)return;
     if(screen==="game"&&inboxCareer!==state.life){
       inboxCareer=state.life;inboxId="";inboxChoice=-1;fixtureCache=null;
-      Object.assign(inboxControls,{filter:"all",category:"",query:"",sort:"new",limit:30});
+      Object.assign(inboxControls,{filter:"inbox",category:"",query:"",sort:"new",limit:30});
     }
     if(screen==="game"&&!state.match&&inboxSync())persist();
     renderBeforeInbox();
     const inInbox=screen==="game"&&!state.match&&tab==="inbox";
     document.body.classList.toggle("inbox-screen",inInbox);
     if(inInbox)main.innerHTML=inboxUI.listing(state,inboxControls);
-    if(screen==="game"&&!state.match&&!inInbox&&I.state(state).returnId){
+    if(screen==="game"&&!state.match&&!inInbox&&tab!=="staff"&&I.state(state).returnId){
       main.insertAdjacentHTML("afterbegin",`<div class="inbox-return-bar">${inboxUI.bt("Zurück zum Posteingang","inbox-return","inbox-secondary")}</div>`);
     }
     drawInboxDialog();
   };
+  nav.addEventListener("click",e=>{
+    if(e.target.closest('[data-tab="inbox"]')){
+      Object.assign(inboxControls,{filter:"inbox",category:"",query:"",limit:30});
+    }
+  });
   document.addEventListener("input",e=>{
     if(e.target.id!=="inbox-search"||screen!=="game")return;
     inboxControls.query=e.target.value;inboxControls.limit=30;
     document.querySelector("#inbox-messages").innerHTML=inboxUI.rows(I.list(state,inboxControls),state.world.day,inboxControls.limit);
   });
   inboxDialog.addEventListener("cancel",e=>{e.preventDefault();shutInbox();});
-  window.STARTELF_RELEASE="3.1.0";
+  window.STARTELF_RELEASE="3.1.1";
   window.STARTELF_UPDATE_CONTEXT=()=>({busy:inboxDialog.open||screen==="creator"||(screen==="game"&&!!state.match&&(!state.match.done||state.match.finalResult?.won&&!state.match.finalCelebrationSeen)),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=async()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;

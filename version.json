@@ -1,9 +1,9 @@
 {
-  "version": "3.1.0",
-  "name": "Posteingang und Karriereereignisse",
+  "version": "3.1.1",
+  "name": "Übersichtlicher Posteingang und Navigation",
   "notes": [
-    "Aufgaben, Angebote und Entscheidungen sind jetzt im Posteingang gebündelt.",
-    "Verlängere deinen Personal Trainer zum bisherigen Preis und erledige Werbung und Training direkt aus einer Nachricht.",
-    "Karriereereignisse erscheinen als Vollbildszene mit Entscheidungen und sichtbaren Auswirkungen."
+    "Mit „Alle gelesen“ räumst du den Eingang auf. Offene Pflichtaktionen bleiben sichtbar.",
+    "Verein, Entwicklung, Fußballwelt und Mehr haben klare Zuständigkeiten und weniger Schaltflächen.",
+    "Alle Menüs verwenden jetzt die Farben und Bedienelemente des Posteingangs."
   ]
 }

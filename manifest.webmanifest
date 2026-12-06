@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#141918",
-  "background_color": "#141918",
+  "theme_color": "#0b1723",
+  "background_color": "#0b1723",
   "icons": [
     {
       "src": "./icons/startelf-192.png",

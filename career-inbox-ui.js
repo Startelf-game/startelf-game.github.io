@@ -3,7 +3,7 @@
 globalThis.StartelfInboxUI=function StartelfInboxUI(I,H){
   const {safe,date,money,logo,trainerPortrait}=H;
   const sorting=[["new","Neueste zuerst"],["urgent","Dringende zuerst"],["old","Älteste zuerst"]];
-  const filters=[["all","Alle Nachrichten"],["unread","Ungelesen"],["todo","Zu erledigen"],["important","Wichtig"],["done","Erledigt"],["archive","Archiv"]];
+  const filters=[["inbox","Eingang"],["todo","Offene Aufgaben"],["read","Gelesen"],["archive","Archiv"]];
   const icons={event:"★",training:"↗",medical:"✚",contract:"▤",sponsor:"◈",team:"♟",nation:"⚑",money:"€",award:"★",competition:"⚽",other:"✉"};
   const statuses={open:"Offen",done:"Erledigt",declined:"Abgelehnt",expired:"Abgelaufen",info:"Information"};
   const label={event:"Jetzt beantworten",training:"Training starten",ad:"Anzeige erstellen",trainer:"Vertrag verlängern",
@@ -17,16 +17,21 @@ globalThis.StartelfInboxUI=function StartelfInboxUI(I,H){
   function listing(s,controls){
     const entries=I.list(s,controls),count=I.count(s);
     const categoryCounts={};
-    for(const m of Object.values(I.state(s).items))if(!m.archived&&(I.open(m)||!m.read))categoryCounts[m.category]=(categoryCounts[m.category]||0)+1;
+    let hasUnread=false;
+    for(const m of Object.values(I.state(s).items)){
+      if(m.archived)continue;
+      if(!m.read)hasUnread=true;
+      if(I.inInbox(m))categoryCounts[m.category]=(categoryCounts[m.category]||0)+1;
+    }
     return `<section class="inbox-page"><header class="inbox-header">
        <img src="./icons/nav-inbox.webp" width="56" height="56" alt=""><div><h1>Posteingang ${count?`<span class="inbox-title-count">${count>99?"99+":count}</span>`:""}</h1>
-       <p>Deine Nachrichten, Aufgaben und wichtigen Ereignisse.</p></div></header>
+       <p>Nachrichten und Aufgaben</p></div>
+       ${bt("Alle gelesen","inbox-read-all","inbox-secondary inbox-read-all",!hasUnread)}</header>
        <div class="inbox-layout"><aside class="inbox-aside" aria-label="Kategorien">
-       ${tab("Alle Kategorien","inbox-category-all",!controls.category,count)}
-       ${Object.entries(I.categories).map(([k,[v]])=>tab(v,"inbox-category-"+k,controls.category===k,categoryCounts[k])).join("")}
-       ${bt("Alle als gelesen markieren","inbox-read-all","inbox-secondary inbox-read-all")}</aside>
+       ${tab("Alle Kategorien","inbox-category-all",!controls.category,controls.filter==="inbox"?count:0)}
+       ${Object.entries(I.categories).map(([k,[v]])=>tab(v,"inbox-category-"+k,controls.category===k,controls.filter==="inbox"?categoryCounts[k]:0)).join("")}</aside>
        <div class="inbox-content"><div class="inbox-toolbar">
-       <label class="inbox-search"><span class="sr-only">Posteingang durchsuchen</span><input id="inbox-search" type="search" placeholder="Posteingang durchsuchen" value="${safe(controls.query)}" autocomplete="off"></label>
+       <label class="inbox-search"><span class="sr-only">Posteingang durchsuchen</span><input id="inbox-search" type="search" enterkeyhint="search" placeholder="Posteingang durchsuchen" value="${safe(controls.query)}" autocomplete="off"></label>
        <details class="inbox-sort"><summary aria-label="Nachrichten sortieren">${safe(sorting.find(([key])=>key===controls.sort)[1])}</summary><div class="inbox-sort-options">${sorting.map(([key,title])=>tab(title,"inbox-sort-"+key,controls.sort===key)).join("")}</div></details>
        </div><div class="inbox-filters" aria-label="Nachrichtenfilter">${filters.map(([k,v])=>tab(v,"inbox-filter-"+k,controls.filter===k)).join("")}</div>
        <div class="inbox-list" id="inbox-messages">${rows(entries,s.world.day,controls.limit)}</div></div></div></section>`;
@@ -35,15 +40,22 @@ globalThis.StartelfInboxUI=function StartelfInboxUI(I,H){
     const content=entries.slice(0,limit).map(m=>{
       const due=I.open(m)&&Number.isInteger(m.due)?m.due-day:null;
       const dueLabel=due===null?"":due<=0?"Heute fällig":`Noch ${due} ${due===1?"Spieltag":"Spieltage"}`;
+      const required=I.requiresAction(m);
       return `<article class="inbox-message${m.read?"":" unread"}${m.urgent?" urgent":""}${m.priority>=2?" important":""}">
       <button type="button" class="inbox-message-link" data-action="inbox-open-${encoded(m.id)}">
-      <span class="inbox-avatar">${avatar(m)}</span><span class="inbox-message-copy">
-      <span class="inbox-meta">${safe(m.sender)} · ${safe(I.categories[m.category]?.[0]||"Sonstiges")}</span>
-      <strong>${m.priority>=2?"<i aria-label='Wichtig'>★</i> ":""}${safe(m.title)}</strong><span class="inbox-preview">${safe(m.body)}</span></span></button>
-      <div class="inbox-message-actions"><span class="inbox-date">${date(m.created)}${m.read?"":'<i aria-label="Ungelesen"></i>'}</span>
-      ${dueLabel?`<span class="inbox-deadline">${dueLabel}</span>`:""}
-      ${I.open(m)?bt(label[m.task]||"Öffnen","inbox-open-"+encoded(m.id),"inbox-gold"):
-        m.status!=="info"?`<span class="inbox-status ${m.status}">${statuses[m.status]||"Erledigt"}</span>`:""}</div></article>`;
+        <span class="inbox-avatar">${avatar(m)}</span>
+        <span class="inbox-message-copy">
+          <span class="inbox-meta">${safe(m.sender)} · ${safe(I.categories[m.category]?.[0]||"Sonstiges")}</span>
+          <strong>${safe(m.title)}</strong><span class="inbox-preview">${safe(m.body)}</span>
+        </span>
+        <span class="inbox-message-actions">
+          <span class="inbox-date">${date(m.created)}${m.read?"":'<i aria-label="Ungelesen"></i>'}</span>
+          ${required?'<span class="inbox-required">Aktion nötig</span>':""}
+          ${dueLabel?`<span class="inbox-deadline">${dueLabel}</span>`:""}
+          ${I.open(m)?`<span class="inbox-message-action">${safe(label[m.task]||"Öffnen")}</span>`:
+            m.status!=="info"?`<span class="inbox-status ${m.status}">${statuses[m.status]||"Erledigt"}</span>`:""}
+        </span>
+      </button></article>`;
     }).join("");
     return content+(entries.length>limit?bt("Weitere Nachrichten","inbox-more","inbox-secondary"):"")||'<p class="inbox-empty">In dieser Ansicht gibt es keine Nachrichten.</p>';
   }
@@ -64,7 +76,7 @@ globalThis.StartelfInboxUI=function StartelfInboxUI(I,H){
     const finished=Boolean(result)||event.answer!==null;
     const selectedChoice=choices[selected];
     return `<div class="inbox-scene"><header class="inbox-scene-hero">${img(m,"inbox-scene-image")}
-      <div class="inbox-scene-top"><b>STARTELF</b>${finished||!required?bt(finished?"Schließen":"Später beantworten","inbox-close","inbox-close"):''}</div>
+      <div class="inbox-scene-top"><b>STARTELF</b>${!finished&&!required?bt("Später beantworten","inbox-close","inbox-close"):''}</div>
       <div class="inbox-scene-title"><span class="inbox-scene-tag">★ Karriereereignis</span><h2 id="inbox-dialog-title">${safe(m.title)}</h2><p>${safe(m.body)}</p><p class="inbox-meta">${safe(m.sender)} · ${date(m.created)}</p></div></header>
       <div class="inbox-scene-content">${finished?
         `<section class="inbox-event-result"><h3>Deine Entscheidung</h3><p><strong>${safe(result?.choice||choices[event.answer]?.[0]||"Das Ereignis ist abgeschlossen.")}</strong></p>
@@ -75,8 +87,8 @@ globalThis.StartelfInboxUI=function StartelfInboxUI(I,H){
       </div><footer class="inbox-scene-footer">${finished?bt("Weiter","inbox-close","inbox-gold"):
         bt("Entscheidung bestätigen","inbox-confirm","inbox-gold",!selectedChoice)}</footer></div>`;
   }
-  function training(s,skills){
-    return `<div class="inbox-detail-options">${skills.map(x=>`<div><div><strong>${safe(x.name)}</strong><small>${x.boost?"+ "+x.boost+" % FP mit Trainer · ":""}15 Energie</small></div>${bt("Trainieren","inbox-run-train-"+x.id,"inbox-gold")}</div>`).join("")||"<p>Gerade steht keine Einheit zur Verfügung.</p>"}</div>`;
+  function training(skills,focus){
+    return `<div class="inbox-detail-options">${skills.map(x=>`<div><div><strong>${safe(x.name)}</strong><small>${x.id===focus?"Empfohlen · ":""}${x.boost?"+ "+x.boost+" % FP mit Trainer · ":""}15 Energie</small></div>${bt("Trainieren","inbox-run-train-"+x.id,"inbox-gold")}</div>`).join("")||"<p>Gerade steht keine Einheit zur Verfügung.</p>"}</div>`;
   }
   function trainer(s,t,block){
     if(!t)return "";

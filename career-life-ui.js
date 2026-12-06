@@ -11,17 +11,15 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
     transfers:{title:"Transfers",tile:5,parent:"world"},
     rivals:{title:"Rivalitäten",tile:6,parent:"world"},
     awards:{title:"Auszeichnungen",tile:7,parent:"world"},
-    squad:{title:"Mannschaft",tile:8,parent:"career"},
-    legend:{title:"Vereinsstatus",tile:9,parent:"career"},
-    press:{title:"Interviews",tile:10,parent:"career"},
-    sponsors:{title:"Sponsoren",tile:11,parent:"career"},
-    coach:{title:"Vereinstrainer",tile:12,parent:"career"},
-    advisor:{title:"Spielerberater",tile:13,parent:"career"},
-    contract:{title:"Mein Vertrag",tile:14,parent:"career"},
-    events:{title:"Karriereereignisse",tile:15,parent:"career"},
+    squad:{title:"Mannschaft",tile:8,parent:"manage"},
+    legend:{title:"Vereinsstatus",tile:9,parent:"manage"},
+    sponsors:{title:"Sponsoren",tile:11,parent:"manage"},
+    coach:{title:"Vereinstrainer",tile:12,parent:"manage"},
+    advisor:{title:"Spielerberater",tile:13,parent:"manage"},
+    contract:{title:"Mein Vertrag",tile:14,parent:"manage"},
     farewell:{title:"Karriereabschluss",tile:2,parent:"more"},
   };
-  const pageGroups={career:["contract","advisor","sponsors","squad","legend","press","events"],training:["medical","facilities"],world:["transfers","rivals","awards"],more:["private","finance","hall"]};
+  const pageGroups={manage:["contract","squad","coach","advisor","sponsors","legend"],training:["medical","facilities"],world:["transfers","rivals","awards"],more:["private","finance","hall"]};
   const book=globalThis.STARTELF_AWARD_ART||{};
   const officialAwards={"golden-boy":"https://www.goldenboyaward.com/winner/lamine-yamal"};
   const dimensions={sections:[4,4],advisors:[5,4]};
@@ -32,19 +30,17 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
   function productImage(id){
     return `<img class="product-art" src="./life-art/products/${safe(id)}.webp" width="1080" height="720" loading="lazy" decoding="async" alt="">`;
   }
-  function tile(id,indicator=""){
+  function tile(id){
     const p=pages[id];
-    return `<button class="life-tile" data-action="life-open-${id}">${art("sections",p.tile)}<strong>${safe(p.title)}</strong>${indicator?`<small>${safe(indicator)}</small>`:""}</button>`;
+    return `<button class="life-tile" data-action="life-open-${id}">${art("sections",p.tile)}<strong>${safe(p.title)}</strong></button>`;
   }
   const action=(label,id,style="compact",disabled=false)=>button(safe(label),"life-"+id,style,disabled);
   const open=(label,id,style="compact")=>action(label,"open-"+id,style);
   const card=(title,body)=>`<section class="card life-card"><h2>${safe(title)}</h2>${body}</section>`;
   const message=text=>`<p class="muted">${safe(text)}</p>`;
   const rows=list=>`<dl class="life-terms">${list.map(([name,value])=>`<div><dt>${safe(name)}</dt><dd>${safe(value)}</dd></div>`).join("")}</dl>`;
-  function groups(s,key){
-    const l=L.ensure(s);
-    const status={events:l.events.filter(x=>x.answer===null).length,press:l.interviews.filter(x=>x.answer===null).length};
-    return `<section class="card life-links" aria-label="Karrierebereiche">${pageGroups[key].map(id=>tile(id,status[id]?"Offen · "+status[id]:"")).join("")}</section>`;
+  function groups(key,extra=[]){
+    return `<section class="card life-links section-links" aria-label="Bereiche">${extra.join("")}${pageGroups[key].map(id=>tile(id)).join("")}</section>`;
   }
   const termLabel=(key,value)=>key==="role"?D.roles[value]||"–":key==="years"||key==="option"?value+" Jahre":key==="raise"?value+" %":money(value);
   function offer(s,o,season=false){
@@ -57,9 +53,9 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
   function contract(s,o){
     const active=F.contract(s),l=s.life;
     const profile=active?rows([["Verein",club(active.club).name],["Beginn",date(active.start)],["Vertragsende",date(active.end)],
-      ["Wochengehalt",money(active.terms.weekly)],["Nächste Gehaltszahlung",active.active?date(active.nextPay):"—"]]):message("Du hast derzeit keinen aktiven Vertrag.");
+      ...(s.loan?[["Leihverein",club(s.club).name],["Leihe bis",date(s.loan.until)]]:[]),["Wochengehalt",money(active.terms.weekly)],["Nächste Gehaltszahlung",active.active?date(active.nextPay):"—"]]):message("Du hast derzeit keinen aktiven Vertrag.");
     const panel=card("Aktueller Spielervertrag",profile+(active?`<details class="stat-details"><summary>Prämien, Optionen und Vertragsdetails</summary>${rows(F.statusFields.slice(1).map(([field,label])=>[label,termLabel(field,active.terms[field])]))}</details>`:"")
-      +`<div class="row">${!s.freeAgent&&!l.retired?button("Verlängerung anfragen","talk-renew","compact")+button("Wechsel anfragen","talk-transfer","compact"):""}${s.freeAgent&&!l.retired?button("Probetraining","trial","compact",!!o):""}${active&&active.terms.option&&F.hasContract(s)?action("Verlängerungsoption ziehen","option"):""}</div>`);
+      +`<div class="row">${!s.freeAgent&&!l.retired?button("Verlängerung anfragen","talk-renew","compact",!!o||s.world.day<s.nextTalk):""}${active&&active.terms.option&&F.hasContract(s)?action("Verlängerungsoption ziehen","option"):""}</div>`);
     if(!o?.terms)return panel;
     const prefix=o.negotiations?"Gegenangebot "+o.negotiations:"Erstes Angebot";
     return panel+card(club(o.id).name+" · "+prefix,`<p>${safe(o.reply||o.reason||"")}</p><p class="muted">Gültig bis ${date(o.expires)} · ${safe(o.type==="loan"?"Leihe":o.type==="renew"?"Verlängerung":"Wechsel")}${o.fee?" · Ablöse "+money(o.fee):""}</p>
@@ -131,7 +127,7 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
   function medical(s){
     const l=s.life,i=l.injury,p=L.physical(s);
     return card(i?.name||"Gesundheit",rows([["Energie",Math.round(s.energy)+" %"],["Ermüdung",Math.round(l.fatigue)+" %"],["Geplante Rückkehr",i?date(i.until):"Einsatzbereit"],["Ausfallzeit",i?Math.max(0,i.until-s.world.day)+" Tage":"—"],["Verletzungsprävention",Math.round(l.prevention)+" / 100"]])
-      +`<div class="row">${i?action("Spielanalyse statt Feldtraining","analyse","compact",s.training)+action("Vorzeitiges Comeback","comeback","compact",i.severity>1||i.until-s.world.day>Math.min(6,Math.ceil(i.original*.37))||l.clearanceUntil>=s.world.day):""}${button("Regenerieren","rest","compact",s.energy>=100)}${button("Physio-Pakete","open-staff","compact")}</div>`)
+      +`<div class="row">${i?action("Spielanalyse statt Feldtraining","analyse","compact",s.training)+action("Vorzeitiges Comeback","comeback","compact",i.severity>1||i.until-s.world.day>Math.min(6,Math.ceil(i.original*.37))||l.clearanceUntil>=s.world.day):""}${button("Pausentag einlegen","rest","compact",s.energy>=100)}${s.staff?.physio?button("Gebuchte Physio-Behandlung nutzen","staff-recover","compact",s.energy>=100):""}</div>`)
       +card("Körper und Erfahrung",rows([["Geschwindigkeit",p.pace],["Ausdauer",p.stamina],["Beschleunigung",p.acceleration],["Beweglichkeit",p.agility],["Regeneration",p.recovery],["Spielübersicht",p.vision],["Stellungsspiel",p.positioning],["Entscheidungen",p.decision],["Führung",p.leadership],["Technik",p.technique]]))
       +card("Trainingsintensität",`<div class="row">${[["light","Leicht"],["normal","Normal"],["intense","Intensiv"]].map(([k,v])=>action(v,"intensity-"+k,l.training===k?"selected compact":"compact",!!l.retired)).join("")}</div>`)
       +`<div class="life-cards">${D.specialists.map(x=>card(x.name,rows([["Preis",money(x.price)],["Qualität",x.quality+" / 100"],["Reha-Zeitersparnis",x.days+" Tage je Behandlung, abhängig von der Verletzung"],["Prävention",x.prevention+" / 100"]])+action("Behandlung buchen","rehab-"+x.id,"wide",s.money<x.price||l.rehabDay===s.world.day||(!i&&!x.price)||!!l.retired))).join("")}</div>`
@@ -158,7 +154,7 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
     const old=Object.keys(l.relations).filter(id=>!present.has(id)).map(id=>E.people.person(s.world,id)).filter(Boolean).slice(0,12);
     const leader=l.role>=7&&!l.retired,select=`<label>Ansprechperson<select id="life-teammate">${here.map(p=>`<option value="${safe(p.id)}">${safe(p.name)}</option>`).join("")}</select></label>`;
     return card(D.roles[l.role],rows([["Mannschaftschemie",Math.round(l.chem)+" / 100"],["Führung",Math.round(l.lead)+" / 100"],["Trainervertrauen",s.trust+" / 100"]])
-      +select+`<div class="row">${action("Gemeinsame Aktivität","team-together")}${leader?[["motivate","Motivieren"],["support","Mitspieler unterstützen"],["mediate","Konflikt lösen"],["coach","Mit Trainer sprechen"],["press","Mannschaft vertreten"]].map(([k,v])=>action(v,"team-"+k)).join(""):""}</div>`+open("Vereinstrainer ansehen","coach"))
+      +select+`<div class="row">${action("Gemeinsame Aktivität","team-together")}${leader?[["motivate","Motivieren"],["support","Mitspieler unterstützen"],["mediate","Konflikt lösen"],["coach","Mit Trainer sprechen"],["press","Mannschaft vertreten"]].map(([k,v])=>action(v,"team-"+k)).join(""):""}</div>`)
       +card("Beziehungen",`<div class="table-scroll"><table class="league-table"><thead><tr><th>Mitspieler</th><th>Position</th><th>Stärke</th><th>Verhältnis</th></tr></thead><tbody>${here.concat(old).map(p=>`<tr><td>${safe(p.name)}${present.has(p.id)?"":'<br><small>Früherer Mitspieler</small>'}</td><td>${p.position}</td><td>${p.rating}</td><td>${D.relations[L.relationRank(l.relations[p.id]?.value)]}</td></tr>`).join("")}</tbody></table></div>`);
   }
   function legend(s){
@@ -177,20 +173,6 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
       return card(p.name,`<p>${safe(rival.reason)} · ${rival.meetings} Begegnungen seit ${date(rival.since)}</p><div class="table-scroll"><table class="league-table"><thead><tr><th>Vergleich</th><th>${safe(s.name)}</th><th>${safe(p.name)}</th></tr></thead><tbody>${cells.map(row=>`<tr>${row.map(x=>`<td>${safe(x??"—")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`+
       (rival.timeline?.length?`<details class="stat-details"><summary>Karriereentwicklung und Transfers</summary>${rows(rival.timeline.slice(-12).reverse().map(x=>[date(x.day),club(x.club).name+" · "+x.rating+" GES · "+x.g+" Tore"]))}${rows((rival.transfers||[]).map(x=>[date(x.day),club(x.from).name+" → "+club(x.to).name]))}</details>`:""));
     }).join("")||card("Persönliche Rivalen",message("Rivalitäten entstehen etwa bei Duellen, Torjägerlisten und Konkurrenz im Kader."));
-  }
-  function interviews(s){
-    const l=s.life;
-    return l.interviews.slice().reverse().map(x=>card(x.subject,`<p class="tiny muted">${date(x.day)}</p><p><b>${safe(x.prompt)}</b></p>`
-      +(x.answer===null?`<div class="stack">${D.answers.map(([label,body],i)=>button(`<b>${safe(label)}</b><small>${safe(body)}</small>`,"life-interview-"+encodeURIComponent(x.id)+"~"+i,"life-choice wide")).join("")}</div>`:
-        message(D.answers[x.answer]?.[1]||"Interview geschlossen.")))).join("")||card("Pressepostfach",message("Einladungen erscheinen nach wichtigen Spielen, Transfers oder Auszeichnungen."));
-  }
-  function events(s){
-    const l=s.life;
-    return l.events.slice().reverse().map(x=>{
-      const d=D.events.find(e=>e.id===x.type);if(!d)return "";
-      return card(d.title,`<p class="tiny muted">${date(x.day)}</p><p>${safe(D.channels[Math.floor(x.variant/4)]+" "+d.body+" "+(x.context?x.context+". ":"")+D.eventTones[x.variant%4])}</p>`+
-        (x.answer===null?`<div class="stack">${d.choices.map(([label],i)=>action(label,"event-"+encodeURIComponent(x.id)+"~"+i,"wide")).join("")}</div>`:message(d.choices[x.answer]?.[0]||"Das Ereignis ist abgeschlossen.")));
-    }).join("")||card("Karrierepostfach",message("Angebote, Gespräche und Entscheidungen entstehen im Verlauf deiner Karriere."));
   }
   function photo(id,context=""){
     const key=id==="scorer"?(/^premier league/i.test(context)?"scorer-en":/^la liga/i.test(context)?"scorer-es":/bundesliga/i.test(context)?"scorer":""):id;
@@ -242,19 +224,20 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
       `<div class="row">${!s.freeAgent&&!l.farewell?action("Abschiedsspiel planen","farewell-plan","compact",(s.matches||0)<5):""}${l.farewell&&!l.farewell.played?action("Abschiedsspiel absagen","farewell-cancel"):""}</div>`+
       (confirm?message("Mit deiner Bestätigung endet die aktive Karriere und die Abschlussdaten werden dauerhaft gespeichert.")+action("Karriere endgültig beenden","retire-now","primary wide"):action("Karriereende vorbereiten","retire-confirm","wide",(s.matches||0)+(s.youthMatches||0)<5)));
   }
-  function transfers(s,offers){
+  function transfers(s,offers,age){
     return card("Transfermarkt",rows([["Marktwert",money(H.market())],["Verein",club(s.club).name],["Vertragsende",date(s.contractEnd)]])
-      +`<div class="row">${s.freeAgent?button("Probetraining suchen","trial","compact",!!s.offer):button("Wechsel prüfen","talk-transfer","compact",!!s.offer)+button("Leihe anfragen","talk-loan","compact",!!s.offer)+(s.age>=29?button("Karriereausklang in einer schwächeren Liga","talk-late","compact",!!s.offer):"")}${open("Mein Vertrag","contract")}</div>`)
+      +`<div class="row">${s.freeAgent?"":button("Vereinswechsel anfragen","talk-transfer","compact",!!s.offer||s.world.day<s.nextTalk)+button("Leihe anfragen","talk-loan","compact",!!s.offer||!!s.loan||s.world.day<s.nextTalk)+(age>=29?button("Karriereausklang in einer schwächeren Liga","talk-late","compact",!!s.offer):"")}</div>`)
       +offer(s,s.offer)+offers.map(o=>offer(s,o,true)).join("");
   }
   function view(s,id,options={}){
-    const {rating=0,market=0,selected="",filter="",animate=false,history=[],confirm=false,offers=[],limit=20}=options;
+    const {rating=0,market=0,age=0,selected="",filter="",animate=false,history=[],confirm=false,offers=[],limit=20}=options;
     const p=pages[id]||pages.contract,active=s?.life;
     const render={contract:()=>contract(s,s.offer),advisor:()=>advisor(s),sponsors:()=>sponsorship(s,rating),squad:()=>squad(s),
-      legend:()=>legend(s),coach:()=>coach(s),press:()=>interviews(s),events:()=>events(s),medical:()=>medical(s),facilities:()=>facilities(s),
+      legend:()=>legend(s),coach:()=>coach(s),medical:()=>medical(s),facilities:()=>facilities(s),
       private:()=>privateLife(s,filter||"Alle"),finance:()=>finance(s,limit),rivals:()=>rivals(s,rating,market),
-      awards:()=>awards(s,selected,filter,animate),transfers:()=>transfers(s,offers),hall:()=>hall(s,history),farewell:()=>farewell(s,confirm)};
-    const back=active?action("Zur Übersicht","back-"+p.parent,"compact"):button("Hauptmenü","main-menu","compact");
+      awards:()=>awards(s,selected,filter,animate),transfers:()=>transfers(s,offers,age),hall:()=>hall(s,history),farewell:()=>farewell(s,confirm)};
+    const backLabels={manage:"Zur Vereinszentrale",training:"Zur Entwicklung",world:"Zur Fußballwelt",more:"Zurück zu Mehr"};
+    const back=active?action(backLabels[p.parent],"back-"+p.parent,"compact"):button("Hauptmenü","main-menu","compact");
     return `<div class="life-page"><div class="life-page-head">${art("sections",p.tile)}<div>${heading(p.title)}${back}</div></div>${render[id]()}</div>`;
   }
   return {pages,groups,tile,art,awardArt,view,offer,contract};

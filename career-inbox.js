@@ -15,6 +15,8 @@ globalThis.StartelfInbox=(()=>{
   };
   const artGroups=Object.freeze(["coach","team","deal","medical","stadium","personal","nation"]);
   const open=item=>item.status==="open"&&!item.archived;
+  const requiresAction=item=>open(item)&&(item.task==="ad"||item.task==="event"&&item.priority>=2);
+  const inInbox=item=>!item.archived&&(!item.read||requiresAction(item));
   const rank=item=>item.urgent?3:item.priority||0;
   const own=(object,key)=>Object.hasOwn(object,key);
   const state=s=>s.inbox??={version:1,items:{},active:[],sequence:0,training:null,returnId:null};
@@ -58,13 +60,14 @@ globalThis.StartelfInbox=(()=>{
     for(const item of Object.values(state(s).items))if(!item.archived&&!item.read){item.read=true;changed=true;}
     return changed;
   }
-  const count=s=>Object.values(state(s).items).reduce((n,item)=>n+Number(!item.archived&&(open(item)||!item.read)),0);
+  const count=s=>Object.values(state(s).items).reduce((n,item)=>n+Number(inInbox(item)),0);
   const digest=value=>String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ß/g,"ss");
-  function list(s,{filter="all",category="",query="",sort="new"}={}){
+  function list(s,{filter="inbox",category="",query="",sort="new"}={}){
     const search=digest(query).trim(),day=s.world.day;
     const visible=item=>{
       if(item.archived!==(filter==="archive"))return false;
       if(category&&item.category!==category)return false;
+      if(filter==="inbox"&&!inInbox(item)||filter==="read"&&!item.read)return false;
       if(filter==="unread"&&item.read||filter==="todo"&&!open(item)||filter==="done"&&!["done","declined","expired"].includes(item.status))return false;
       if(filter==="important"&&(item.priority??0)<2&&!(open(item)&&Number.isInteger(item.due)&&item.due-day<=3))return false;
       return !search||digest(item.sender+" "+item.title+" "+item.body+" "+(item.note||"")).includes(search);
@@ -113,7 +116,9 @@ globalThis.StartelfInbox=(()=>{
   }
   function nextEvent(s){
     if(s.life.retired)return;
-    const pending=s.life.events.filter(e=>e.answer===null&&!e.presented);
+    const messages=s.inbox?.items;
+    const pending=s.life.events.filter(e=>e.answer===null&&!e.presented&&
+      (important.has(e.type)||!messages?.["event:"+e.id]?.read));
     return pending.find(e=>important.has(e.type))||pending[0]||
       s.life.events.find(e=>e.answer===null&&important.has(e.type));
   }
@@ -227,5 +232,5 @@ globalThis.StartelfInbox=(()=>{
     if(ids.length!==box.active.length||ids.some((id,i)=>box.active[i]!==id)){box.active=ids;changed=true;}
     return changed||inboxId!==box.sequence;
   }
-  return {categories,artGroups,important,actor,state,put,mark,markAll,archive,finish,count,list,open,receive,finance,sync,eventEntry,nextEvent};
+  return {categories,artGroups,important,actor,state,put,mark,markAll,archive,finish,count,list,open,requiresAction,inInbox,receive,finance,sync,eventEntry,nextEvent};
 })();

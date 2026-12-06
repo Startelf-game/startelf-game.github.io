@@ -19,23 +19,35 @@ function career(){
 }
 const ctx=(extra={})=>({club:"Testverein",coach:"Trainer",skills:[],canTrain:false,sponsors:[],offers:[],...extra});
 
-test("inbox counts each message once and protects open tasks from archiving",()=>{
+test("read messages leave the inbox unless an action is required",()=>{
   const s=career(),d=s.world.day;
   I.put(s,{id:"a",category:"team",title:"Training mit Übung",body:"Kurzer Hinweis",sender:"Trainer",created:d-1});
   I.put(s,{id:"b",category:"sponsor",title:"Werbung",body:"Beitrag",task:"ad",due:d+1});
-  assert.equal(I.count(s),2);
+  I.put(s,{id:"c",category:"training",title:"Training verfügbar",task:"training"});
+  I.put(s,{id:"d",category:"event",title:"Verbindliche Entscheidung",task:"event",priority:2});
+  I.put(s,{id:"e",category:"event",title:"Freiwilliger Termin",task:"event",priority:1});
+  I.put(s,{id:"f",category:"contract",title:"Angebot",task:"offer",priority:2,due:d+1});
+  const visible=(options)=>I.list(s,options).map(item=>item.id).sort();
+
+  assert.equal(I.count(s),6);
+  assert(I.mark(s,"a"));
+  assert.deepEqual(visible(),["b","c","d","e","f"]);
+  assert.deepEqual(visible({filter:"read",query:"ubung"}),["a"]);
   assert(I.mark(s,"b"));
-  assert.equal(I.count(s),2);
   assert(!I.archive(s,"b"));
-  I.markAll(s);
-  assert.equal(I.count(s),1);
-  assert.equal(I.list(s,{filter:"important"}).length,1);
-  assert.equal(I.list(s,{query:"ubung"})[0].id,"a");
+  assert(I.markAll(s));
+  assert(!I.markAll(s));
+  assert.deepEqual(visible(),["b","d"]);
+  assert.deepEqual(visible({filter:"todo"}),["b","c","d","e","f"]);
+  assert.equal(I.count(s),2);
   assert(I.finish(s,"b"));
+  assert(I.finish(s,"d"));
   assert.equal(I.count(s),0);
   assert(I.archive(s,"b"));
-  assert.equal(I.list(s,{filter:"archive"})[0].id,"b");
-  assert.equal(I.list(s,{}).length,1);
+  assert.deepEqual(visible({filter:"archive"}),["b"]);
+  assert.deepEqual(visible({filter:"read"}),["a","c","d","e","f"]);
+  assert(I.mark(s,"a",false));
+  assert.deepEqual(visible(),["a"]);
 });
 
 test("sponsor delivery is settled once, and missed commitments expire against game time",()=>{
