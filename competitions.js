@@ -85,7 +85,7 @@ window.StartelfCompetitionEngine = function StartelfCompetitionEngine(E){
   uel:{2025:[[3,12,1],[4,9,1],[4,30,1],[5,20,1]],2026:[[3,11,1],[4,8,1],[4,29,1],[5,26,1]]},
   uecl:{2025:[[3,12,1],[4,9,1],[4,30,1],[5,27,1]],2026:[[3,11,1],[4,8,1],[4,29,1],[6,2,1]]}
  };
- function uefaGroup(k,y){if(exact[k][y])return df(y,exact[k][y]);return df(y,exact[k][2026]).map(d=>{let x=align(d,k==="ucl"?2:4);while(E.isInternational(x))x+=7;return x;});}
+ function uefaGroup(k,y){if(exact[k][y])return df(y,exact[k][y]);let previous=-Infinity;return df(y,exact[k][2026]).map(d=>{let x=align(d,k==="ucl"?2:4);while(E.isInternational(x)||x<previous+3)x+=7;previous=x;return x;});}
  function uefaKO(k,y){if(exactKO[k][y])return df(y,exactKO[k][y]);return df(y,[[3,10,1],[4,7,1],[4,28,1],k==="ucl"?[5,30,1]:k==="uel"?[5,20,1]:[5,27,1]]).map((d,i)=>align(d,i===3?k==="ucl"?6:3:k==="ucl"?2:4));}
  function nationalAutumn(y){const sep=windows(y,9),oct=windows(y,10),nov=windows(y,11);return y===2025?[sep[0]+3,sep[0]+6,oct[0]+3,oct[0]+6,nov[0]+3,nov[0]+6]:[sep[0]+3,sep[0]+6,sep[0]+10,sep[0]+13,nov[0]+3,nov[0]+6];}
  function bounds(s,y){
