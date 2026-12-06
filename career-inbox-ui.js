@@ -6,9 +6,9 @@ globalThis.StartelfInboxUI=function StartelfInboxUI(I,H){
   const filters=[["inbox","Eingang"],["todo","Offene Aufgaben"],["read","Gelesen"],["archive","Archiv"]];
   const icons={event:"★",training:"↗",medical:"✚",contract:"▤",sponsor:"◈",team:"♟",nation:"⚑",money:"€",award:"★",competition:"⚽",other:"✉"};
   const statuses={open:"Offen",done:"Erledigt",declined:"Abgelehnt",expired:"Abgelaufen",info:"Information"};
-  const label={event:"Jetzt beantworten",training:"Training starten",ad:"Anzeige erstellen",trainer:"Vertrag verlängern",
+  const label={event:"Jetzt beantworten",training:"Training starten",trainer:"Vertrag verlängern",
     offer:"Angebot prüfen",sponsor:"Angebot ansehen",award:"Preisverleihung",fixture:"Spiel ansehen",interview:"Interview öffnen",
-    rehab:"Behandlung ansehen",physio:"Physio nutzen",recovery:"Pausentag", "club-contract":"Vertrag ansehen","team-session":"Aktivität wählen"};
+    rehab:"Behandlung ansehen", "club-contract":"Vertrag ansehen","team-session":"Aktivität wählen"};
   const bt=(text,action,style="",disabled=false)=>`<button type="button" class="${style}" data-action="${safe(action)}"${disabled?" disabled":""}>${safe(text)}</button>`;
   const encoded=id=>encodeURIComponent(id);
   const img=(m,cls="")=>`<img class="${cls}" src="./life-art/inbox/${m.art||I.categories[m.category]?.[1]||"personal"}-${m.variant||1}.webp" alt="" decoding="async" loading="eager">`;

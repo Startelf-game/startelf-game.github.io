@@ -1,9 +1,9 @@
 {
-  "version": "3.3.0",
-  "name": "Fußballsimulation und Schlüsselszenen",
+  "version": "3.4.0",
+  "name": "Leistung, Form und automatische Erholung",
   "notes": [
-    "Schlüsselszenen passen sich deiner Position, der Aufstellung und dem Spielverlauf an.",
-    "Liveticker, Tabellen, Torschützen und Vorlagen verwenden dieselben Spielereignisse.",
-    "Weltweite Bestenlisten und Spielerprofile zeigen Form, Statistiken nach Wettbewerb und Karriereverlauf."
+    "Spielnoten verändern die Gesamtstärke und die in Schlüsselszenen verwendeten Attribute.",
+    "Entwicklung zeigt Grundwerte, dynamische Attribute, Form, Ratingverlauf und persönliche Rekorde.",
+    "Erholung läuft automatisch zwischen Spieltagen. Werbeaufgaben für Sponsoren wurden entfernt."
   ]
 }

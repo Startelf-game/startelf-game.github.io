@@ -82,8 +82,8 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
       const pay=existing?existing.monthly:sp.month;
       return card(sp.name,`<span class="label">${safe(sp.group)}</span>`+
         rows([["Monatsvergütung",money(pay)],["Einmalzahlung",money(sp.signing)],["Torprämie",money(sp.goal)],["Titelprämie",money(sp.title)],
-          ["Beiträge pro Monat",isActive?existing.posts+" / "+sp.posts:sp.posts],["Mindestbekanntheit",sp.fame],["Mindesteinsätze",sp.games],["Exklusiv",sp.exclusive?"Ja, in dieser Kategorie":"Nein"],["Laufzeit",sp.months+" Monate"]])+
-        (isActive?message("Aktiv bis "+date(existing.end)+" · Verwarnungen "+existing.strikes+"/3")+action("Werbebeitrag veröffentlichen","ad-"+sp.id,"wide",existing.postedDay===s.world.day||existing.posts>=Math.max(1,sp.posts)):
+          ["Mindestbekanntheit",sp.fame],["Mindesteinsätze",sp.games],["Exklusiv",sp.exclusive?"Ja, in dieser Kategorie":"Nein"],["Laufzeit",sp.months+" Monate"]])+
+        (isActive?message("Aktiv bis "+date(existing.end)+" · Verwarnungen "+existing.strikes+"/3"):
           action(existing?.status==="renewal"?"Verlängern":eligible.includes(sp)?"Unterschreiben":"Noch gesperrt","sponsor-"+sp.id+"-"+(existing?.status==="renewal"?1:0),"wide",!!error))+(error&&!isActive?`<p class="tiny muted">${safe(error)}</p>`:""));
     }).join("")}</div>`;
   }
@@ -127,7 +127,7 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
   function medical(s){
     const l=s.life,i=l.injury,p=L.physical(s);
     return card(i?.name||"Gesundheit",rows([["Energie",Math.round(s.energy)+" %"],["Ermüdung",Math.round(l.fatigue)+" %"],["Geplante Rückkehr",i?date(i.until):"Einsatzbereit"],["Ausfallzeit",i?Math.max(0,i.until-s.world.day)+" Tage":"—"],["Verletzungsprävention",Math.round(l.prevention)+" / 100"]])
-      +`<div class="row">${i?action("Spielanalyse statt Feldtraining","analyse","compact",s.training)+action("Vorzeitiges Comeback","comeback","compact",i.severity>1||i.until-s.world.day>Math.min(6,Math.ceil(i.original*.37))||l.clearanceUntil>=s.world.day):""}${button("Pausentag einlegen","rest","compact",s.energy>=100)}${s.staff?.physio?button("Gebuchte Physio-Behandlung nutzen","staff-recover","compact",s.energy>=100):""}</div>`)
+      +`<div class="row">${i?action("Spielanalyse statt Feldtraining","analyse","compact",s.training)+action("Vorzeitiges Comeback","comeback","compact",i.severity>1||i.until-s.world.day>Math.min(6,Math.ceil(i.original*.37))||l.clearanceUntil>=s.world.day):""}</div><p class="tiny muted">Energie und Ermüdung erholen sich zwischen den Spieltagen automatisch. Gebuchte Physio-Einheiten kommen bei Bedarf zum Einsatz.</p>`)
       +card("Körper und Erfahrung",rows([["Geschwindigkeit",p.pace],["Ausdauer",p.stamina],["Beschleunigung",p.acceleration],["Beweglichkeit",p.agility],["Regeneration",p.recovery],["Spielübersicht",p.vision],["Stellungsspiel",p.positioning],["Entscheidungen",p.decision],["Führung",p.leadership],["Technik",p.technique]]))
       +card("Trainingsintensität",`<div class="row">${[["light","Leicht"],["normal","Normal"],["intense","Intensiv"]].map(([k,v])=>action(v,"intensity-"+k,l.training===k?"selected compact":"compact",!!l.retired)).join("")}</div>`)
       +`<div class="life-cards">${D.specialists.map(x=>card(x.name,rows([["Preis",money(x.price)],["Qualität",x.quality+" / 100"],["Reha-Zeitersparnis",x.days+" Tage je Behandlung, abhängig von der Verletzung"],["Prävention",x.prevention+" / 100"]])+action("Behandlung buchen","rehab-"+x.id,"wide",s.money<x.price||l.rehabDay===s.world.day||(!i&&!x.price)||!!l.retired))).join("")}</div>`
@@ -208,6 +208,7 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
   }
   function careerSummary(x){
     return rows([["Karrierebewertung",x.score+" / 100"],["Karriereende",date(x.day)+" · "+x.age+" Jahre"],["Karriereverdienst",money(x.income)],["Nettovermögen",money(x.assets)],["Spiele",x.matches],["Tore",x.goals],["Vorlagen",x.assists],["Länderspiele",x.caps],["Länderspieltore",x.nationalGoals],["Länderspielvorlagen",x.nationalAssists],["Rekordtore in einem Spiel",x.records.goalsMatch||0],["Höchste Spielnote",x.records.rating||"—"]])+
+    (x.ratingRecords?rows([["Höchstes Gesamtrating",x.ratingRecords.high],["Spiele ab Note 9,0",x.ratingRecords.count90],["Spiele mit Note 10,0",x.ratingRecords.count100]]):"")+
     `<h3>Vereine und Legendenstatus</h3>${rows(x.clubs.map(c=>[c.name,D.legends[c.rank]]))}<h3>Titel und Auszeichnungen</h3><div class="life-honors">${x.trophies.map(t=>`<article>${trophy(t.key)}<span>${safe(t.name)}</span></article>`).join("")}${x.awards.map(a=>`<article>${awardArt(a.award,a.context)}<span>${safe(a.name+" · "+a.context)}</span></article>`).join("")||""}</div>`;
   }
   function hall(s,history){

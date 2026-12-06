@@ -22,7 +22,7 @@ const ctx=(extra={})=>({club:"Testverein",coach:"Trainer",skills:[],canTrain:fal
 test("read messages leave the inbox unless an action is required",()=>{
   const s=career(),d=s.world.day;
   I.put(s,{id:"a",category:"team",title:"Training mit Übung",body:"Kurzer Hinweis",sender:"Trainer",created:d-1});
-  I.put(s,{id:"b",category:"sponsor",title:"Werbung",body:"Beitrag",task:"ad",due:d+1});
+  I.put(s,{id:"b",category:"event",title:"Dringendes Gespräch",body:"Verbindliche Entscheidung",task:"event",priority:2,due:d+1});
   I.put(s,{id:"c",category:"training",title:"Training verfügbar",task:"training"});
   I.put(s,{id:"d",category:"event",title:"Verbindliche Entscheidung",task:"event",priority:2});
   I.put(s,{id:"e",category:"event",title:"Freiwilliger Termin",task:"event",priority:1});
@@ -50,29 +50,27 @@ test("read messages leave the inbox unless an action is required",()=>{
   assert.deepEqual(visible(),["a"]);
 });
 
-test("sponsor delivery is settled once, and missed commitments expire against game time",()=>{
-  const s=career(),sp=L.D.sponsors.find(x=>x.posts===2&&x.fame<35);
+test("obsolete sponsor and recovery messages are removed without ending or docking a sponsorship",()=>{
+  const s=career(),sp=L.D.sponsors.find(x=>x.fame>=28&&x.fame<35);
   Object.assign(s.life,{fame:90,reputation:95});
   assert(L.F.signSponsor(s,sp.id,90,L.reporter(s)).ok);
-  I.sync(s,ctx(),L);
-  const ad=()=>I.list(s,{filter:"todo"}).filter(x=>x.task==="ad");
-  assert.equal(ad().length,2);
-  const initial=ad().map(x=>x.id);
-  I.sync(s,ctx(),L);assert.deepEqual(ad().map(x=>x.id),initial);
-  const balance=s.money;
-  assert.match(L.F.publishAd(s,sp.id,L.reporter(s)),/veröffentlicht/);
-  const earned=s.money-balance;
-  assert.equal(earned,Math.round(sp.month*.08));
-  assert.match(L.F.publishAd(s,sp.id,L.reporter(s)),/bereits/);
-  assert.equal(s.money,balance+earned);
-  I.sync(s,ctx(),L);
-  assert.equal(ad().length,1);
-  const previous=ad()[0];
-  const from=s.world.day;s.world.day=previous.due+1;
-  L.F.advance(s,from,s.world.day,L.reporter(s));I.sync(s,ctx(),L);
-  assert.equal(I.state(s).items[previous.id].status,"expired");
-  assert(I.state(s).items[previous.id].read);
-  assert.equal(ad().length,2);
+  const deal=s.life.sponsors[0],from=s.world.day;
+  Object.assign(deal,{posts:0,totalPosts:2,strikes:2,games:2});
+  s.life.news.push({id:"sponsor-warning-legacy",kind:"sponsor",title:"Offene Sponsorenzusagen",day:from});
+  for(const [id,task] of [["ad:old","ad"],["physio:old","physio"],["recovery:old","recovery"]])
+    I.put(s,{id,category:"sponsor",title:id,task});
+  I.put(s,{id:"news:sponsor-warning-legacy",category:"sponsor",title:"Offene Sponsorenzusagen"});
+  I.state(s).returnId="ad:old";
+  L.restoreSponsorship(s);
+  s.world.day=deal.nextPay;
+  L.F.advance(s,from,s.world.day,L.reporter(s));
+  I.sync(s,ctx({physio:{id:"old",remaining:2},sponsors:[{...sp,edition:"test"}]}),L);
+  assert.equal(deal.status,"active");
+  assert.equal(deal.strikes,0);
+  assert.equal(s.life.finance.transactions.find(t=>t.key==="sponsor-"+deal.key+"-"+s.world.day)?.n,deal.monthly);
+  assert.equal(I.state(s).returnId,null);
+  assert(!Object.keys(I.state(s).items).some(id=>/^(ad:|physio:|recovery:|news:sponsor-warning-)/.test(id)));
+  assert(I.list(s,{filter:"todo"}).some(x=>x.task==="sponsor"));
 });
 
 test("trainer renewal holds the price and boost and joins the original end date",()=>{

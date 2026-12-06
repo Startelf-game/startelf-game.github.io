@@ -81,8 +81,7 @@
 .inbox-detail-options small{color:#c6d6e5;font-size:.77rem;display:block;margin-top:3px}
 .inbox-detail-options button{flex:none}
 .inbox-detail-footer,.inbox-act-row{display:flex;flex-wrap:wrap;gap:8px}
-.inbox-response,.inbox-ad{padding:10px;border:1px solid #4a6885;border-radius:9px;background:#102840;color:#fff}
-.inbox-ad p{margin-top:5px}
+.inbox-response{padding:10px;border:1px solid #4a6885;border-radius:9px;background:#102840;color:#fff}
 .inbox-trainer{display:flex;align-items:center;gap:10px}
 .inbox-trainer .life-art{flex:0 0 57px}
 .inbox-return-bar{margin:0 0 10px}

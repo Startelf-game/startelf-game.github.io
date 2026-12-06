@@ -104,18 +104,17 @@ globalThis.StartelfCareerFinance = function StartelfCareerFinance(E,D) {
         const sponsor=index(D.sponsors,deal.id);
         if(!sponsor){deal.status="expired";continue;}
         if(day>=deal.nextPay&&day<=deal.end){
-          const shortage=Math.max(0,sponsor.posts-deal.posts), weak=deal.games<1&&sponsor.fame>=28;
+          const weak=deal.games<1&&sponsor.fame>=28;
           const bad=l.discipline<35;
-          deal.strikes=(shortage||weak||bad)?deal.strikes+1:Math.max(0,deal.strikes-1);
+          deal.strikes=(weak||bad)?deal.strikes+1:Math.max(0,deal.strikes-1);
           if(deal.strikes>=3){
             deal.status="cancelled";
-            emit("sponsor","Sponsor beendet die Zusammenarbeit",sponsor.name+" kündigt den Vertrag nach wiederholt verfehlten Verpflichtungen.",day,"sponsor-cancel-"+deal.key);
+            emit("sponsor","Sponsor beendet die Zusammenarbeit",sponsor.name+" kündigt den Vertrag wegen zu geringer Spielpraxis oder wiederholter Disziplinprobleme.",day,"sponsor-cancel-"+deal.key);
           }else{
-            const value=Math.round(deal.monthly*((shortage||bad)?.7:1)),key="sponsor-"+deal.key+"-"+day;
+            const value=Math.round(deal.monthly*(bad?.7:1)),key="sponsor-"+deal.key+"-"+day;
             if(append(s,"Sponsor",sponsor.name,value,key,day))payCommission(s,value,key,day);
           }
-          if(shortage)emit("sponsor","Offene Sponsorenzusagen",sponsor.name+" meldet "+shortage+" fehlende Werbeaktivitäten. Verwarnungen "+deal.strikes+"/3.",day,"sponsor-warning-"+deal.key+"-"+day,sponsor.name);
-          deal.posts=0;deal.games=0;deal.nextPay=addMonths(deal.nextPay,1);
+          deal.games=0;deal.nextPay=addMonths(deal.nextPay,1);
         }
         if(day>=deal.end&&deal.status==="active"){
           deal.status=deal.strikes<2&&l.fame>=sponsor.fame?"renewal":"expired";
@@ -272,7 +271,7 @@ globalThis.StartelfCareerFinance = function StartelfCareerFinance(E,D) {
     const pay=Math.round(sp.month*(1+(advisor(s)?.sponsor||0)/390+(renewal?.13:0)));
     const key="sponsor-contract-"+id+"-"+day;
     if(previous)previous.status="renewed";
-    l.sponsors.push({id,key,start:day,end:addMonths(day,sp.months),nextPay:addMonths(day,1),monthly:pay,games:0,posts:0,strikes:0,status:"active",totalPosts:0,postedDay:null});
+    l.sponsors.push({id,key,start:day,end:addMonths(day,sp.months),nextPay:addMonths(day,1),monthly:pay,games:0,strikes:0,status:"active"});
     if(l.sponsors.length>120)l.sponsors=l.sponsors.filter(x=>["active","renewal"].includes(x.status)).concat(l.sponsors.filter(x=>!["active","renewal"].includes(x.status)).slice(-90));
     const signing=Math.round(sp.signing*(renewal?1.13:1));
     if(append(s,"Sponsor","Vertragszahlung von "+sp.name,signing,key))payCommission(s,signing,key,day);
@@ -297,21 +296,6 @@ globalThis.StartelfCareerFinance = function StartelfCareerFinance(E,D) {
       if(append(s,"Sponsor","Titelprämie von "+sp.name,value,pk))payCommission(s,value,pk,s.world.day);
     }
   }
-  function publishAd(s,id,emit,creative="support"){
-    const deal=s.life.sponsors.find(x=>x.id===id&&x.status==="active"),day=s.world.day,sp=index(D.sponsors,id);
-    if(!deal||!sp||day>=deal.nextPay||day>deal.end)return "Diese Sponsorenzusage ist abgelaufen.";
-    if(deal.postedDay===day)return "Heute hast du bereits einen Beitrag für diesen Sponsor veröffentlicht.";
-    if(deal.posts>=Math.max(1,sp.posts))return "Alle Beiträge für diesen Abrechnungsmonat sind erledigt.";
-    const value=Math.round(sp.month*.08),key="ad-"+deal.key+"-"+day;
-    if(value>0&&!append(s,"Werbung","Beitrag für "+sp.name,value,key))return "Dieser Beitrag wurde bereits abgerechnet.";
-    deal.postedDay=day;deal.posts++;deal.totalPosts++;
-    if(value>0)payCommission(s,value,key,day);
-    const posts={training:" zeigt eine Trainingseinheit mit ",stadium:" blickt gemeinsam mit seinem Partner auf den nächsten Spieltag. Partner ist ",product:" stellt die aktuelle Kampagne vor. Partner ist "};
-    const body=posts[creative]?s.name+posts[creative]+sp.name+".":s.name+" teilt einen Beitrag zur laufenden Zusammenarbeit.";
-    emit("sponsor","Partnerschaft mit "+sp.name,body,day,key);
-    return "Werbebeitrag veröffentlicht.";
-  }
-
   return {append,purchase,assetValue,net,contract,hasContract,advance,offer,negotiate,sign,endLoan,matchBonus,titleBonus,
-    eligibleSponsors,sponsorBlock,signSponsor,sponsorAppearance,sponsorTitle,publishAd,clubBudget,weekly,monthly,statusFields,addMonths};
+    eligibleSponsors,sponsorBlock,signSponsor,sponsorAppearance,sponsorTitle,clubBudget,weekly,monthly,statusFields,addMonths};
 };

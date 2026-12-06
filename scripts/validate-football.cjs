@@ -3,7 +3,7 @@
 // Usage: node scripts/validate-football.cjs <repository directory> <seasons> <seed>
 const fs=require("node:fs"),vm=require("node:vm");global.window=global;
 const root=process.argv[2]||process.cwd(),limit=+process.argv[3]||25,seed=+process.argv[4]||73091;
-for(const n of ["world-data","world-data-extra","rating-data","football-sim","career-people","world-engine","competitions"]){
+for(const n of ["world-data","world-data-extra","rating-data","football-sim","performance-rating","career-people","world-engine","competitions"]){
  const p=root+"/"+n+".js";if(fs.existsSync(p))vm.runInThisContext(fs.readFileSync(p,"utf8"),{filename:n});
 }
 const E=StartelfWorldEngine(STARTELF_LEAGUES,STARTELF_HISTORY,[]),w=E.create(),C=StartelfCompetitionEngine(E),c=C.create(w);
@@ -64,6 +64,14 @@ for(let s=0;s<limit;s++){
 }
 metrics.clubCount=Object.values(w.leagues).reduce((n,l)=>n+l.members.length,0);
 metrics.history=c.history.length;metrics.players=Object.keys(w.people.p).length;
+const players=Object.values(w.people.p);
+metrics.ratings={
+  recorded:players.filter(p=>p[18]?.level!==undefined).length,
+  increased:players.filter(p=>(p[18]?.level??p[4])-p[4]>=8).length,
+  decreased:players.filter(p=>p[4]-(p[18]?.level??p[4])>=8).length,
+  maximum:players.filter(p=>(p[18]?.level??0)>=98.5).length,
+  peak:Math.max(...players.map(p=>p[18]?.peakRating??p[4])),
+};
 metrics.saveBytes=JSON.stringify({w,c}).length;
 console.log(JSON.stringify(metrics,null,2));
 if(metrics.invalid)process.exitCode=1;

@@ -5,7 +5,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 global.window = global;
-for (const name of ["world-data", "world-data-extra", "rating-data", "football-sim", "career-people", "world-engine", "competitions", "career-life-data", "career-finance", "career-awards", "career-life"]) {
+for (const name of ["world-data", "world-data-extra", "rating-data", "football-sim", "performance-rating", "career-people", "world-engine", "competitions", "career-life-data", "career-finance", "career-awards", "career-life"]) {
   const script = path.join(__dirname, "..", name + ".js");
   vm.runInThisContext(fs.readFileSync(script, "utf8"), { filename: script });
 }
@@ -45,6 +45,22 @@ test("weekly salary, expenses and stable transaction identities", () => {
   assert.equal(s.money,total);
 });
 
+test("rest follows elapsed game days and uses paid physiotherapy at most once per recovery",()=>{
+  const s=career(),day=s.world.day;
+  s.energy=20;s.life.fatigue=78;s.staff={physio:{tier:1,remaining:2}};
+  s.world.day++;
+  L.advance(s,46);
+  assert.equal(s.energy,91);
+  assert.equal(s.staff.physio.remaining,1);
+  assert(s.life.fatigue<78);
+  L.advance(s,46);
+  assert.equal(s.staff.physio.remaining,1);
+  s.energy=12;s.world.day=day+8;
+  L.advance(s,46);
+  assert.equal(s.energy,100);
+  assert.equal(s.staff.physio.remaining,1);
+});
+
 test("contracts grow with league, performance, age and sponsorship eligibility", () => {
   const low = career(), high = career(seniorClub,91);
   high.matches = 124;
@@ -65,8 +81,13 @@ test("contracts grow with league, performance, age and sponsorship eligibility",
   assert.equal(L.F.eligibleSponsors(low,46).length,0);
   assert.equal(L.F.signSponsor(high,12,91,L.reporter(high)).ok,true);
   assert(L.F.signSponsor(high,13,91,L.reporter(high)).error);
-  assert.match(L.F.publishAd(high,12,L.reporter(high)),/veröffentlicht/);
-  assert.match(L.F.publishAd(high,12,L.reporter(high)),/bereits/);
+  assert(!Object.hasOwn(high.life.sponsors[0],"posts"));
+  const value=high.money;
+  L.F.sponsorAppearance(high,90,2,"sponsored-match");
+  assert(high.money>value);
+  const rewarded=high.money;
+  L.F.sponsorAppearance(high,90,2,"sponsored-match");
+  assert.equal(high.money,rewarded);
 });
 
 test("wealth gates, resale, medical recovery, finite choices, and retirement", () => {

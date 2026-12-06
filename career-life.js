@@ -160,6 +160,37 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
     return Math.min(20,levels*3)+(l.training==="intense"?8:l.training==="light"?-9:0);
   }
   function recovery(s){const l=ensure(s);return (l.facilities.recovery||0)+(l.facilities.pool||0)+(l.facilities.cold||0)+Math.floor(comforts(s).comfort/5);}
+  function restoreSponsorship(s){
+    const l=ensure(s);
+    if(l.sponsorRules===2)return;
+    l.sponsorRules=2;
+    for(const deal of l.sponsors){
+      if("posts" in deal&&["active","renewal"].includes(deal.status))deal.strikes=0;
+      delete deal.posts;delete deal.totalPosts;delete deal.postedDay;
+    }
+    l.events=l.events.filter(e=>e.type!=="sponsor-pressure");
+    l.news=l.news.filter(n=>!/^ad-|^sponsor-warning-/.test(n.id||""));
+    if(s.social?.posts)s.social.posts=s.social.posts.filter(p=>p.kind!=="sponsor"||!/^Partnerschaft mit |^Offene Sponsorenzusagen/.test(p.title));
+  }
+  function recoveryPlan(s,elapsed){
+    const bonus=recovery(s),was=s.energy;
+    if(elapsed<=0)return {energy:was,bonus,session:false};
+    const natural=Math.round(clamp(was+elapsed*(19+Math.min(11,bonus*1.35))));
+    const boost=D.physioEnergy[s.staff?.physio?.tier]||0;
+    const session=boost>0&&natural<=77&&was<65;
+    return {energy:Math.round(clamp(natural+(session?boost:0))),bonus,session};
+  }
+  function regenerate(s,elapsed){
+    const l=ensure(s),plan=recoveryPlan(s,elapsed);
+    s.energy=plan.energy;
+    l.fatigue=clamp(l.fatigue-elapsed*(3.4+plan.bonus*.4));
+    if(plan.session){
+      const physio=s.staff.physio;
+      l.fatigue=Math.max(0,l.fatigue-14);
+      l.prevention=Math.max(l.prevention,8+physio.tier*4);
+      if(--physio.remaining<=0)s.staff.physio=null;
+    }
+  }
   function isInjured(s,when=day(s)){
     const l=ensure(s);
     return !!(l.injury&&l.injury.until>when&&!(l.clearanceUntil>=when));
@@ -176,6 +207,12 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
     const list=D.injuries,total=list.reduce((n,x)=>n+x.weight,0);
     let pick=r()*total;const kind=list.find(x=>(pick-=x.weight)<0)||list[0];
     const duration=Math.round(kind.min+r()*(kind.max-kind.min)),old=l.injury;
+    if(globalThis.StartelfPerformance){
+      const R=globalThis.StartelfPerformance,role=globalThis.StartelfFootball?.playable[s.position]||"ST";
+      const d=R.ownState(s);
+      d.injuryPeak=R.current(s,physical(s),role).overall;
+      d.confidence=Math.max(12,d.confidence-5-kind.severity*7);
+    }
     l.injury={id:kind.id,name:kind.name,severity:kind.severity,start:day(s),until:day(s)+duration,original:duration,reduced:0,cause:old?"Rückfall":source==="match"?"Spielbelastung":"Training"};
     l.clearanceUntil=-1;
     s.injuryUntil=l.injury.until;l.injuries.push({...l.injury});l.injuries=l.injuries.slice(-45);
@@ -425,7 +462,6 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
       [!s.freeAgent&&s.contractEnd-day(s)<115,"contract"],[l.mood<47,"private"],[friend,"friend",friend?.[0],teammate(s,friend?.[0])?.name],
       [s.badStreak>=3&&l.role<8,"captain"],[l.coachChanged>=day(s)-35&&!l.positionTrial&&s.trust>=55,"position"],
       [l.role>=4&&s.trust>=76,"board"],[context?.type==="nation","callup",null,context?.name],
-      [l.sponsors.some(x=>x.status==="active"&&x.strikes>0),"sponsor-pressure"],
       [l.events.some(x=>x.type==="criticism"&&x.answer===0&&day(s)-x.day>=10&&day(s)-x.day<=40)&&s.form>=72,"training-followup"],
       [years(s)>=25&&s.money<0&&!l.injury,"private"],[overall>=72&&E.rating(s.world,s.club)>=78&&(s.matches%25===0||l.role>=7),"milestone"],
     ];
@@ -434,13 +470,16 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
   }
   function advance(s,overall){
     const l=ensure(s),to=day(s),from=Math.min(l.day,to);
+    restoreSponsorship(s);
     if(l.retired||to===from)return;
     F.advance(s,from,to,reporter(s));
     const elapsed=to-from;l.day=to;
-    l.fatigue=clamp(l.fatigue-elapsed*(3.4+recovery(s)*.4));
     l.prevention=Math.max(0,l.prevention-elapsed*.27);
+    regenerate(s,elapsed);
     if(l.injury&&l.injury.until<=to){
       emit(s,"club","Zurück im Mannschaftstraining",s.name+" hat die Rehabilitation abgeschlossen.",l.injury.until,"fit-"+l.injury.start);
+      const peak=s.performanceRating?.injuryPeak??overall;
+      globalThis.StartelfPerformance?.returnFromInjury(s,l.injury,peak);
       l.injury=null;s.injuryUntil=0;l.clearanceUntil=-1;
     }
     if(l.injury&&(l.clearanceUntil??-1)<to)s.injuryUntil=l.injury.until;
@@ -503,7 +542,7 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
     l.retired={id:l.id,name:s.name,day:day(s),age:Math.floor(years(s)),overall,market,
       matches:s.matches,goals:s.goals,assists:s.assists,caps:s.caps,nationalGoals:s.internationalGoals,nationalAssists:s.nationalAssists,
       income:s.income,assets:F.net(s),clubs,trophies:s.awards.filter(x=>/^cup:|^league:/.test(x.key)),awards:l.personalAwards.slice(),
-      records:{...l.records},farewell:!!l.farewell?.played,score:Math.round(overall*.42+l.reputation*.27+l.fame*.12+Math.min(19,(s.matches||0)*.036+Object.keys(l.titles).length*.9)),
+      records:{...l.records},ratingRecords:s.performanceRating?.records??null,farewell:!!l.farewell?.played,score:Math.round(overall*.42+l.reputation*.27+l.fame*.12+Math.min(19,(s.matches||0)*.036+Object.keys(l.titles).length*.9)),
     };
     if(F.contract(s))F.contract(s).active=false;
     s.offer=false;
@@ -511,6 +550,6 @@ globalThis.StartelfCareerLife = function StartelfCareerLife(E,C) {
     return l.retired;
   }
   return {D,F,A,ensure,emit,reporter,nextId,legend,title,people,teammate,relationRank,change,hire,comforts,buy,sell,facilityPrice,upgrade,
-    trainingBoost,recovery,physical,isInjured,training,rehab,comeback,phase,role,interview,answerInterview,situation,startMatch,fixtureId,record,
+    trainingBoost,recovery,recoveryPlan,restoreSponsorship,physical,isInjured,training,rehab,comeback,phase,role,interview,answerInterview,situation,startMatch,fixtureId,record,
     queueEvent,answerEvent,eventPreview,contextual,advance,clubChanged,teamAction,retire};
 };

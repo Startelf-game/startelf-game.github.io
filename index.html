@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="de" data-startelf-build="3.3.0">
+<html lang="de" data-startelf-build="3.4.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1723">
-<link rel="stylesheet" href="./career-life.css?v=3.3.0">
-<link rel="stylesheet" href="./career-inbox.css?v=3.3.0">
+<link rel="stylesheet" href="./career-life.css?v=3.4.0">
+<link rel="stylesheet" href="./career-inbox.css?v=3.4.0">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/startelf-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -163,8 +163,8 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   background-size:5px 5px;background-repeat:no-repeat;
 }
 </style>
-<link rel="stylesheet" href="./career-shell.css?v=3.3.0">
-<link rel="stylesheet" href="./match-hd.css?v=3.3.0">
+<link rel="stylesheet" href="./career-shell.css?v=3.4.0">
+<link rel="stylesheet" href="./match-hd.css?v=3.4.0">
 </head>
 <body>
 <div class="shell">
@@ -184,19 +184,20 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   <button type="button" id="update-later" class="wide">Später</button>
  </section>
 </div>
-<script src="world-data.js?v=3.3.0"></script>
-<script src="world-data-extra.js?v=3.3.0"></script>
-<script src="rating-data.js?v=3.3.0"></script>
-<script src="football-sim.js?v=3.3.0"></script>
-<script src="football-scenes.js?v=3.3.0"></script>
-<script src="career-people.js?v=3.3.0"></script>
-<script src="world-engine.js?v=3.3.0"></script>
-<script src="competitions.js?v=3.3.0"></script>
-<script src="career-storage.js?v=3.3.0"></script>
-<script src="match-environment.js?v=3.3.0"></script>
-<script src="match-pass.js?v=3.3.0"></script>
-<script src="match-audio.js?v=3.3.0"></script>
-<script src="match-render.js?v=3.3.0"></script>
+<script src="world-data.js?v=3.4.0"></script>
+<script src="world-data-extra.js?v=3.4.0"></script>
+<script src="rating-data.js?v=3.4.0"></script>
+<script src="football-sim.js?v=3.4.0"></script>
+<script src="performance-rating.js?v=3.4.0"></script>
+<script src="football-scenes.js?v=3.4.0"></script>
+<script src="career-people.js?v=3.4.0"></script>
+<script src="world-engine.js?v=3.4.0"></script>
+<script src="competitions.js?v=3.4.0"></script>
+<script src="career-storage.js?v=3.4.0"></script>
+<script src="match-environment.js?v=3.4.0"></script>
+<script src="match-pass.js?v=3.4.0"></script>
+<script src="match-audio.js?v=3.4.0"></script>
+<script src="match-render.js?v=3.4.0"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -330,7 +331,7 @@ function trainingView() {
     <p class="muted">${state.match?'Setze zuerst die laufende Partie fort.':state.training?'Die Einheit für diesen Spieltag ist erledigt.':'Eine Einheit pro Spieltag · 15 % Energie · Erfahrungs- und Fähigkeitszuwachs'}</p>
     <div class="stack">${['Abschluss','Passspiel','Stellungsspiel','Freistöße','Elfmeter','Eckbälle'].map((name,index)=>{const v=index<3?state.stats[index]:state.standards[index-3];return `<div class="between"><span>${name} <b>${v}</b></span>${button('Trainieren','train-'+index,'compact',state.training||state.energy<15||v>=100||!!state.match)}</div>`}).join('')}</div></section>
     <section class="card"><h2>Regeneration</h2><p class="muted">Ein freier Tag gibt dir 35 % Energie und kostet 2 % Form.</p>
-    ${button('Pausentag einlegen','rest','',state.energy>=100||!!state.match)}</section>`;
+    </section>`;
 }
 function typeAction(a,p){return a.startsWith(p);}
 function rnd(seed){let n=seed>>>0;return ()=>{n=(n+0x6d2b79f5)>>>0;let t=n;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
@@ -466,8 +467,8 @@ function tick(force=false){
   }
   m.phase="done";m.done=true;StartelfMatchAudio.play("whistle");
   event(90,"Die Partie ist beendet.","neutral","normal","Schlusspfiff");
-  const development=settleMatchDevelopment(state,m);finishLeague(m);
-  if(development?.changes.length)event(90,"Deine Fähigkeiten sind gewachsen.","home","normal","Entwicklung",development.changes.map(x=>DEVELOPMENT_NAMES[x.index]+" · "+x.to).join(" · "));
+  settleMatchDevelopment(state,m);finishLeague(m);
+
   activeScene=null;
  }
  saveMatchProgress();render();
@@ -817,26 +818,24 @@ const {DEVELOPMENT_NAMES,devValue,devCap,ensureDevelopment,devNeed,devAgeFactor,
   s.developmentPoints[i]=Math.min(caps[i],(s.developmentPoints[i]||0)+n);
  }
  function recordSceneDevelopment(m,s){
-  if(m.mode!=="league"||!s||!s.developmentPoints||!Number.isInteger(m.index))return;
+  if(!s||!s.developmentPoints||!Number.isInteger(m.index))return;
   m.developmentScenes??={};
   if(Object.prototype.hasOwnProperty.call(m.developmentScenes,m.index))return;
   m.developmentScenes[m.index]=s.developmentPoints.slice(0,7);
  }
  function settleMatchDevelopment(p,m){
   ensureDevelopment(p);
-  if(!m||m.mode!=="league"||m.developmentSettled)return null;
+  if(!m||m.developmentSettled)return null;
   m.developmentSettled=true;
   const minutes=clamp(Number(m.minutes??(m.starter?90:35))||0,0,90);
   if(minutes<=0)return null;
   const raw=Array(7).fill(0);
   for(const row of Object.values(m.developmentScenes||{}))for(let i=0;i<7;i++)raw[i]+=Math.max(0,Number(row[i])||0);
-  // Real minutes and a good performance also train positional awareness.
-  raw[2]+=Math.round(minutes/90*(3+Math.max(0,Math.min(10,Number(m.rating)||6)-6)*2.5));
+  // Experience grows the long-term base at a slower pace than the current rating.
+  const share=minutes/90,quality=clamp((Number(m.rating)||6)-5,0,5);
+  for(let i=0;i<7;i++)raw[i]=Math.round(raw[i]*.32+share*(1+quality*(i<3||i===6?1.4:.55)));
   const role=({ST:[0,6],AM:[1,6],DM:[2,1],CM:[1,2],LW:[6,1],RW:[6,1],LB:[2,6],RB:[2,6],CB:[2,1]})[m.actualRole||StartelfFootball.playable[p.position]]||[2,1];
-  if(m.rating>=6.5){raw[role[0]]+=Math.round(minutes/90*4);raw[role[1]]+=Math.round(minutes/90*2);}
-  for(let i=0;i<7;i++)raw[i]=Math.min(DEV_CAPS[i],raw[i]);
-  // Hard ceiling on combined match experience, including unusually many scenes.
-  const total=raw.reduce((a,b)=>a+b,0);if(total>96)for(let i=0;i<7;i++)raw[i]=Math.floor(raw[i]*96/total);
+  for(const key of role)raw[key]+=Math.round(quality*share);
   if(m.kind==="youth"||m.fixture?.age>0)for(let i=0;i<7;i++)raw[i]=Math.round(raw[i]*.90);
   const gain=grantDevelopment(p,raw,"match",m.competition||"Ligaspiel");
   p.development.matchCount=(p.development.matchCount||0)+1;
@@ -854,7 +853,9 @@ const {DEVELOPMENT_NAMES,devValue,devCap,ensureDevelopment,devNeed,devAgeFactor,
 })();
 function kick(s,id,ux,uy,p,cx,cy,action,target){
  if(!s.players.some(player=>player.id===id))return;
- s.motion={type:"windup",time:0,id,duration:action==="shot"?.155:.115,args:[id,ux,uy,p,cx,cy,action,target]};
+ const skill=id===0?state.match?.performanceBefore?.attributes?.reaction:undefined;
+ const duration=(action==="shot"?.155:.115)*(skill==null?1:1.18-skill*.0035);
+ s.motion={type:"windup",time:0,id,duration,args:[id,ux,uy,p,cx,cy,action,target]};
  updateControls();
 }
 function releaseKick(s,id,ux,uy,p,cx,cy,action,target){
@@ -862,15 +863,20 @@ function releaseKick(s,id,ux,uy,p,cx,cy,action,target){
  s.passTarget=null;
  for(const p of s.players)p.passReaction=null;
  const b=s.b;const firstCorner=s.kind==='corner'&&s.actions===0;if(player.team==='home'){if(offsideTouch(s,player)){offsideWhistle(s,player);return;}s.offside=offsideSnapshot(s,id,firstCorner);}else s.offside=null;
- const standard=s.actions===0?['free','penalty','corner'].indexOf(s.kind):-1;const mainSkill=id===0?(standard>=0?Math.round(.7*state.standards[standard]+.3*state.stats[action==="shot"?0:1]):state.stats[action==="shot"?0:1]):
-  player.attributes?clamp((action==="shot"?StartelfFootball.finishSkill(player):StartelfFootball.createSkill(player))+(player.form-50)*.29,10,99):player.rating;
+ const standard=s.actions===0?['free','penalty','corner'].indexOf(s.kind):-1;
+ const dynamic=id===0?state.match?.performanceBefore?.attributes:player.attributes;
+ const natural=dynamic?(action==="shot"?StartelfFootball.finishSkill({...player,attributes:dynamic}):StartelfFootball.createSkill({...player,attributes:dynamic})):
+  id===0?state.stats[action==="shot"?0:1]:player.rating;
+ const specialist=dynamic?.[["free","penalties","corners"][standard]]??state.standards[standard];
+ const mainSkill=id===0&&standard>=0?Math.round(.7*specialist+.3*natural):natural+(id===0?0:((player.form??50)-50)*.29);
+ if(id===0&&action==="shot")state.match.sceneShots=(state.match.sceneShots||0)+1;
  if(action==="shot"&&s.attempts){
   const creator=s.lastPass?.valid&&s.lastPass.by!==id?s.lastPass.by:null;
   const xg=Math.round(clamp((.55-Math.hypot(s.b.x,s.b.y)/77)*(Math.abs(s.b.x)>15?.71:1),.027,.60)*1000);
   s.attempts.push({id,creator,xg:standard===1?760:xg,outcome:"miss",actor:null});
  }
  const skill=clamp(mainSkill-(id===0?(100-(state.match?.physical?.decision??64))*.016+(state.match?.life?.pressure||0)*.23-(state.life?.experience||0)*.25:0),1,99);
- let angle=Math.atan2(uy,ux)+(s.random()-.5)*(100-skill)*.0019;const force=action==='shot'?(12+32*p):(firstCorner?7+32*p:4+31*p),speed=force*(.76+skill*.0028);
+ let angle=Math.atan2(uy,ux)+(s.random()-.5)*(100-skill)*.0019;const force=action==='shot'?(12+32*p):(firstCorner?7+32*p:4+31*p),speed=force*(.76+skill*.0028)*(action==='shot'&&dynamic?.power!==undefined?.9+dynamic.power*.0017:1);
  const loft=clamp(.015+Math.max(0,cy)*.84,.01,.9),v=speed*Math.sqrt(1-loft*loft);
  b.vx=Math.cos(angle)*v;b.vy=Math.sin(angle)*v;b.vz=speed*loft;b.spin=-cx*(.65+p*.95);b.z=.05;
  s.owner=null;s.motion={type:'ball',time:0,kicker:id,action,passTarget:action==='pass'&&id===0?target??null:null,ignore:.14,standard:id===0?standard:-1,goalAttempt:id===0&&action==='shot',targetRewarded:false,shotFrom:action==='shot'?Math.hypot(b.x,b.y):0};s.actions++;s.lastTouch=id;s.comment=id===0?(action==='shot'?'Du schießt!':'Du spielst den Ball.'):`${player.name} ${action==='shot'?'schießt':'spielt weiter'}.`;
@@ -880,7 +886,7 @@ function releaseKick(s,id,ux,uy,p,cx,cy,action,target){
  else s.shot=null;
  updateControls();
 }
-function startDribble(s,id,ux,uy,p){const a=s.players.find(q=>q.id===id);if(!a)return;s.actions++;const skill=id===0?(state.dribbling??Math.round((state.stats[0]+state.stats[1]+state.stats[2])/3)):a.rating;const pressure=Math.min(...s.players.filter(q=>q.team==='away').map(q=>dist(q,a)));s.motion={type:'dribble',id,ux,uy,time:0,duration:.45+p*1.05,speed:(3.3+p*3.4)*(.87+skill*.0026)*(id===0?.91+(state.match?.physical?.acceleration??57)*.00158:1),skill,startX:a.x,startY:a.y,pressure};s.comment=id===0?'Du dribbelst.':`${a.name} zieht in den freien Raum.`;updateControls();}
+function startDribble(s,id,ux,uy,p){const a=s.players.find(q=>q.id===id);if(!a)return;s.actions++;const dyn=id===0?state.match?.performanceBefore?.attributes:a.attributes;const skill=dyn?dyn.dribbling*.63+dyn.control*.25+dyn.agility*.12:id===0?(state.dribbling??state.stats[1]):a.rating;const pressure=Math.min(...s.players.filter(q=>q.team==='away').map(q=>dist(q,a)));s.motion={type:'dribble',id,ux,uy,time:0,duration:.45+p*1.05,speed:(3.3+p*3.4)*(.87+skill*.0026)*(id===0?.91+(state.match?.physical?.acceleration??57)*.00158:1),skill,startX:a.x,startY:a.y,pressure};s.comment=id===0?'Du dribbelst.':`${a.name} zieht in den freien Raum.`;updateControls();}
 function updateKeeper(s,dt){
  const g=s.gk,b=s.b,r=g.rating/100;g.recover=Math.max(0,g.recover-dt);g.dive=Math.max(0,g.dive-dt);
  const oncoming=s.motion?.type==='ball'&&b.vy<-.5;
@@ -1077,7 +1083,7 @@ function stepScene(s,dt){
   updatePlayers(s,dt);updateKeeper(s,dt);if(m.phase!=='scene')return;
   const d=s.players.filter(q=>q.team==='away').find(q=>dist(q,s.b)<.73);if(d&&mo.time>.22){if(s.random()<dt*(.9+d.rating*.025)*(mo.id===0?clamp(1.3-(mo.skill||35)*.008,.55,1.3):1)){StartelfMatchAudio.play("touch",.9);
    startSceneOutcome(s,"tackle",{player:d.id,pose:"tackle",loser:p.id,fall:mo.speed>4.5,result:["Der Verteidiger gewinnt den Zweikampf.","away"]});return;}}
-  if(mo.time>=mo.duration){s.motion=null;if(mo.id===0){const moved=Math.hypot(p.x-mo.startX,p.y-mo.startY);if(moved>=2){const after=Math.min(...s.players.filter(q=>q.team==='away').map(q=>dist(q,p)));const escaped=mo.pressure<4.2&&after>mo.pressure+1;sceneDevelopment(s,6,escaped?12:5);if(escaped)sceneDevelopment(s,2,3);}s.good=true;m.rating=clamp(m.rating+.10,1,10);s.comment='Du bist am Ball. Wähle deine nächste Aktion.';updateControls();}else{s.motion={type:'think',time:0,id:mo.id};}}
+  if(mo.time>=mo.duration){s.motion=null;if(mo.id===0){const moved=Math.hypot(p.x-mo.startX,p.y-mo.startY);if(moved>=2){const after=Math.min(...s.players.filter(q=>q.team==='away').map(q=>dist(q,p)));const escaped=mo.pressure<4.2&&after>mo.pressure+1;sceneDevelopment(s,6,escaped?12:5);if(escaped){sceneDevelopment(s,2,3);m.dribblesWon=(m.dribblesWon||0)+1;}else if(mo.pressure<6)m.dribblesWon=(m.dribblesWon||0)+.35;}s.good=true;m.rating=clamp(m.rating+.10,1,10);s.comment='Du bist am Ball. Wähle deine nächste Aktion.';updateControls();}else{s.motion={type:'think',time:0,id:mo.id};}}
   return;
  }
  const b=s.b,mo=s.motion,old={x:b.x,y:b.y,z:b.z};b.vx+=-b.vy*b.spin*.095*dt;b.vy+=b.vx*b.spin*.095*dt;const drag=b.z>.1?.15:.85;b.vx*=Math.exp(-drag*dt);b.vy*=Math.exp(-drag*dt);b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.vz-=9.81*dt;
@@ -1203,10 +1209,6 @@ function actions(action) {
   const [type,raw]=action.split('-');
   const index=Number(raw);
   if(type==='train'){const gain=individualDevelopment(state,Number(action.slice(6)));if(gain){notice='Fähigkeitspunkte gesammelt.';save();render();}return;}
-  if(action==='rest' && state.energy<100 && !state.match){
-    state.energy=Math.min(100,state.energy+35);state.form=Math.max(0,state.form-2);
-    notice='Dein Spieler hat sich erholt.';
-  }
   if(type==='position' && !state.match) state.position=index;
   if((action==='team' || action==='press') && state.last?.interview){
     if(action==='team') state.trust=Math.min(100,state.trust+4);
@@ -1245,18 +1247,18 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="trophy-data.js?v=3.3.0"></script>
-<script src="award-art.js?v=3.3.0"></script>
-<script src="career-life-data.js?v=3.3.0"></script>
-<script src="career-inbox.js?v=3.3.0"></script>
-<script src="career-staff.js?v=3.3.0"></script>
-<script src="career-finance.js?v=3.3.0"></script>
-<script src="career-awards.js?v=3.3.0"></script>
-<script src="career-life.js?v=3.3.0"></script>
-<script src="career-life-ui.js?v=3.3.0"></script>
+<script src="trophy-data.js?v=3.4.0"></script>
+<script src="award-art.js?v=3.4.0"></script>
+<script src="career-life-data.js?v=3.4.0"></script>
+<script src="career-inbox.js?v=3.4.0"></script>
+<script src="career-staff.js?v=3.4.0"></script>
+<script src="career-finance.js?v=3.4.0"></script>
+<script src="career-awards.js?v=3.4.0"></script>
+<script src="career-life.js?v=3.4.0"></script>
+<script src="career-life-ui.js?v=3.4.0"></script>
 <dialog id="startelf-inbox-dialog" class="inbox-dialog" aria-label="Posteingang"></dialog>
-<script src="career-inbox-ui.js?v=3.3.0"></script>
-<script src="career-v2.js?v=3.3.0"></script>
-<script src="pwa-update.js?v=3.3.0"></script>
+<script src="career-inbox-ui.js?v=3.4.0"></script>
+<script src="career-v2.js?v=3.4.0"></script>
+<script src="pwa-update.js?v=3.4.0"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 "use strict";
 globalThis.StartelfPeople = function StartelfPeople({teams,specs,hash,rng,legacySquad}) {
   const P=Object.freeze({origin:0,club:1,birth:2,slot:3,rating:4,potential:5,end:6,injury:7,games:8,g:9,a:10,titles:11,season:12,sgames:13,sg:14,sa:15,sperf:16,goal:17,info:18});
-  const F=globalThis.StartelfFootball;
+  const F=globalThis.StartelfFootball,R=globalThis.StartelfPerformance;
   const yearStats=["mp","minutes","g","a","perf","xg","xa","shots","key","blocks","saves","penSaves","cs","hat"];
   const positions=["TW","ABW","MF","ST"];
   const first=["Adrián","Luca","Ben","Leon","Gabriel","Mattia","Jonas","João","Thiago","Amin","Nico","Daniel","Rafael","Jules","Tomi","Milan","Marcos","Tomás","Elio","David","Linus","Emil","Kian","Victor"];
@@ -69,13 +69,15 @@ globalThis.StartelfPeople = function StartelfPeople({teams,specs,hash,rng,legacy
     if(!p)return d.retired[key]||null;
     const club=p[P.club],birth=p[P.birth], age=yearAt(day)-birth;
     const detail=p[P.info], form=detail?.f??50;
+    const projected=playerAttributes(w,key,p,day);
     return {
-      role:role(p),form,formName:F.formNames[F.formIndex(form)],attributes:attributes(w,key,p),
+      role:role(p),form,formName:detail?.matchForm===undefined?F.formNames[F.formIndex(form)]:R.labels[detail.matchForm],
+      attributes:projected.value,baseRating:p[P.rating],peakRating:detail?.peakRating??projected.rating,
       recent:detail?.r||[],totals:detail?.t||[],competitions:detail?.c||{},careerYears:detail?.y||{},
       streak:detail?.s??0,drought:detail?.d??0,records:detail?.b||{},careerBest:detail?.best||null,
       marketHistory:detail?.market||[],contractWage:detail?.wage??0,fame:detail?.fame??0,
       internationalGoals:detail?.intl??0,
-      id:key,name:pidName(w,key,p),club,birth,age,position:position(p),rating:p[P.rating],potential:p[P.potential],
+      id:key,name:pidName(w,key,p),club,birth,age,position:position(p),rating:projected.rating,potential:p[P.potential],
       origin:teams[p[P.origin]]?.country||p[P.origin],contractEnd:p[P.end],injuryUntil:p[P.injury],
       games:p[P.games],goals:p[P.g],assists:p[P.a],titles:p[P.titles],season:p[P.season],
       seasonGames:p[P.sgames],seasonGoals:p[P.sg],seasonAssists:p[P.sa],seasonPerformance:p[P.sperf],bestGoal:p[P.goal],
@@ -127,24 +129,32 @@ globalThis.StartelfPeople = function StartelfPeople({teams,specs,hash,rng,legacy
     const incoming=coach(w,club,day);
     notice(d,day,"coach","Trainerwechsel bei "+teams[club].name,old.name+" verlässt den Verein. "+incoming.name+" übernimmt mit "+incoming.formation+" und dem Schwerpunkt "+incoming.training+".",club);
   }
+  const ability=p=>p[P.info]?.level??p[P.rating];
   function teamStrength(w,club,day){
-    const d=people(w),players=ids(w,club,day).map(id=>d.p[id]).filter(p=>p&&p[P.injury]<=day).sort((a,b)=>b[P.rating]-a[P.rating]).slice(0,11);
+    const d=people(w),players=ids(w,club,day).map(id=>d.p[id]).filter(p=>p&&p[P.injury]<=day).sort((a,b)=>ability(b)-ability(a)).slice(0,11);
     const base=w.ratings[club]||teams[club]?.baseRating||40;
-    const quality=players.reduce((n,p)=>n+p[P.rating],0)/Math.max(1,players.length);
+    const quality=players.reduce((n,p)=>n+ability(p),0)/Math.max(1,players.length);
     return clamp(base*.75+quality*.25-Math.max(0,11-players.length)*.8,8,99);
   }
   function selectionValue(p){
-    return p[P.rating]+(p[P.info]?.marketBias||0)*.20+((p[P.info]?.f??50)-50)*.18;
+    return ability(p)+(p[P.info]?.marketBias||0)*.20+((p[P.info]?.f??50)-50)*.11;
   }
   function marketValue(p,age){
-    const bias=p[P.info]?.marketBias||0;
-    return Math.round(Math.pow(p[P.rating]/100,5)*42100000*(age<22?1.18:age>33?.39:1)*(1+bias*.014));
+    const info=p[P.info],bias=info?.marketBias||0;
+    const level=info?.marketLevel??p[P.rating],career=Math.min(.14,Math.log1p(p[P.games])*.021);
+    return Math.round(Math.pow(level/100,5)*42100000*(age<22?1.18:age>33?.39:1)*(1+bias*.014+career));
   }
-  function attributes(w,id,p){
-    const map=cache.get(people(w)).attributes,old=map.get(id);
-    if(old?.rating===p[P.rating])return old.value;
-    const value=F.traits(p[P.rating],role(p),rng(hash("attributes:"+id)));
-    map.set(id,{rating:p[P.rating],value});return value;
+  function playerAttributes(w,id,p,day,fitness=100){
+    const map=cache.get(people(w)).attributes,old=map.get(id),position=role(p),d=p[P.info],level=Math.round(ability(p));
+    const injury=p[P.injury]>day?{severity:d?.injurySeverity??1}:null;
+    const comeback=injury?null:d?.returnImpact??0;
+    const strain=Math.round(Math.max(0,61-fitness)/3)*3;
+    const status=[level,injury?.severity??-1,Math.round(comeback),strain].join(":");
+    if(old?.baseRating===p[P.rating]&&old.status===status)return old;
+    const base=old?.baseRating===p[P.rating]?old.base:R.baseCrew(F.traits(p[P.rating],position,rng(hash("attributes:"+id))),p[P.rating]);
+    const value=R.effective(base,position,level,{injury,comeback:{impact:Math.round(comeback)},energy:61-strain});
+    const projected={baseRating:p[P.rating],base,status,value,rating:R.overall(value,position)};
+    map.set(id,projected);return projected;
   }
   function externalRoster(w,key,country,rating,day,ageLimit){
     const d=people(w),season=seasonAt(day),generation=Math.floor((season+(hash(key)%4))/(ageLimit?2:12));
@@ -162,7 +172,8 @@ globalThis.StartelfPeople = function StartelfPeople({teams,specs,hash,rng,legacy
   function poolEntry(w,id,p,day,team){
     const data=p[P.info],days=Math.max(0,day-(data?.last??day-12)),age=yearAt(day)-p[P.birth];
     const fatigue=days>=12?0:Math.max(0,(data?.fatigue||0)-days*(age>=31?3.5:5.7));
-    return {id,name:pidName(w,id,p),role:role(p),rating:p[P.rating],attributes:attributes(w,id,p),
+    const projected=playerAttributes(w,id,p,day,100-fatigue);
+    return {id,name:pidName(w,id,p),role:role(p),rating:projected.rating,attributes:projected.value,
       form:data?.f??50,confidence:data?.confidence??50,trust:data?.trust??50,fitness:clamp(100-fatigue,40,100),
       available:p[P.injury]<=day&&(!data?.suspension||!!team.national||data.suspension!==team.scope),club:p[P.club],birth:p[P.birth]};
   }
@@ -183,7 +194,9 @@ globalThis.StartelfPeople = function StartelfPeople({teams,specs,hash,rng,legacy
       const reinforcements=externalRoster(w,"reserve:"+side,extra.country||t?.country||"International",rating-10,day,extra.age||19);
       pool=pool.concat(reinforcements.map(([id,p])=>poolEntry(w,id,p,day,{})));
     }
-    return {pool,rating,attack:manager?.attack??54+(hash(String(side))%21-10),formation:manager?.formation||"4-3-3"};
+    const regulars=pool.filter(x=>x.available).sort((a,b)=>b.rating-a.rating).slice(0,11);
+    const quality=regulars.length?regulars.reduce((sum,p)=>sum+p.rating,0)/regulars.length:rating;
+    return {pool,rating:rating*.82+quality*.18,attack:manager?.attack??54+(hash(String(side))%21-10),formation:manager?.formation||"4-3-3"};
   }
   const statKey=(scope,edition,club,side)=>[scope,edition??0,club,side??""].join("|");
   function addStats(target,row){
@@ -246,8 +259,8 @@ globalThis.StartelfPeople = function StartelfPeople({teams,specs,hash,rng,legacy
     const now=info.y[year],best=info.best;
     if(!best||now[2]*2+now[3]+now[4]/90>best[2]*2+best[3]+best[4]/90||best[0]===year)
       info.best=[year,now[0],now[2],now[3],now[4]];
-    if(!info.r.length||info.r.at(-1)[0]<=day)info.r.push([day,row.g,row.a,row.minutes,row.perf,context.scope,context.side]);
-    else{info.r.push([day,row.g,row.a,row.minutes,row.perf,context.scope,context.side]);info.r.sort((a,b)=>a[0]-b[0]);}
+    if(!info.r.length||info.r.at(-1)[0]<=day)info.r.push([day,row.g,row.a,row.minutes,row.perf,context.scope,context.side,clamp((teamQuality-65)*.025,-.7,.7)]);
+    else{info.r.push([day,row.g,row.a,row.minutes,row.perf,context.scope,context.side,clamp((teamQuality-65)*.025,-.7,.7)]);info.r.sort((a,b)=>a[0]-b[0]);}
     if(info.r.length>10)info.r.shift();
     const formRng=rng(hash("run:"+row.id+":"+day+":"+p[P.games]));
     const recovering=p[P.injury]>0&&day-p[P.injury]<15;
@@ -261,6 +274,26 @@ globalThis.StartelfPeople = function StartelfPeople({teams,specs,hash,rng,legacy
     info.confidence=clamp(confidence*.88+(50+impact*3+info.run)*.12,12,93);
     info.trust=clamp(trust*.91+(50+impact*3+(row.minutes>78?6:-3))*.09,14,92);
     info.f=Math.round(clamp(info.f*.82+(50+impact*2.7+(mean-63)*.71+(info.confidence-50)*.33+(info.trust-50)*.17+info.run*1.65)*.18+noise*.43,15,94)*10)/10;
+    const previous=info.level??p[P.rating],summary=R.summarize(info.r,true);
+    const level=R.crewLevel(p[P.rating],previous,summary);
+    info.level=level;info.matchForm=R.form(summary);
+    const previousPeak=info.peakRating??p[P.rating];
+    info.peakRating=Math.max(previousPeak,Math.round(level));
+    info.lowRating=Math.min(info.lowRating??p[P.rating],Math.round(level));
+    info.marketLevel=Math.round(((info.marketLevel??p[P.rating])*.93+(p[P.rating]*.68+level*.32)*.07)*100)/100;
+    if(info.returnImpact>0){
+      const impactBefore=info.returnImpact;
+      info.returnImpact=Math.max(0,impactBefore-Math.max(1,(row.perf-48)*.09)*Math.min(1,row.minutes/76));
+      if(impactBefore>=1&&info.returnImpact<1&&level>=83){
+        info.name??=pidName(w,row.id,p);
+        notice(d,day,"performance","Starkes Comeback",info.name+" erreicht nach Verletzung wieder "+Math.round(level)+" GES.",p[P.club]);
+      }
+    }
+    if(level>=88&&previousPeak<88||level<73&&previous>=73&&previousPeak>=88&&summary.weak>=4){
+      info.name??=pidName(w,row.id,p);
+      notice(d,day,"performance",level>=88?"Aufstieg zur Weltklasse":"Schwere Formkrise",
+        info.name+" steht nach den letzten Einsätzen bei "+Math.round(level)+" GES.",p[P.club]);
+    }
     info.fatigue=Math.round(clamp(100-person.fitness+row.minutes*.225,0,73));
     info.last=Math.max(info.last||0,day);
     if(!context.national){
@@ -276,7 +309,10 @@ globalThis.StartelfPeople = function StartelfPeople({teams,specs,hash,rng,legacy
       if(yellow){const counts=info.cards??={};counts[context.scope]=(counts[context.scope]||0)+1;if(counts[context.scope]%5===0)info.suspension=context.scope;}
     }
     if(formRng()<.0028+(1-person.fitness/100)*.018+(local-p[P.birth]>32?.0038:0)){
-      p[P.injury]=day+3+Math.floor(formRng()**2*37);
+      const duration=3+Math.floor(formRng()**2*42);
+      const severity=duration>=41?3:duration>=23?2:duration>=8?1:0;
+      p[P.injury]=day+duration+(severity===3?Math.floor(formRng()*130):0);
+      info.injurySeverity=severity;info.returnImpact=[1.6,6.8,12.75,19.55][severity];
     }
     if(notableMatch(row,info,day)){
       info.name??=pidName(w,row.id,p);
@@ -377,7 +413,9 @@ globalThis.StartelfPeople = function StartelfPeople({teams,specs,hash,rng,legacy
         const gain=age<peak-2 ? (p[P.potential]-p[P.rating]>8?1:0)+(enough?1:0)+(high?1:0)+(manager.youth>70&&rnd()<.51?1:0) :
           age<peak+3 ? (enough&&rnd()<.73?1:0)+(high&&rnd()<.53?1:0) :
           age>=33 ? -1-(rnd()<.48?1:0) : high?1:0;
-        p[P.rating]=clamp(p[P.rating]+gain,14,p[P.potential]);
+        const before=p[P.rating];
+        p[P.rating]=clamp(before+gain,14,p[P.potential]);
+        if(p[P.info]?.level!==undefined)p[P.info].level=clamp(p[P.info].level+p[P.rating]-before,1,99);
         if(p[P.end]<=day&&enough&&rnd()<.73)p[P.end]=day+365*(2+Math.floor(rnd()*3));
       }
       if(rnd()<.88)transferWindow(w,club,day,rnd);
@@ -417,7 +455,7 @@ globalThis.StartelfPeople = function StartelfPeople({teams,specs,hash,rng,legacy
       if(data){data.wage=Math.round((w.ratings[newClub]||40)**2*.9*(1+(data.marketBias||0)*.03));data.run=clamp((data.run||0)+(r()-.4)*12,-14,14);}
       const entry={id:a.id,name:value.name,from:oldClub,to:newClub,day,fee:Math.round(value.market*.54)};
       d.transfers.unshift(entry);
-      if(w.ratings[newClub]>72&&a.p[P.rating]>70&&r()<.32)notice(d,day,"transfer",value.name+" wechselt",teams[oldClub].name+" und "+teams[newClub].name+" haben sich auf einen Transfer geeinigt.",newClub);
+      if(w.ratings[newClub]>72&&ability(a.p)>70&&r()<.32)notice(d,day,"transfer",value.name+" wechselt",teams[oldClub].name+" und "+teams[newClub].name+" haben sich auf einen Transfer geeinigt.",newClub);
     }
     if(d.transfers.length>900)d.transfers.length=900;
   }
@@ -427,12 +465,17 @@ globalThis.StartelfPeople = function StartelfPeople({teams,specs,hash,rng,legacy
       const value=p[P.info]?.clubTotals?.[year]||(p[P.info]?.year===year?p[P.info].clubYear:null);
       if(!value?.[0])continue;
       rows.push({id,name:pidName(w,id,p),club:p[P.club],g:value[2],a:value[3],mp:value[0],minutes:value[1],perf:value[4],
-        best:p[P.goal],age:year-p[P.birth],rating:p[P.rating],pos:position(p),role:role(p),key:teams[p[P.club]]?.leagueKey,last:p[P.info]?.last});
+        best:p[P.goal],age:year-p[P.birth],rating:Math.round(ability(p)),pos:position(p),role:role(p),key:teams[p[P.club]]?.leagueKey,last:p[P.info]?.last});
     }
     const sorted=(field)=>rows.slice().sort((a,b)=>b[field]-a[field]||a.minutes-b.minutes).slice(0,limit);
     const goals=sorted("g"),assists=sorted("a"),performance=rows.filter(x=>x.mp>=8).sort((a,b)=>b.perf/b.mp-a.perf/a.mp).slice(0,limit);
     return {goals,assists,performance};
   }
+  function ratingLeaders(w,limit=20){
+    const d=people(w),ranked=Object.entries(d.p).sort((a,b)=>ability(b[1])-ability(a[1]));
+    return ranked.slice(0,limit*3).map(([id,p])=>({id,name:pidName(w,id,p),club:p[P.club],rating:playerAttributes(w,id,p,w.day).rating}))
+      .sort((a,b)=>b.rating-a.rating).slice(0,limit);
+  }
   function clubTrophy(w,club){if(teams[club])for(const id of ids(w,club))people(w).p[id][P.titles]++;}
-  return {people,ids,person,squad,nationalIds,coach,footballTeam,recordResult,closeSeason,teamStrength,clubTrophy,yearStats,leaders};
+  return {people,ids,person,squad,nationalIds,coach,footballTeam,recordResult,closeSeason,teamStrength,clubTrophy,yearStats,leaders,ratingLeaders};
 };

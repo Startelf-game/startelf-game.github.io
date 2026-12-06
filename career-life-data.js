@@ -38,7 +38,7 @@ globalThis.StartelfLifeData = (() => {
     id: i*2+j, group, name, fame:fame+j*13, games:3+i%3*3+j*6,
     reputation: Math.max(0, fame-6+j*8), month:Math.round(pay*(1+j*1.6)),
     signing: Math.round(pay*(1+j*2)), goal: Math.round(pay*(.10+j*.13)), title: pay*(2+j*4),
-    posts: (i===7&&!j)?0:j+1, exclusive: j===1||i===6, months:6+j*6,
+    exclusive: j===1||i===6, months:6+j*6,
   })));
 
   const goods = [
@@ -85,6 +85,7 @@ globalThis.StartelfLifeData = (() => {
     ["meniscus","Meniskusverletzung",36,100,2,4], ["acl","Kreuzbandriss",170,270,3,1],
     ["fracture","Knochenbruch",42,125,2,3],
   ].map(([id,name,min,max,severity,weight])=>({id,name,min,max,severity,weight}));
+  const physioEnergy=[45,52,60];
   const specialists = [
     {id:"club-medicine",name:"Vereinsmedizin",price:0,quality:41,days:1,prevention:6},
     {id:"sports-physio",name:"Sportphysio",price:125,quality:63,days:3,prevention:13},
@@ -160,11 +161,10 @@ globalThis.StartelfLifeData = (() => {
     ["transfer-start","Dein erster Tag beim neuen Verein","Der Verein begrüßt dich und will wissen, wie du dich im neuen Umfeld einbringen möchtest.",[["Zuerst den Kader kennenlernen",{chem:5,mood:2}],["Im Training überzeugen",{trust:3,motivation:4}],["Ein klares sportliches Ziel setzen",{lead:3,fame:2}]]],
     ["milestone","Ein Meilenstein deiner Karriere","Deine sportliche Entwicklung wird im Vereinsumfeld besonders wahrgenommen.",[["Deinen Mitspielern danken",{chem:4,fans:2}],["Die Ehrung annehmen",{fame:3,mood:3}],["Auf das nächste Ziel blicken",{motivation:4,lead:2}]]],
     ["training-followup","Die Arbeit im Training zeigt Wirkung","Dein Trainer greift euer letztes Gespräch auf. Deine Form hat sich verbessert.",[["So weiterarbeiten",{trust:4,motivation:3}],["Nach einer größeren Rolle fragen",{lead:4,trust:1}],["Die Mannschaft loben",{chem:4,media:2}]]],
-    ["sponsor-pressure","Gespräch über deine Sponsorenzusagen","Ein Sponsor wartet darauf, dass du deinen Verpflichtungen wieder regelmäßiger nachkommst.",[["Offene Aktivitäten prüfen",{sponsors:1,discipline:3}],["Die Partnerschaft intern besprechen",{rep:1,media:2}],["Sportlich wieder Konstanz zeigen",{motivation:4}]]],
     ["rehab","Schritt zurück auf den Platz","Die Rehabilitation läuft und deine nächste Belastungsstufe steht an.",[["Die Reha-Einheit absolvieren",{rehab:1}],["Heute zusätzliche Ruhe nehmen",{energy:8,mood:3}],["Das Comeback besprechen",{medical:1}]]],
   ].map(([id,title,body,choices])=>({id,title,body,choices}));
   const channels=["Eine persönliche Nachricht erreicht dich.","Im Vereinsumfeld kommt das Thema auf.","Du wirst nach dem letzten Training darauf angesprochen.","In deinem Postfach wartet eine Nachricht."];
   const eventTones=["Wie reagierst du?","Du kannst selbst entscheiden, wie es weitergeht.","Jetzt ist deine Einschätzung gefragt.","Wählst du einen direkten oder einen ruhigen Umgang damit?"];
 
-  return Object.freeze({advisors,sponsors,goods,facilities,injuries,specialists,roles,relations,legends,honors,phases,awards,questions,answers,events,channels,eventTones});
+  return Object.freeze({advisors,sponsors,goods,facilities,injuries,specialists,physioEnergy,roles,relations,legends,honors,phases,awards,questions,answers,events,channels,eventTones});
 })();

@@ -15,7 +15,7 @@ globalThis.StartelfInbox=(()=>{
   };
   const artGroups=Object.freeze(["coach","team","deal","medical","stadium","personal","nation"]);
   const open=item=>item.status==="open"&&!item.archived;
-  const requiresAction=item=>open(item)&&(item.task==="ad"||item.task==="event"&&item.priority>=2);
+  const requiresAction=item=>open(item)&&item.task==="event"&&item.priority>=2;
   const inInbox=item=>!item.archived&&(!item.read||requiresAction(item));
   const rank=item=>item.urgent?3:item.priority||0;
   const own=(object,key)=>Object.hasOwn(object,key);
@@ -76,9 +76,9 @@ globalThis.StartelfInbox=(()=>{
       .map(item=>({...item,urgent:open(item)&&Number.isInteger(item.due)&&item.due-day<=3}))
       .sort((a,b)=>sort==="urgent"?(rank(b)-rank(a)||(a.due??Infinity)-(b.due??Infinity)||b.created-a.created||b.seq-a.seq):sort==="old"?a.created-b.created||a.seq-b.seq:b.created-a.created||b.seq-a.seq);
   }
-  const byKind={agent:"contract",sponsor:"sponsor",teammate:"team",coach:"team",nation:"nation",fan:"team",award:"award",finance:"money",medical:"medical"};
+  const byKind={performance:"training",agent:"contract",sponsor:"sponsor",teammate:"team",coach:"team",nation:"nation",fan:"team",award:"award",finance:"money",medical:"medical"};
   function receive(s,n){
-    if(n.id?.startsWith("career-event-")||n.id?.startsWith("ad-")||n.id?.startsWith("response-"))return false;
+    if(/^(career-event-|ad-|sponsor-warning-|response-)/.test(n.id||""))return false;
     let category=byKind[n.kind]||"other";
     if(/Auszeichnung|Titel|Saisonrekord/i.test(n.title))category="award";
     else if(/Vertrag|Gehalt|Transfer/i.test(n.title)&&category!=="sponsor")category="contract";
@@ -86,7 +86,7 @@ globalThis.StartelfInbox=(()=>{
     else if(/^(build-up-|title-)/.test(n.id))category="competition";
     else if(n.kind==="club"&&category==="other")category="team";
     return put(s,{id:"news:"+n.id,category,title:n.title,body:n.body,sender:n.author||actor[category],
-      created:n.day,priority:/verletzt|wechsel|Auszeichnung|Finale|abgebrochen|Warnung/i.test(n.title)?2:0});
+      created:n.day,priority:n.kind==="performance"||/verletzt|wechsel|Auszeichnung|Finale|abgebrochen|Warnung/i.test(n.title)?2:0});
   }
   function finance(s,tx){
     const {key,day,type,label,n}=tx;
@@ -102,7 +102,7 @@ globalThis.StartelfInbox=(()=>{
     minutes:"coach",criticism:"coach",praise:"coach",position:"coach",board:"coach",captain:"team",friction:"team",friend:"team",
     target:"deal",return:"deal",rumours:"deal",agent:"deal",contract:"deal",sponsor:"deal","transfer-start":"deal",
     "injured-rival":"medical",rehab:"medical","injury-crisis":"medical",fans:"stadium",charity:"stadium","derby-reaction":"stadium",
-    milestone:"stadium",scout:"nation",callup:"nation",private:"personal","training-followup":"coach","sponsor-pressure":"deal",
+    milestone:"stadium",scout:"nation",callup:"nation",private:"personal","training-followup":"coach",
   };
   const priorityFor=e=>important.has(e.type)?2:1;
   function eventEntry(s,e,D,ctx){
@@ -125,6 +125,15 @@ globalThis.StartelfInbox=(()=>{
   function sync(s,ctx,L){
     const box=state(s),l=s.life,{D,F}=L,day=s.world.day,active=new Set(),inboxId=box.sequence;
     let changed=false;
+    const removed=new Set();
+    for(const [id,item] of Object.entries(box.items)){
+      if(!["ad","recovery","physio"].includes(item.task)&&!/^(ad:|recovery:|physio:|news:sponsor-warning-|event:sponsor-pressure-)/.test(id))continue;
+      delete box.items[id];removed.add(id);changed=true;
+    }
+    if(removed.size){
+      box.active=box.active.filter(id=>!removed.has(id));
+      if(removed.has(box.returnId))box.returnId=null;
+    }
     const write=entry=>{if(put(s,entry))changed=true;return box.items[entry.id];};
     const task=entry=>{const row=write({priority:1,...entry});
       if(row.status==="expired"&&(entry.due===undefined||entry.due>=day)){
@@ -154,15 +163,9 @@ globalThis.StartelfInbox=(()=>{
       }else if(box.training&&open(box.items[box.training]||{})){
         active.add(box.training);
       }
-      if(ctx.physio&&s.energy<100){
-        task({id:"physio:"+ctx.physio.id+":"+ctx.physio.remaining,task:"physio",category:"medical",title:"Physio-Behandlung verfügbar",
-          body:"Du kannst eine bereits bezahlte Behandlung für deine Regeneration einsetzen.",sender:ctx.physio.name});
-      }
       if(l.injury&&!L.isInjured(s)&&l.injury.until<=day)box.active.filter(x=>x.startsWith("rehab:")).forEach(x=>complete(x,"expired","Die Verletzung ist ausgeheilt."));
       if(l.injury&&l.rehabDay!==day)task({id:"rehab:"+l.injury.start+":"+day,task:"rehab",category:"medical",title:"Reha nach deiner Verletzung",
         body:"Wähle eine Behandlung für "+l.injury.name+".",due:day,priority:1});
-      if(!l.injury&&s.energy<=69)task({id:"recovery:"+day,task:"recovery",category:"medical",title:"Regeneration verfügbar",
-        body:"Mit einem Pausentag kannst du deine Energie auffüllen."});
       if(ctx.trainer){
         const t=ctx.trainer;
         task({id:"trainer:"+t.uid,task:"trainer",category:"contract",title:t.ends>day?"Personal Trainer läuft aus":"Personal Trainer erneut buchen",
@@ -184,17 +187,6 @@ globalThis.StartelfInbox=(()=>{
       for(const deal of l.sponsors){
         const sp=D.sponsors.find(x=>x.id===deal.id);
         if(!sp||deal.status!=="active")continue;
-        const period=Number.isInteger(deal.nextPay)?deal.nextPay:day+1;
-        if(day<=period-1){
-          for(let index=0;index<sp.posts;index++){
-            const id="ad:"+deal.key+":"+period+":"+index;
-            if(index<deal.posts){complete(id,"done","Der Sponsor hat deinen Beitrag erhalten.");continue;}
-            const recording=sp.posts>1&&index%2===1;
-            task({id,task:"ad",category:"sponsor",title:recording?"Werbeaufnahme vorbereiten":sp.posts>1?"Werbeanzeige "+(index+1)+" von "+sp.posts:"Werbeanzeige veröffentlichen",sender:sp.name,
-              key:{id:sp.id,deal:deal.key,period,index,recording},body:recording?"Wähle ein Motiv für deine Werbeaufnahme und veröffentliche den Beitrag im Spiel.":"Erfülle deine Social-Media-Verpflichtung für diesen Abrechnungszeitraum.",
-              due:Math.min(period-1,deal.end-1),priority:2});
-          }
-        }
         if(deal.end>=day&&deal.end-day<=10)info({id:"sponsor-end-notice:"+deal.key,category:"sponsor",title:"Sponsorenvertrag endet bald",
           sender:sp.name,body:"Eine Verlängerung erscheint im Posteingang, sobald dein Sponsor sie anbietet.",due:deal.end,priority:2});
       }
