@@ -79,8 +79,9 @@
  }
  async function apply(){
    if(!pending||applying||context().busy)return;
-   if(!window.STARTELF_PREPARE_UPDATE?.()){status.textContent="Der Spielstand konnte nicht sicher gespeichert werden. Bitte Speicherplatz prüfen und erneut versuchen.";return;}
-   applying=true;approvedVersion=pending.version;now.disabled=true;later.disabled=true;open.disabled=true;now.textContent="Update wird geladen …";status.textContent="Dein Spielstand ist gesichert. Die neue Version wird vorbereitet.";
+   applying=true;
+   if(!await window.STARTELF_PREPARE_UPDATE?.()){applying=false;status.textContent="Der Spielstand konnte nicht sicher gespeichert werden. Bitte Speicherplatz prüfen und erneut versuchen.";return;}
+   approvedVersion=pending.version;now.disabled=true;later.disabled=true;open.disabled=true;now.textContent="Update wird geladen …";status.textContent="Dein Spielstand ist gesichert. Die neue Version wird vorbereitet.";
    try{
      if(!sw||(!registration&&!sw.controller)){reload();return;}
      if(!registration)registration=await sw.getRegistration();

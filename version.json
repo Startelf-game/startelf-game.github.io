@@ -1,10 +1,9 @@
 {
-  "version": "2.7.0",
-  "name": "Personal Trainer und Physios",
+  "version": "3.0.0",
+  "name": "Karriere und Privatleben",
   "notes": [
-    "Drei Trainer pro Attribut mit unterschiedlichen Preisen und Boni auf Fähigkeitspunkte.",
-    "Physio-Pakete geben je nach Stufe bis zu 60 Energiepunkte pro Behandlung.",
-    "Das aktuelle Monatsgehalt und das Guthaben bestimmen, welche Pakete du buchen kannst.",
-    "Das Mehr-Menü enthält sechs illustrierte Kacheln und eine korrigierte mobile Navigation. Battle Pass und Tagesaufgaben wurden entfernt."
+    "Verhandle Verträge und baue deine Karriere mit Beratern und Sponsoren auf.",
+    "Verwalte Einnahmen und Ausgaben, kaufe Besitztümer und baue ein Trainingszentrum aus.",
+    "Erlebe Verletzungen, Rivalitäten, Führung, Trainerwechsel und persönliche Auszeichnungen."
   ]
 }

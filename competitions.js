@@ -201,10 +201,51 @@ window.StartelfCompetitionEngine = function StartelfCompetitionEngine(E){
   function poisson(mu,r){const p=Math.exp(-mu);let n=0,v=1;do{n++;v*=r();}while(v>p&&n<10);return n-1;}
   function score(w,c,t,a,b){const r=E.rng(E.hash(t.id+":"+t.round+":"+a+":"+b)),d=clamp((strength(w,c,a)-strength(w,c,b))/28,-2.5,2.5);return [poisson(clamp(1.33*Math.exp(.6*d),.14,6),r),poisson(clamp(1.15*Math.exp(-.6*d),.14,6),r)];}
   function match(t,p){const roundSize=t.phase==="ko"?t.pairs.length*2+t.byes.length:0;return {roundSize,isFinal:t.phase==="ko"&&roundSize===2,id:t.id+":"+t.round+":"+p[0]+":"+p[1],competitionId:t.id,key:t.key,year:t.year,day:t.nextDay,round:t.round,home:p[0],away:p[1],name:t.name,type:t.type,age:t.age,phase:t.phase};}
-  function complete(w,c,t,winner,qualified=[]){t.finished=true;t.winner=winner;t.qualified=qualified;const rec={id:t.id,key:t.key,name:t.name,year:t.year,type:t.type,winner,qualified,day:t.nextDay,participants:t.participants.length};c.history.unshift(rec);if(c.history.length>1600)c.history.length=1600;if(winner&&((winner.startsWith("n:")&&t.age===0)||winner.startsWith("x:")))c.ratings[winner]=clamp((c.ratings[winner]||50)+1,5,99);if(winner?.startsWith("c:")){const id=+winner.slice(2);w.ratings[id]=clamp(w.ratings[id]+1,8,99);}}
+  function externalMatchPlayers(w,c,t,f,side,goals,assists){
+    const teamStrength=strength(w,c,side),generation=Math.floor(t.year/(t.age?2:8));
+    const r=E.rng(E.hash(f.id+":"+side+":scorers"));
+    const given=["Sami","Amir","Diego","Noah","Kenji","Rafa","Daniel","Luis","Joël","Nico","Gabriel","Victor","Malik","Jae","Emil","Leandro"];
+    const family=["Pereira","Khan","Ruiz","Diallo","Amani","Park","Costa","Hassan","Silva","Murata","García","Zhou","Duarte","Nunes","Kouassi","Kone"];
+    const players=Array.from({length:13},(_,i)=>{
+      const id="external:"+side+":"+generation+":"+i,identity=E.rng(E.hash(id));
+      return {id,g:0,a:0,perf:Math.round(52+r()*20),best:0,name:given[Math.floor(identity()*given.length)]+" "+family[Math.floor(identity()*family.length)],
+        pos:i===0?"TW":i<5?"ABW":i<10?"MF":"ST",rating:clamp(Math.round(teamStrength+(identity()-.52)*21),11,97)};
+    });
+    for(let i=0;i<goals;i++){
+      const p=players[6+Math.floor(r()*7)];p.g++;p.perf=Math.min(100,p.perf+13);p.best=Math.max(p.best,Math.round(40+p.rating*.14+r()*38));
+    }
+    for(let i=0;i<assists;i++){
+      const p=players[3+Math.floor(r()*10)];p.a++;p.perf=Math.min(100,p.perf+7);
+    }
+    return players;
+  }
+  function playerStats(w,c,t,f,side,goals,player){
+    if(w.preview||!E.people||t.mode==="qual"||t.mode==="friendly")return;
+    const day=f.day,club=side.startsWith("c:")?+side.slice(2):null;
+    const country=nations[side]?.name;
+    const ids=club===null?(country?E.people.nationalIds(w,country,day,t.age):[]):E.people.ids(w,club,day);
+    const own=player?.side===side;
+    const teamGoals=Math.max(0,goals-(own?player.goals:0)),teamAssists=Math.max(0,goals-(own?player.assists:0));
+    const rows=ids.length?E.people.record(w,ids,teamGoals,teamAssists,day,E.hash(f.id+side)):
+      externalMatchPlayers(w,c,t,f,side,teamGoals,teamAssists);
+    if(own&&player.minutes>0)rows.push({id:"player",g:player.goals,a:player.assists,perf:Math.round(player.rating*10),best:player.bestGoal||0,name:player.name,pos:player.position});
+    const book=t.playerStats??={};
+    for(const entry of rows){
+      const person=entry.id==="player"?null:E.people.person(w,entry.id,day);
+      const row=book[entry.id]??={id:entry.id,name:entry.name||person?.name||"Spieler",side,club:person?.club??player?.club,g:0,a:0,mp:0,perf:0,best:0,rating:person?.rating??entry.rating??player?.strength??35,pos:person?.position??entry.pos??"MF"};
+      row.mp++;row.g+=entry.g;row.a+=entry.a;row.perf+=entry.perf;row.best=Math.max(row.best,entry.best||0);
+    }
+  }
+  function topPlayers(t){
+    const value=x=>x.g*4+x.a*3+x.perf/Math.max(1,x.mp)*.48+Math.min(7,x.mp)*1.1;
+    return Object.values(t.playerStats||{}).filter(x=>x.mp>=1)
+      .sort((a,b)=>value(b)-value(a)||a.id.localeCompare(b.id)).slice(0,6);
+  }
+  function complete(w,c,t,winner,qualified=[]){t.finished=true;t.winner=winner;t.qualified=qualified;const rec={id:t.id,key:t.key,name:t.name,year:t.year,type:t.type,winner,qualified,day:t.nextDay,participants:t.participants.length,best:topPlayers(t)};delete t.playerStats;c.history.unshift(rec);if(c.history.length>1600)c.history.length=1600;if(winner&&((winner.startsWith("n:")&&t.age===0)||winner.startsWith("x:")))c.ratings[winner]=clamp((c.ratings[winner]||50)+1,5,99);if(winner?.startsWith("c:")){const id=+winner.slice(2);w.ratings[id]=clamp(w.ratings[id]+1,8,99);if(!w.preview)E.people?.clubTrophy(w,id);}}
   function finishRound(w,c,t,provided){const s=map[t.key],wins=t.byes.slice();if(t.phase==="ko"&&t.byes.length){t.koByes??={};t.koByes[t.round]=t.byes.slice();}let applied=false;for(const p of t.pairs){const f=match(t,p);let g,h;if(provided&&provided.id===f.id){[g,h]=provided.score;provided.applied=true;applied=true;}else [g,h]=score(w,c,t,...p);
       let winner=null,pen=null;if(t.phase==="ko"){if(g===h){const r=E.rng(E.hash(f.id+":pens"));winner=r()<.5+(strength(w,c,p[0])-strength(w,c,p[1]))/240?p[0]:p[1];pen=winner===p[0]?[5,4]:[4,5];}else winner=g>h?p[0]:p[1];wins.push(winner);}else add(t.table,...p,g,h);
       t.matches.push({day:f.day,round:f.round,home:f.home,away:f.away,g,h,phase:f.phase,winner,pen,roundSize:f.roundSize,isFinal:f.isFinal});if(t.matches.length>1500)t.matches.shift();
+      const pstat=provided?.id===f.id?provided.player:null;playerStats(w,c,t,f,p[0],g,pstat);playerStats(w,c,t,f,p[1],h,pstat);
       for(const [a,b,x,y] of [[p[0],p[1],g,h],[p[1],p[0],h,g]])if(a.startsWith("n:")&&t.age===0){const expected=1/(1+Math.pow(10,(strength(w,c,b)-strength(w,c,a))/40));c.ratings[a]=clamp(Math.round((c.ratings[a]+((x>y?1:x===y?.5:0)-expected)*1.5)*10)/10,5,99);}
     }
     if(t.phase==="friendly"){complete(w,c,t,null);return applied;}
@@ -214,7 +255,7 @@ window.StartelfCompetitionEngine = function StartelfCompetitionEngine(E){
     let adv=[];if(s.mode==="league36"){adv=ranking(t.table).slice(0,16).map(x=>x.id);}else{let thirds=[];for(const g of t.groups){const ranked=ranking(Object.fromEntries(g.map(id=>[id,t.table[id]])));adv.push(...ranked.slice(0,2).map(x=>x.id));if(ranked[2])thirds.push(ranked[2]);}let target=1;while(target<adv.length)target*=2;if(target>adv.length)adv.push(...ranking(Object.fromEntries(thirds.map(x=>[x.id,x]))).slice(0,target-adv.length).map(x=>x.id));}
     if(adv.length<2){complete(w,c,t,adv[0]);return applied;}const q=koPairs(adv,E.hash(t.id+":ko"));t.phase="ko";t.byes=q.byes;t.pairs=q.pairs;calendar.advanceDate(t,s,t.nextDay,true);return applied;
   }
-  function peek(w,c,limit,filter){if(!c)return null;const clone=JSON.parse(JSON.stringify(c)),wc={...w,ratings:{...w.ratings}};return advance(wc,clone,limit,filter);}
+  function peek(w,c,limit,filter){if(!c)return null;const clone=JSON.parse(JSON.stringify(c)),wc={...w,ratings:{...w.ratings},preview:true};return advance(wc,clone,limit,filter);}
   let archiveHook=null;
   function advance(w,c,limit,filter=null,provided=null){if(limit<c.day)return null;let guard=0;while(guard++<16000){const t=Object.values(c.active).filter(x=>!x.finished&&x.nextDay<=limit).sort((a,b)=>a.nextDay-b.nextDay||a.id.localeCompare(b.id))[0];const creation=nextCreation(w,c,limit);if(creation&&(!t||creation.day<=t.nextDay)){const n=make(w,c,creation.s,creation.y);c.created[creation.id]=1;if(n){while(!n.finished&&n.nextDay<creation.day)finishRound(w,c,n,null);c.active[creation.id]=n;}continue;}if(!t)break;
       if(filter&&!provided){const p=t.pairs.find(p=>filter(match(t,p),team(w,c,p[0]),team(w,c,p[1])));if(p){c.day=Math.max(c.day,t.nextDay-1);return match(t,p);}}
@@ -227,7 +268,7 @@ window.StartelfCompetitionEngine = function StartelfCompetitionEngine(E){
   // Read-only preview of the exact upcoming fixture, including a not-yet-created edition.
   function previewFixture(w,c,f){
     if(!c||!f)return null;
-    const clone=JSON.parse(JSON.stringify(c)),wc={...w,ratings:{...w.ratings}};
+    const clone=JSON.parse(JSON.stringify(c)),wc={...w,ratings:{...w.ratings},preview:true};
     const next=advance(wc,clone,f.day,m=>m.id===f.id&&m.day===f.day);
     return next?clone.active[next.competitionId]||null:null;
   }

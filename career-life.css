@@ -1,0 +1,82 @@
+.life-page{display:grid;gap:14px;min-width:0}
+.life-page-head{display:flex;align-items:center;gap:15px;margin-bottom:2px;min-width:0}
+.life-page-head .life-art{flex:0 0 74px;height:60px;border-radius:12px}
+.life-page-head .h1{font-size:clamp(1.7rem,5.6vw,2.7rem);overflow-wrap:anywhere;margin:0 0 6px}
+.life-art{display:block;width:100%;aspect-ratio:1.33;border-radius:8px;background-size:var(--art-size);background-position:var(--art-x) var(--art-y);background-repeat:no-repeat;background-color:#f7fbfa}
+.art-lifestyle{background-image:url("./life-art/lifestyle.webp")}
+.art-facilities{background-image:url("./life-art/facilities.webp");aspect-ratio:1.56}
+.art-sections{background-image:url("./life-art/sections.webp")}
+.art-advisors{background-image:url("./life-art/advisors.webp");aspect-ratio:1}
+.life-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px;margin:12px 0}
+.life-links .life-tile{min-width:0;min-height:77px;display:grid;justify-items:center;align-content:center;gap:5px;text-align:center;padding:8px 5px}
+.life-links .life-art{width:53px;max-width:100%;border-radius:7px}
+.life-tile strong{font-size:.87rem;overflow-wrap:anywhere}
+.life-tile small{font-size:.7rem;opacity:.8}
+.more-grid .life-tile{justify-items:center}
+.more-grid .life-tile .life-art{width:54px;max-width:100%;border-radius:8px}
+.life-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:12px;min-width:0}
+.life-card,.life-offer{min-width:0;overflow-wrap:anywhere;margin:0}
+.life-card .row,.life-offer .row{flex-wrap:wrap}
+.life-card h2,.life-offer h2{margin-bottom:10px}
+.life-card .stats{margin:0}
+.life-card small,.life-offer small{display:block}
+.life-terms{display:grid;gap:1px;margin:10px 0;background:#ffffff0b;border-radius:8px;overflow:hidden}
+.life-terms>div{display:grid;grid-template-columns:1.05fr 1fr;gap:10px;padding:8px 9px;background:var(--panel,#1c2326);font-size:.88rem}
+.life-terms dt{color:#bac5c9}
+.life-terms dd{margin:0;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.life-item{display:flex;gap:10px;align-items:center}
+.life-item .life-art{width:62px;flex-shrink:0}
+.product-art{width:min(100%,360px);margin:3px auto 10px}
+.life-form{margin-top:14px;border-top:1px solid #ffffff24;padding-top:10px}
+.life-form button[type=submit]{margin-top:12px}
+.life-chart{width:100%;max-height:210px}
+.life-card .credit{color:#b4ed96}.life-card .debit{color:#fdab95}
+.life-choice{text-align:left;white-space:normal}
+.life-choice b{display:block;margin-bottom:4px}
+.life-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #ffffff20}
+.life-summary p{margin:3px 0 0}
+.life-summary button{flex-shrink:0}
+.life-career-status{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.life-career-status b{display:block}
+.life-match-badge,.special-match-banner{color:#f4d378;background:linear-gradient(110deg,#3b2e11,#182119);border:1px solid #ae853e;border-radius:8px;padding:6px 9px}
+.special-match-banner{isolation:isolate;overflow:hidden;position:relative;text-align:center;margin:0 0 12px;padding:14px}
+.special-match-banner strong,.special-match-banner small{position:relative;display:block}
+.special-match-banner span{position:absolute;inset:-45%;background:repeating-linear-gradient(76deg,transparent 0 12px,#f6bd461e 12px 22px,transparent 22px 40px);animation:stand-wave 5s ease-in-out infinite alternate}
+.life-ceremony{position:relative;isolation:isolate;display:grid;justify-items:center;gap:12px;padding:20px 10px;margin-bottom:12px;text-align:center;border-radius:13px;overflow:hidden;color:#fff4d8;background:radial-gradient(ellipse at 50% 37%,#7d571e,#30210d 59%,#12191c);border:1px solid #e1b65877}
+.life-award-picture{display:block;width:min(220px,100%);height:190px;object-fit:contain;filter:drop-shadow(0 10px 14px #0006);border-radius:12px}
+.life-ceremony .award-symbol{width:150px;max-width:100%}
+.life-ceremony .life-winner{z-index:1}
+.life-ceremony.announcing .life-award-picture,.life-ceremony.announcing .award-symbol,.life-ceremony.announcing .life-winner{animation:award-reveal .8s 3s both}
+.award-countdown{position:absolute;inset:23% 0 auto;z-index:2;font-size:clamp(3rem,15vw,6rem);font-weight:900;color:#fae096;text-shadow:0 5px 24px #ffd34180;pointer-events:none}
+.award-countdown i{position:absolute;left:45%;opacity:0;font-style:normal;animation:award-count 1s both}
+.award-countdown i:nth-child(2){animation-delay:1s}
+.award-countdown i:nth-child(3){animation-delay:2s}
+.life-confetti{position:absolute;inset:0;z-index:2;pointer-events:none}
+.life-confetti i{position:absolute;top:-12px;left:calc(var(--i)*3.65%);width:6px;height:10px;background:#ffc85f;animation:award-confetti 4s calc(3s + var(--i)*.012s) both}
+.life-confetti i:nth-child(3n){background:#fff4c2;width:4px}
+.life-confetti i:nth-child(4n){background:#daba56;animation-delay:3.24s}
+.life-honors{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}
+.life-honors article{display:grid;align-content:start;justify-items:center;text-align:center;gap:7px;border:1px solid #ffffff28;border-radius:8px;padding:8px}
+.life-honors .life-award-picture{height:62px;width:94px}
+.farewell-ceremony .award-symbol{animation:award-reveal 1.4s both}
+@keyframes stand-wave{from{transform:translateX(-1%)}to{transform:translateX(4%)}}
+@keyframes award-count{0%{opacity:0;transform:scale(.75)}25%,75%{opacity:1}100%{opacity:0;transform:scale(1.16)}}
+@keyframes award-reveal{from{opacity:0;transform:translateY(12px) scale(.93)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes award-confetti{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(-23px,410px) rotate(480deg)}}
+@media(max-width:540px){
+  .life-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px}
+  .life-links .life-tile{min-height:72px}
+  .life-tile strong{font-size:.75rem}
+  .life-card .life-terms>div{font-size:.83rem}
+  .life-page-head .life-art{flex-basis:58px;height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  .special-match-banner span,.life-ceremony.announcing .life-award-picture,.life-ceremony.announcing .life-winner,.life-ceremony.announcing .award-symbol,.farewell-ceremony .award-symbol{animation:none}
+  .life-confetti,.award-countdown{display:none}
+}
+.match-tifo{position:absolute;inset:0 6% auto;height:min(14px,2.4vh);z-index:1;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;pointer-events:none}
+.match-tifo i{background:repeating-linear-gradient(90deg,var(--home) 0 8px,#fff 8px 11px,var(--away) 11px 20px);animation:stand-wave 1.65s ease-in-out infinite alternate;transform-origin:top}
+.match-tifo i:nth-child(even){animation-delay:.45s;opacity:.81}
+.special-goal{display:block;color:#fff4b6;font-size:1.75rem;text-shadow:0 0 24px #ffd55c;animation:award-reveal .6s both;font-style:normal}
+@media(prefers-reduced-motion:reduce){.special-goal,.match-tifo i{animation:none}}
+#create-career input,#create-career select,.life-page input,.life-page select{min-height:44px;font-size:16px;line-height:1.28;padding:8px 10px}
