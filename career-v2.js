@@ -113,6 +113,76 @@
   const age=()=>{const d=new Date(state.world.day*86400000),b=new Date((state.meta?.birth||E.date(2010,7,1))*86400000);return d.getUTCFullYear()-b.getUTCFullYear()-(d.getUTCMonth()<b.getUTCMonth()||d.getUTCMonth()===b.getUTCMonth()&&d.getUTCDate()<b.getUTCDate()?1:0)};
   const dateText=d=>E.iso(d).split("-").reverse().join(".");
   const fmtMoney=x=>new Intl.NumberFormat("de-AT",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(Math.max(0,Math.round(x||0)));
+  const STAFF_SESSIONS = 3;
+  const STAFF_TIERS = [
+    {label:"Profi", minSalary:180, trainer:{price:210, boost:20}, physio:{price:150, energy:45}},
+    {label:"Leistung", minSalary:260, trainer:{price:420, boost:40}, physio:{price:300, energy:52}},
+    {label:"Elite", minSalary:340, trainer:{price:690, boost:65}, physio:{price:510, energy:60}},
+  ];
+  const TRAINER_NAMES = [
+    ["Lukas Kern", "Nora Steiner", "Rafael Costa"],
+    ["Alina Berger", "Felix Auer", "Sofia Mendes"],
+    ["Martin Kofler", "Leonie Brandt", "Matteo Riva"],
+    ["David Haller", "Miriam Vogel", "Paulo Teixeira"],
+    ["Tobias Brunner", "Mara Fuchs", "Elena Rossi"],
+    ["Simon Maier", "Jana Leitner", "Nuno Silva"],
+    ["Ben Novák", "Clara Baumann", "Diego Moreno"],
+  ];
+  const PHYSIO_NAMES = ["Magdalena Gruber", "Oliver Hahn", "Isabel Laurent"];
+  let staffFocus = "0";
+  const hasActiveContract = () => !state.freeAgent && state.world.day < state.contractEnd;
+  const atAttributeCap = i => devValue(state,i) >= devCap(state,i);
+  const staffName = (slot,booking) => slot==="trainer" ? TRAINER_NAMES[booking.skill][booking.tier] : PHYSIO_NAMES[booking.tier];
+  const staffUseLabel = (slot,remaining) => slot==="trainer"
+    ? remaining+" "+(remaining===1?"Einheit":"Einheiten")
+    : remaining+" "+(remaining===1?"Behandlung":"Behandlungen");
+
+  function restoreStaffBooking(slot,booking){
+    if(!Number.isInteger(booking?.tier) || !STAFF_TIERS[booking.tier]) return null;
+    if(!Number.isInteger(booking.remaining) || booking.remaining<1 || booking.remaining>STAFF_SESSIONS) return null;
+    if(slot==="trainer" && (!Number.isInteger(booking.skill) || !TRAINER_NAMES[booking.skill])) return null;
+    const paid=Number.isSafeInteger(booking.paid) && booking.paid>0 ? booking.paid : STAFF_TIERS[booking.tier][slot].price;
+    return {...booking,paid};
+  }
+
+  function staffHiringBlock(slot,tier,skill){
+    if(state.match) return "Beende zuerst das laufende Spiel.";
+    if(state.staff[slot]) return slot==="trainer" ? "Dein Trainerpaket ist noch aktiv." : "Dein Physio-Paket ist noch aktiv.";
+    if(slot==="trainer" && atAttributeCap(skill)) return "Dieses Attribut hat sein Maximum erreicht.";
+    if(!hasActiveContract()) return "Du brauchst einen aktiven Spielervertrag.";
+    if(state.salary<tier.minSalary) return fmtMoney(tier.minSalary-state.salary)+" mehr Monatsgehalt erforderlich.";
+    if(state.money<tier[slot].price) return "Dir fehlen noch "+fmtMoney(tier[slot].price-state.money)+".";
+    return "";
+  }
+
+  function hireStaff(slot,tierIndex,skill){
+    const tier=STAFF_TIERS[tierIndex];
+    const reason=staffHiringBlock(slot,tier,skill);
+    if(reason){notice=reason;render();return;}
+    const paid=tier[slot].price;
+    const booking={tier:tierIndex,remaining:STAFF_SESSIONS,paid,...(slot==="trainer"?{skill}:{})};
+    state.money-=paid;
+    state.staff[slot]=booking;
+    notice=staffName(slot,booking)+" gebucht. "+fmtMoney(paid)+" bezahlt.";
+    persist();
+    render();
+  }
+
+  function useStaffSession(slot){
+    const booking=state.staff[slot];
+    booking.remaining--;
+    if(!booking.remaining) state.staff[slot]=null;
+  }
+
+  function refundCappedTrainer(){
+    const booking=state.staff.trainer;
+    if(!booking || !atAttributeCap(booking.skill)) return 0;
+    const refund=Math.round(booking.paid*booking.remaining/STAFF_SESSIONS);
+    state.staff.trainer=null;
+    state.money+=refund;
+    return refund;
+  }
+
   const market=()=>Math.round(Math.max(100,Math.pow(overall()/100,5)*45000000*(age()<22?1.15:age()>32?.38:1)*(0.65+state.form/150)));
   const trustStatus=()=>state.trust>=90?"Schlüsselspieler":state.trust>=75?"Stammspieler":state.trust>=60?"Rotation":state.trust>=40?"Ergänzung":state.trust>=20?"Reserve":"Keine Perspektive";
   function news(s){state.news.unshift({day:state.world.day,text:s});state.news=state.news.slice(0,30);}
@@ -125,6 +195,11 @@
     state.standards=state.standards||[45,50,45];state.history=state.history||[];state.news=state.news||[];state.awards=state.awards||[];state.clubStats=state.clubStats||{};state.minutes=state.minutes||0;state.youthMatches=state.youthMatches||0;state.youthGoals=state.youthGoals||0;state.youthAssists=state.youthAssists||0;state.badStreak=state.badStreak||0;state.noPlay=state.noPlay||0;state.ratingSum=state.ratingSum||0;state.income=state.income||0;state.salary=state.salary||Math.max(30,Math.round(currentClub().rating*2));state.contractEnd=state.contractEnd||state.world.day+730;state.form=state.form??65;state.offer=typeof state.offer==="object"?state.offer:false;state.loan=state.loan||null;state.freeAgent=!!state.freeAgent;state.nextTalk=state.nextTalk||0;state.potential=state.potential||88;state.caps=state.caps||0;state.internationalGoals=state.internationalGoals||0;state.yellow=state.yellow||0;state.red=state.red||0;state.seasonRatings=state.seasonRatings||[];
     Object.assign(state.meta,appearance(state.meta));
     syncCalendar();ensureDevelopment(state);
+    state.staff={
+      trainer:restoreStaffBooking("trainer",state.staff?.trainer),
+      physio:restoreStaffBooking("physio",state.staff?.physio),
+    };
+    refundCappedTrainer();
   }
   function persist(){save();saved=getLocal(KEY)||state;}
   function archive(){const old=getLocal(KEY);if(!validSave(old))return true;try{const arr=getLocal(ARCH)||[];arr.unshift({id:Date.now(),state:old});localStorage.setItem(ARCH,JSON.stringify(arr.slice(0,3)));return true;}catch{return false;}}
@@ -217,17 +292,73 @@
     else{content=`<p>Historischer Datenstand: 01.07.2025. ${real.length} reale Vereine, ${Object.keys(E.specs).filter(k=>k!=="demo").length} Spielklassen, ${countries.length} Länder.</p><p class="muted tiny">Vereinslisten: OpenFootball (gemeinfrei). Ratings: Ligastärke, historische Resultate und geschätzte Kaderqualität. Kader sind generiert. Spielpläne, Auf-/Abstieg und Kalenderformate sind vereinfacht; die vollständigen Amateurpyramiden, Play-offs und Pokalregeln fehlen noch.</p><div class="stack">${countries.map(n=>`<div class="between"><b>${safe(n)}</b><span>${real.filter(t=>t.country===n).length} Vereine · ${Object.values(E.specs).filter(s=>s.country===n).length} Ligen</span></div>`).join("")}</div><p class="tiny muted">Vereinsdaten: <a href="https://github.com/openfootball/football.json" target="_blank" rel="noopener">OpenFootball</a>. Wappen: <a href="https://github.com/JoseArroyave/football-logos" target="_blank" rel="noopener">Football Logos Repository</a>, FC Südtirol: <a href="https://www.footylogos.com/logos/fc-suditrol" target="_blank" rel="noopener">FootyLogos</a>. Die Wappen gehören ihren jeweiligen Rechteinhabern. Logo-Versionen können vom historischen Spieljahr abweichen; bei fehlenden Bildern erscheint das Vereinsfarbenschild.</p>`;}
     return heading("Fußballwelt",dateText(state.world.day)+" · Dynamische Simulation")+`<section class="card"><div class="form-grid"><label>Land<select id="world-country">${options(countries,worldCountry)}${state.club<3?'<option value="Altspielstand">Altspielstand</option>':""}</select></label><label>Liga<select id="world-league">${ls.map(x=>`<option value="${x.key}" ${x.key===worldLeague?"selected":""}>${safe(x.name)}</option>`).join("")}</select></label></div><div class="world-tabs">${tabs.map((x,i)=>button(x,"worldtab-"+i,x===worldSection?"selected compact":"compact")).join("")}</div></section><section class="card"><h2>${safe(worldSection==="Rangliste"?"Vereinsweltrangliste":worldSection==="Datenstand"?"Datenqualität":spec.name+" · "+c.year)}</h2>${content}</section>`;
   }
+  function bookedStaffHTML(){
+    return ["trainer","physio"].map(slot=>{
+      const booking=state.staff[slot];
+      if(!booking) return "";
+      const plan=STAFF_TIERS[booking.tier][slot];
+      const effect=slot==="trainer" ? DEVELOPMENT_NAMES[booking.skill]+" · +"+plan.boost+" % FP" : "+"+plan.energy+" Energiepunkte";
+      return `<p class="staff-booked"><b>${staffName(slot,booking)}</b><span>${effect} · ${staffUseLabel(slot,booking.remaining)} übrig</span></p>`;
+    }).join("");
+  }
+
+  function staffView(){
+    const slot=staffFocus==="physio"?"physio":"trainer";
+    const skill=slot==="trainer"?Number(staffFocus):null;
+    const booking=state.staff[slot];
+    const choices=[0,1,6,2,3,4,5].map(i=>`<option value="${i}" ${String(i)===staffFocus?"selected":""}>${DEVELOPMENT_NAMES[i]}</option>`).join("");
+    const offers=STAFF_TIERS.map((tier,index)=>{
+      const plan=tier[slot],reason=staffHiringBlock(slot,tier,skill);
+      const name=staffName(slot,{tier:index,skill});
+      const effect=slot==="trainer" ? "+"+plan.boost+" % FP pro Einheit" : "+"+plan.energy+" Energiepunkte je Behandlung · Form bleibt erhalten";
+      const active=booking?.tier===index && (slot==="physio"||booking.skill===skill);
+      return `<article class="card staff-offer">
+        <div class="between"><div><p class="label">${tier.label}</p><h3>${name}</h3></div><b>${fmtMoney(plan.price)}</b></div>
+        <p>${effect}</p>
+        <p class="tiny muted">${staffUseLabel(slot,STAFF_SESSIONS)} · ab ${fmtMoney(tier.minSalary)} Monatsgehalt</p>
+        ${active?`<p class="notice">${staffUseLabel(slot,booking.remaining)} übrig</p>`
+          :`${reason?`<p class="tiny muted">${reason}</p>`:""}${button("Paket buchen","hire-staff-"+staffFocus+"-"+index,"primary wide",Boolean(reason))}`}
+      </article>`;
+    }).join("");
+    return heading("Personal")+`
+      <section class="card">
+        ${button("Zurück zur Entwicklung","staff-back","compact")}
+        <div class="grid stats">${stat("Guthaben",fmtMoney(state.money))}${stat("Monatsgehalt",hasActiveContract()?fmtMoney(state.salary):"Ohne aktiven Vertrag")}</div>
+        ${bookedStaffHTML()}
+        ${notice?`<p class="notice" role="status">${safe(notice)}</p>`:""}
+        <label class="staff-field" for="staff-focus">Schwerpunkt<select id="staff-focus">${choices}<option value="physio" ${slot==="physio"?"selected":""}>Physio · Regeneration</option></select></label>
+      </section>
+      <div class="staff-offers">${offers}</div>`;
+  }
+
   trainingView=function(){
     const d=ensureDevelopment(state),blocked=!!state.match||state.training||state.energy<15;
+    const {trainer,physio}=state.staff;
     const desc=["Tore und gefährliche Schüsse aufs Tor","Angekommene Pässe und Torvorlagen","Ballannahmen, gute Spielpraxis und Bewegung unter Druck","Erfolgreiche direkte Freistöße und Zuspiele","Verwandelte Elfmeter und gefährliche Versuche","Angekommene Eckbälle und direkte Tore","Erfolgreiche Dribblings, besonders gegen Gegner"];
     const row=i=>{const v=devValue(state,i),cap=devCap(state,i),need=devNeed(v),atCap=v>=cap,points=Math.min(need-1,d.points[i]),pct=atCap?100:Math.floor(points/need*100);
-      return `<article class="dev-attribute"><div class="dev-attribute-head"><div><h3>${DEVELOPMENT_NAMES[i]}</h3><p class="tiny muted">${desc[i]}</p></div><b class="dev-value">${v}</b></div><div class="dev-progress" role="progressbar" aria-label="${DEVELOPMENT_NAMES[i]} Fortschritt" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div><div class="between dev-foot"><span class="tiny muted">${atCap?"Maximum erreicht":points+" / "+need+" FP · nächster Wert "+(v+1)}</span>${button("Trainieren","train-"+i,"compact",blocked||atCap)}</div></article>`;};
+      const coached=trainer?.skill===i;
+      return `<article class="dev-attribute"><div class="dev-attribute-head"><div><h3>${DEVELOPMENT_NAMES[i]}</h3><p class="tiny muted">${desc[i]}</p></div><b class="dev-value">${v}</b></div><div class="dev-progress" role="progressbar" aria-label="${DEVELOPMENT_NAMES[i]} Fortschritt" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div><div class="between dev-foot"><span class="tiny muted">${atCap?"Maximum erreicht":points+" / "+need+" FP · nächster Wert "+(v+1)}</span>${button(coached?"Mit Trainer trainieren":"Trainieren","train-"+i,"compact",blocked||atCap)}</div></article>`;};
     const last=d.last,summary=last?developmentResultHTML(last):"";
-    return heading("Entwicklung","Werde durch deine Leistungen auf dem Platz Schritt für Schritt besser.")+`<section class="hero dev-hero"><div class="label">DEIN SPIELER</div><div class="between"><div><h1>${overall()} <small>GES</small></h1><p>${age()} Jahre · Potenzial ${state.potential}</p></div><div><b>${state.energy}%</b><p>Energie</p></div></div><p>Jede erfolgreiche Aktion sammelt Fähigkeitspunkte (FP). Je stärker du bist, desto länger dauert die nächste Verbesserung.</p></section><section class="card"><h2>Attribute & individuelles Training</h2><p class="muted">${state.match?"Beende zuerst das laufende Spiel.":state.training?"Deine zusätzliche Trainingseinheit ist für diesen Spieltag bereits abgeschlossen.":"Eine zusätzliche Einheit pro Spieltag · 15 % Energie · "+Math.round(24*devAgeFactor(state))+" FP für das gewählte Attribut."}</p><p class="tiny muted">Fortschritt aus Spielen wird nach Abpfiff gutgeschrieben.</p><div class="dev-attributes">${[0,1,6,2].map(row).join("")}</div><h2 class="dev-standard-title">Standards</h2><div class="dev-attributes">${[3,4,5].map(row).join("")}</div></section>${summary}${d.history.length?`<section class="card"><h2>Letzte Fortschritte</h2>${d.history.slice(0,8).map(x=>`<div class="history-line"><div><b>${safe(x.detail||"Spiel")}</b><p class="tiny muted">${x.day?dateText(x.day):""} · ${x.source==="training"?"Training":"Spiel"}</p><p class="tiny">${x.awarded.map((n,i)=>n?DEVELOPMENT_NAMES[i]+" +"+n+" FP":"").filter(Boolean).join(" · ")}</p></div>${x.changes.length?`<b>+${x.changes.length} Attributpunkt${x.changes.length===1?"":"e"}</b>`:""}</div>`).join("")}</section>`:""}<section class="card"><h2>Regeneration</h2><p class="muted">Ein Pausentag gibt dir 35 % Energie und kostet 1 % Form.</p>${button("Pausentag einlegen","rest","wide",state.energy>=100||!!state.match)}</section>`;
+    const recoveryBlocked=state.energy>=100||!!state.match;
+    const basePoints=Math.round(INDIVIDUAL_TRAINING_POINTS*devAgeFactor(state));
+    const trainingNote=state.match?"Beende zuerst das laufende Spiel.":state.training?"Deine zusätzliche Trainingseinheit ist für diesen Spieltag bereits abgeschlossen.":"Eine zusätzliche Einheit pro Spieltag · 15 % Energie · "+basePoints+" FP für das gewählte Attribut.";
+    const recovery=physio?button("Physio nutzen · +"+Math.min(100-state.energy,STAFF_TIERS[physio.tier].physio.energy)+" Energie","staff-recover","primary wide",recoveryBlocked):"";
+    return heading("Entwicklung","Werde durch deine Leistungen auf dem Platz Schritt für Schritt besser.")+
+      `<section class="hero dev-hero"><div class="label">DEIN SPIELER</div><div class="between"><div><h1>${overall()} <small>GES</small></h1><p>${age()} Jahre · Potenzial ${state.potential}</p></div><div><b>${state.energy}%</b><p>Energie</p></div></div><p>Jede erfolgreiche Aktion sammelt Fähigkeitspunkte (FP). Je stärker du bist, desto länger dauert die nächste Verbesserung.</p></section>
+      <section class="card"><div class="between"><h2>Personal</h2><b>${fmtMoney(state.money)} Guthaben</b></div>${bookedStaffHTML()}${button("Trainer und Physios ansehen","open-staff","wide",!!state.match)}</section>
+      <section class="card"><h2>Attribute & individuelles Training</h2><p class="muted">${trainingNote}</p><p class="tiny muted">Fortschritt aus Spielen wird nach Abpfiff gutgeschrieben.</p><div class="dev-attributes">${[0,1,6,2].map(row).join("")}</div><h2 class="dev-standard-title">Standards</h2><div class="dev-attributes">${[3,4,5].map(row).join("")}</div></section>
+      ${summary}${d.history.length?`<section class="card"><h2>Letzte Fortschritte</h2>${d.history.slice(0,8).map(x=>`<div class="history-line"><div><b>${safe(x.detail||"Spiel")}</b><p class="tiny muted">${x.day?dateText(x.day):""} · ${x.source==="training"?"Training":"Spiel"}</p><p class="tiny">${x.awarded.map((n,i)=>n?DEVELOPMENT_NAMES[i]+" +"+n+" FP":"").filter(Boolean).join(" · ")}</p></div>${x.changes.length?`<b>+${x.changes.length} Attributpunkt${x.changes.length===1?"":"e"}</b>`:""}</div>`).join("")}</section>`:""}
+      <section class="card"><h2>Regeneration</h2><p class="muted">Ein Pausentag gibt dir 35 Energiepunkte und kostet 1 Formpunkt.</p>${recovery}${button("Pausentag einlegen","rest","wide",recoveryBlocked)}</section>`;
   };
   const screens=["Tabelle","Vereine","Spielplan","Torschützen","Historie","Rangliste","Datenstand"];
   render=function(){if(screen!=="game"){cancelAnimationFrame(frame);clearTimeout(tickerTimer);mountedCanvas=null;document.body.classList.toggle("in-scene",false);document.body.classList.add("front-screen");nav.innerHTML="";document.querySelector("#season-name").textContent=screen==="creator"?"Spieler-Ersteller":"Fußballkarriere";main.innerHTML=screen==="creator"?creatorView():menuView();if(notice)main.insertAdjacentHTML("beforeend",`<p class="notice" role="status">${safe(notice)}</p>`);if(screen==="creator"){updateCreator(true);creatorPortrait();}return;}
-    document.body.classList.remove("front-screen");if(tab==="world"||tab==="manage")main.innerHTML="";baseRender();if(tab==="world")main.innerHTML=worldView();if(tab==="manage")main.innerHTML=managementView();if((tab==="world"||tab==="manage")&&notice)main.insertAdjacentHTML("beforeend",`<p class="notice">${safe(notice)}</p>`);
+    document.body.classList.remove("front-screen");
+    if(tab==="world"||tab==="manage"||tab==="staff")main.innerHTML="";
+    baseRender();
+    if(tab==="world")main.innerHTML=worldView();
+    if(tab==="manage")main.innerHTML=managementView();
+    if(tab==="staff")main.innerHTML=staffView();
+    if((tab==="world"||tab==="manage")&&notice)main.insertAdjacentHTML("beforeend",`<p class="notice" role="status">${safe(notice)}</p>`);
     document.querySelector("#season-name").textContent=state.world?dateText(state.world.day):"Karriere";
     if(!state.match){nav.insertAdjacentHTML("beforeend",`<button data-tab="world" ${tab==="world"?'aria-current="page"':""}><span aria-hidden="true">◉</span>Fußballwelt</button><button data-tab="manage" ${tab==="manage"?'aria-current="page"':""}><span aria-hidden="true">▤</span>Verein</button>`);}
     if(state.match&&state.match.phase!=="scene"&&!state.match.done)main.insertAdjacentHTML("beforeend",`<div class="stack">${button("Speichern & Hauptmenü","main-menu","wide")}</div>`);
@@ -253,12 +384,50 @@
       if(kind==="time"){const x=state.form>=68?3:-2;state.trust=clamp(state.trust+x,0,100);news(x>0?"Der Trainer wird dir bei guter Form weitere Chancen geben.":"Der Trainer erwartet zunächst bessere Leistungen.");}
       else if(kind==="loan")makeOffer(true,"loan");else if(kind==="transfer")makeOffer(true,"transfer");else if(kind==="renew"){if(state.trust>=45)state.offer={id:state.club,type:"renew",years:2,salary:Math.round(state.salary*1.12),fee:0,reason:"Der Trainer unterstützt die Vertragsverlängerung."};else news("Der Verein möchte deine Entwicklung zunächst abwarten.");}persist();render();return;
     }
-    if(action.startsWith("train-")){const gain=individualDevelopment(state,Number(action.slice(6)));if(gain){notice=gain.changes.length?"Training abgeschlossen: "+DEVELOPMENT_NAMES[gain.changes[0].index]+" +1.":"Training abgeschlossen. Fähigkeitspunkte gesammelt.";persist();render();}return;}
+    if(action==="open-staff"&&!state.match){tab="staff";render();window.scrollTo(0,0);return;}
+    if(action==="staff-back"){tab="training";render();window.scrollTo(0,0);return;}
+    const hire=action.startsWith("hire-staff-") ? /^hire-staff-(physio|[0-6])-([0-2])$/.exec(action) : null;
+    if(hire){
+      const focus=hire[1],slot=focus==="physio"?"physio":"trainer";
+      return hireStaff(slot,Number(hire[2]),slot==="trainer"?Number(focus):null);
+    }
+    if(action.startsWith("train-")){
+      const skill=Number(action.slice(6)),booking=state.staff.trainer;
+      const boost=booking?.skill===skill?STAFF_TIERS[booking.tier].trainer.boost:0;
+      const gain=individualDevelopment(state,skill,boost);
+      if(!gain)return;
+      if(boost)useStaffSession("trainer");
+      notice=gain.changes.length?DEVELOPMENT_NAMES[skill]+" +1.":"Training abgeschlossen.";
+      notice+=" "+gain.awarded[skill]+" FP"+(boost?" mit Personal Trainer.":".");
+      const refund=refundCappedTrainer();
+      if(refund)notice+=" "+fmtMoney(refund)+" für ungenutzte Einheiten zurückerstattet.";
+      persist();render();
+      return;
+    }
+    if(action==="staff-recover"){
+      const booking=state.staff.physio;
+      if(!booking||state.match||state.energy>=100)return;
+      const recovery=Math.min(100-state.energy,STAFF_TIERS[booking.tier].physio.energy);
+      state.energy+=recovery;
+      useStaffSession("physio");
+      notice="Physio-Behandlung abgeschlossen. +"+recovery+" Energiepunkte.";
+      persist();render();
+      return;
+    }
     if(action==="rest"&&!state.match&&state.energy<100){state.energy=Math.min(100,state.energy+35);state.form=Math.max(0,state.form-1);notice="Regeneration abgeschlossen.";persist();render();return;}
     return baseActions(action);
   };
   document.addEventListener("submit",e=>{if(e.target.id!=="create-career")return;e.preventDefault();startNew(e.target);});
   document.addEventListener("change",e=>{const id=e.target.id;if(id==="create-country"){updateCreator(true);}else if(id==="create-league"){updateCreator();}else if(id==="create-club"){creatorPreview();}else if(id==="world-country"){worldCountry=e.target.value;worldLeague="";worldClub=null;render();}else if(id==="world-league"){worldLeague=e.target.value;worldClub=null;render();}});
+  document.addEventListener("change",e=>{
+    if(screen!=="game"||tab!=="staff"||e.target.id!=="staff-focus")return;
+    const focus=e.target.value;
+    if(!/^(physio|[0-6])$/.test(focus))return;
+    staffFocus=focus;
+    notice="";
+    render();
+    document.querySelector("#staff-focus")?.focus({preventScroll:true});
+  });
   document.addEventListener("input",e=>{if(e.target.id==="create-search")updateCreator();if(e.target.id==="world-search"){const q=e.target.value.toLowerCase();document.querySelectorAll(".world-team").forEach(el=>{el.hidden=!el.dataset.name.includes(q);});}});
   let upcomingFixture=()=>null;
   const C=window.StartelfCompetitionEngine?.(E);
@@ -497,7 +666,7 @@
   }
   function updateNav(){
     const primary=[["career","Karriere"],["training","Entwicklung"],["feed","Social Feed"],["world","Fußballwelt"],["more","Mehr"]];
-    const active=["manage","cups","nations","stats","seasonbook"].includes(tab)?"more":tab;
+    const active=["manage","cups","nations","stats","seasonbook"].includes(tab)?"more":tab==="staff"?"training":tab;
     nav.innerHTML=primary.map(([key,label])=>`<button data-tab="${key}" ${active===key?'aria-current="page"':''}><img class="nav-art" src="./icons/nav-${key}.webp" width="96" height="96" alt="" aria-hidden="true" draggable="false" decoding="async"><span class="nav-label">${label}</span></button>`).join("");
   }
   render=function(){
@@ -691,6 +860,8 @@
   const b=ensureSeasonBook();trackLeague();const ctx=matchContext(m),f=m.fixture;
   if(m.tournament&&f){cupRef(m,ctx);const t=state.comp.active[f.competitionId];m.finalStage=!!(f.isFinal||t?.phase==="ko"&&t.pairs?.length===1&&!t.byes?.length);}
   const out=prevFinish(m);recordSeasonMatch(m,ctx);
+  const refund=refundCappedTrainer();
+  if(refund)event(90,"Dein Trainerpaket endet, weil das Attribut sein Maximum erreicht hat.","neutral","normal","Personal",fmtMoney(refund)+" zurückerstattet");
   if(m.tournament&&f){const t=state.comp.active[f.competitionId];if(t?.finished)b.cups[t.id]=cupSnapshot(t);
    if(m.finalStage&&t?.finished&&t.winner){const result=t.matches.find(x=>x.day===f.day&&x.home===f.home&&x.away===f.away&&x.round===f.round);if(result?.winner===t.winner){const won=t.winner===m.ownSide,personal=(b.cupRefs[t.id]||[]).some(x=>x.side===m.ownSide&&x.minutes>0);m.finalResult={id:t.id,key:t.key,name:t.name,winner:t.winner,won,personal:won&&personal};event(90,won?"Der Pokal gehört deiner Mannschaft!":"Das Finale ist entschieden.",won?"home":"away",won?"goal":"normal",won?"FINALE GEWONNEN!":"FINALE BEENDET",t.name);}}
   }
@@ -841,7 +1012,7 @@
  document.addEventListener("change",e=>{if(screen==="game"&&!state.match&&e.target.id==="tourney-edition"&&C.map[e.target.dataset.key]){upcomingPreview=null;editions.set(e.target.dataset.key,e.target.value);render();}});
  return {tournamentPanels,competitionEditionView,bracket,groups,roundsOf,groupFixtures,fixtureStage};
 })();
-  window.STARTELF_RELEASE="2.6.7";
+  window.STARTELF_RELEASE="2.7.0";
   window.STARTELF_UPDATE_CONTEXT=()=>({busy:screen==="creator"||(screen==="game"&&!!state.match&&(!state.match.done||state.match.finalResult?.won&&!state.match.finalCelebrationSeen)),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;

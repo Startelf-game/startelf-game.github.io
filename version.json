@@ -1,10 +1,10 @@
 {
-  "version": "2.6.7",
-  "name": "Aufgeräumtes Mehr-Menü",
+  "version": "2.7.0",
+  "name": "Personal Trainer und Physios",
   "notes": [
-    "Alle sechs Bereiche im Mehr-Menü haben eigene illustrierte Icons.",
-    "Battle Pass und Tagesaufgaben wurden entfernt.",
-    "Die Navigation im Mehr-Menü reicht auf Smartphones bis zum unteren Bildschirmrand.",
-    "Lange Menünamen wie Nationalmannschaften passen in ihre Kacheln."
+    "Drei Trainer pro Attribut mit unterschiedlichen Preisen und Boni auf Fähigkeitspunkte.",
+    "Physio-Pakete geben je nach Stufe bis zu 60 Energiepunkte pro Behandlung.",
+    "Das aktuelle Monatsgehalt und das Guthaben bestimmen, welche Pakete du buchen kannst.",
+    "Das Mehr-Menü enthält sechs illustrierte Kacheln und eine korrigierte mobile Navigation. Battle Pass und Tagesaufgaben wurden entfernt."
   ]
 }
