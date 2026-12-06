@@ -1,9 +1,10 @@
 {
-  "version": "3.1.1",
-  "name": "Übersichtlicher Posteingang und Navigation",
+  "version": "3.2.0",
+  "name": "HD-Schlüsselszenen und gezielte Pässe",
   "notes": [
-    "Mit „Alle gelesen“ räumst du den Eingang auf. Offene Pflichtaktionen bleiben sichtbar.",
-    "Verein, Entwicklung, Fußballwelt und Mehr haben klare Zuständigkeiten und weniger Schaltflächen.",
-    "Alle Menüs verwenden jetzt die Farben und Bedienelemente des Posteingangs."
+    "Schlüsselszenen mit gerenderten Fußballern, Stadionkulissen und dynamischer Beleuchtung.",
+    "Jahreszeit, Austragungsort und Anstoßzeit bestimmen Wetter und Atmosphäre.",
+    "Tippe bei Pass auf einen Mitspieler. Andere eigene Spieler können ihm die Passlinie freigeben.",
+    "Grafikqualität und Lautstärke lassen sich in den Spieleinstellungen ändern."
   ]
 }

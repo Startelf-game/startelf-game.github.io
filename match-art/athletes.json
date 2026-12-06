@@ -1,0 +1,1 @@
+{"size":80,"directions":8,"columns":16,"poses":{"idle":[0,3],"walk":[3,6],"run":[9,8],"dribble":[17,6],"kick":[23,6],"receive":[29,4],"dummy":[33,4],"hop":[37,5],"tackle":[42,5],"stumble":[47,5],"fall":[52,5],"rise":[57,5],"celebrate":[62,6],"disappointed":[68,4],"keeper":[72,3],"save":[75,5],"dive":[80,6]}}

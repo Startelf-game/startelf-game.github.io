@@ -660,6 +660,8 @@
   }
   function lifeTip(m){
     const special=life.startMatch(state,m);
+    ensureMatchEnvironment(m);
+    StartelfMatchAudio.play("whistle");
     if(special.title){
       const comment={
         "Finale":"Die Kurven hissen ihre Fahnen. Nur ein Team nimmt die Trophäe mit.",
@@ -748,16 +750,32 @@
       <strong>${label}</strong>
     </button>`;
   }
+  function settingsLink(){
+    return `<button type="button" class="section-tile" data-action="match-settings"><span class="settings-icon" aria-hidden="true">⚙</span><strong>Spieleinstellungen</strong></button>`;
+  }
+  let frontSettings=false;
+  function presentationSettings(inCareer){
+    const settings=StartelfMatchEnvironment.read();
+    const groups=[["play","Ballkontakte und Pfiffe"],["crowd","Zuschauer und Fangesänge"],["weather","Regen, Wind und Donner"]];
+    return heading("Spieleinstellungen")+`<form class="stack match-settings" id="match-settings-form">
+      <section class="card"><h2>Grafik</h2><label>Grafikqualität
+        <select name="quality">${[["auto","Automatisch"],["low","Niedrig"],["medium","Mittel"],["high","Hoch"],["ultra","Ultra HD"]].map(([value,label])=>`<option value="${value}" ${settings.quality===value?"selected":""}>${label}</option>`).join("")}</select>
+      </label></section>
+      <section class="card"><h2>Lautstärke</h2><div class="form-grid">${groups.map(([key,label])=>`<label>${label} <output for="sound-${key}">${settings[key]} %</output><input id="sound-${key}" name="${key}" type="range" min="0" max="100" step="1" value="${settings[key]}"></label>`).join("")}</div></section>
+      <div class="row"><button type="submit" class="primary">Speichern</button>${button(inCareer?"Zurück zu Mehr":"Zurück zum Hauptmenü","match-settings-close","compact")}</div>
+      <p class="notice" role="status" id="match-settings-status"></p></form>`;
+  }
   function moreView(){
     return heading("Mehr")+lifeUI.groups("more",[
       sectionTile("stats","Stats","open-stats"),
       sectionTile("archive","Saisonarchiv","open-seasonbook"),
+      settingsLink(),
     ])+`<section class="card main-menu-card">${sectionTile("home","Hauptmenü","main-menu")}</section>`;
   }
   function updateNav(){
     const primary=[["career","Karriere"],["training","Entwicklung"],["inbox","Posteingang"],["feed","Social Feed"],["world","Fußballwelt"],["more","Mehr"]];
     const section=tab==="life"?lifeUI.pages[lifePage]?.parent||"more":tab;
-    const active={manage:"career",cups:"world",nations:"world",stats:"more",seasonbook:"more",staff:"training"}[section]||section;
+    const active={manage:"career",cups:"world",nations:"world",stats:"more",seasonbook:"more",settings:"more",staff:"training"}[section]||section;
     const pending=StartelfInbox.count(state);
     nav.innerHTML=primary.map(([key,label])=>`<button data-tab="${key}" ${active===key?'aria-current="page"':''} ${key==="inbox"&&pending?`aria-label="Posteingang · ${pending} neue oder offene Nachrichten"`:""}><img class="nav-art" src="./icons/nav-${key}.webp" width="96" height="96" alt="" aria-hidden="true" draggable="false" decoding="async">${key==="inbox"&&pending?`<span class="inbox-nav-count" aria-hidden="true">${pending>99?"99+":pending}</span>`:""}<span class="nav-label">${label}</span></button>`).join("");
   }
@@ -1137,7 +1155,7 @@
   }
   const lifeRender=render;
   render=function(){
-    if(screen==="game"&&!state.match&&tab!=="inbox"&&state.life.retired&&!["hall","farewell","awards"].includes(tab==="life"?lifePage:"")){lifePage="farewell";tab="life";}
+    if(screen==="game"&&!state.match&&tab!=="inbox"&&tab!=="settings"&&state.life.retired&&!["hall","farewell","awards"].includes(tab==="life"?lifePage:"")){lifePage="farewell";tab="life";}
     lifeRender();
     if(screen==="menu"){
       if(menuHall)main.innerHTML=lifeUI.view(null,"hall",{history:readHall()});
@@ -1587,6 +1605,15 @@
   }
   const actionsBeforeInbox=actions,renderBeforeInbox=render;
   actions=function(action){
+    if(!inboxDepth&&((screen==="game"&&!state.match)||screen==="menu")){
+      if(action==="match-settings"||action==="match-settings-close"){
+        const show=action==="match-settings";
+        if(screen==="game")tab=show?"settings":"more";
+        else frontSettings=show;
+        render();window.scrollTo(0,0);return;
+      }
+      if(action==="main-menu")frontSettings=false;
+    }
     if(inboxDepth||screen!=="game"||state.match&&action!=="leave")return actionsBeforeInbox(action);
     if(action.startsWith("inbox-")){
       const a=action.slice(6),m=inboxItem();
@@ -1675,6 +1702,19 @@
     }
     if(screen==="game"&&!state.match&&inboxSync())persist();
     renderBeforeInbox();
+    if(screen==="menu"){
+      if(frontSettings)main.innerHTML=presentationSettings(false);
+      else if(!menuHall)main.insertAdjacentHTML("beforeend",`<section class="card life-links section-links">${settingsLink()}</section>`);
+    }
+    if(screen==="game"&&!state.match&&tab==="settings")main.innerHTML=presentationSettings(true);
+    const match=screen==="game"&&state.match&&!state.match.done?state.match:null;
+    if(match){
+      const weather=matchConditions(match);
+      StartelfMatchAudio.ambience({...weather,attendance:match.environment.occupancy});
+    }else{
+      stopPitch?.();
+      StartelfMatchAudio.ambience(null);
+    }
     const inInbox=screen==="game"&&!state.match&&tab==="inbox";
     document.body.classList.toggle("inbox-screen",inInbox);
     if(inInbox)main.innerHTML=inboxUI.listing(state,inboxControls);
@@ -1683,6 +1723,18 @@
     }
     drawInboxDialog();
   };
+  document.addEventListener("input",e=>{
+    if(e.target.type==="range"&&e.target.form?.id==="match-settings-form"){
+      e.target.form.querySelector('output[for="'+e.target.id+'"]').textContent=e.target.value+" %";
+    }
+  });
+  document.addEventListener("submit",e=>{
+    if(e.target.id!=="match-settings-form")return;
+    e.preventDefault();
+    const saved=StartelfMatchEnvironment.save(Object.fromEntries(new FormData(e.target)));
+    StartelfMatchAudio.volume();
+    document.querySelector("#match-settings-status").textContent=saved?"Einstellungen gespeichert.":"Einstellungen konnten nicht gespeichert werden.";
+  });
   nav.addEventListener("click",e=>{
     if(e.target.closest('[data-tab="inbox"]')){
       Object.assign(inboxControls,{filter:"inbox",category:"",query:"",limit:30});
@@ -1694,7 +1746,7 @@
     document.querySelector("#inbox-messages").innerHTML=inboxUI.rows(I.list(state,inboxControls),state.world.day,inboxControls.limit);
   });
   inboxDialog.addEventListener("cancel",e=>{e.preventDefault();shutInbox();});
-  window.STARTELF_RELEASE="3.1.1";
+  window.STARTELF_RELEASE="3.2.0";
   window.STARTELF_UPDATE_CONTEXT=()=>({busy:inboxDialog.open||screen==="creator"||(screen==="game"&&!!state.match&&(!state.match.done||state.match.finalResult?.won&&!state.match.finalCelebrationSeen)),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=async()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;

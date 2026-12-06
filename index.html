@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="de" data-startelf-build="3.1.1">
+<html lang="de" data-startelf-build="3.2.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1723">
-<link rel="stylesheet" href="./career-life.css?v=3.1.1">
-<link rel="stylesheet" href="./career-inbox.css?v=3.1.1">
+<link rel="stylesheet" href="./career-life.css?v=3.2.0">
+<link rel="stylesheet" href="./career-inbox.css?v=3.2.0">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/startelf-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -73,7 +73,7 @@ body.club-theme:not(.in-scene){background-attachment:fixed}
 .mini-table{border-collapse:collapse;width:100%;font-size:.76rem;table-layout:auto}.mini-table th,.mini-table td{text-align:right;border-bottom:1px solid #ffffff12;padding:9px 3px}.mini-table th{color:#bac4c9;font-size:.68rem;text-transform:uppercase}.mini-table th:nth-child(2),.mini-table td:nth-child(2){text-align:left;width:75%}.mini-table .my-club{background:var(--club-button);color:var(--club-button-ink)}.mini-table td:first-child{padding-left:6px}.mini-table td:last-child{padding-right:7px}.mini-club{display:flex;align-items:center;gap:6px;line-height:1.2;overflow-wrap:anywhere}.mini-crest{width:20px;height:24px;border-width:1px;font-size:.48rem}.mini-fixture{padding:11px 0;border-bottom:1px solid #ffffff18}.mini-fixture:last-child{border-bottom:0}.mini-fixture .label{color:var(--club-accent);font-size:.65rem;letter-spacing:.02em}.mini-fixture>div{display:flex;gap:7px;align-items:center;margin-top:7px;font-size:.82rem;font-weight:700}.more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .more-art{display:block;height:auto;max-width:100%;object-fit:contain;pointer-events:none}
 /* Keep gameplay controls and turf independent of the menu palette. */
-body.in-scene{background:#175b12!important}body.in-scene .top,body.in-scene #nav{display:none!important}.in-scene .scene-actions button.selected{background:#d7f77c;color:#182416;border-color:#d7f77c}.in-scene .scene-actions button:not(.selected){background:#303e36;color:#fff;border-color:#46594d}
+body.in-scene{background:#175b12!important}body.in-scene .top,body.in-scene #nav{display:none!important}
 @media(min-width:650px){.hub-shell .shell{padding:0 16px}.hub-section-head{margin:-15px -15px 12px}.hub-main .career-hero{padding:24px 20px}.hub-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.hub-main{display:grid;gap:12px;grid-column:1;grid-row:1 / span 2}.hub-main>*{order:initial!important}.hub-feed{grid-column:2;grid-row:1;order:initial}.hub-table{grid-column:2;grid-row:2;order:initial}.hub-main .stat .label{font-size:.65rem}}
 @media(min-width:1024px){.hub-shell .shell{max-width:1540px;width:calc(100% - 205px);margin:0 15px 0 auto;padding:0 0 0 8px}.hub-shell .top{min-height:82px;margin-top:12px;border-radius:13px}.hub-shell main{padding-bottom:30px}.hub-shell #nav{position:fixed;top:15px;left:12px;bottom:auto;right:auto;width:180px;display:grid;gap:4px;border:1px solid #50575b;border-top:4px solid var(--club-primary);border-radius:12px;padding:10px 7px;box-shadow:0 6px 20px #0005}.hub-shell #nav:before{content:"STARTELF";font-weight:950;font-style:italic;letter-spacing:-.06em;font-size:1.4rem;color:var(--club-accent);padding:10px 8px 13px}.hub-shell #nav button{display:flex;align-items:center;gap:12px;text-align:left;justify-content:flex-start;max-width:none;min-height:47px;font-size:.86rem;padding:8px 10px}.hub-shell #nav button span{margin:0;flex:none;width:19px;text-align:center}.hub-profile strong{font-size:1rem}.hub-profile small{font-size:.78rem}}
 @media(min-width:1320px){.hub-grid{grid-template-columns:minmax(0,1.03fr) minmax(0,1.15fr) minmax(0,.84fr);gap:13px}.hub-main{grid-column:1;grid-row:1}.hub-feed{grid-column:2;grid-row:1}.hub-table{grid-column:3;grid-row:1}.story-art{height:145px}}
@@ -163,7 +163,8 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   background-size:5px 5px;background-repeat:no-repeat;
 }
 </style>
-<link rel="stylesheet" href="./career-shell.css?v=3.1.1">
+<link rel="stylesheet" href="./career-shell.css?v=3.2.0">
+<link rel="stylesheet" href="./match-hd.css?v=3.2.0">
 </head>
 <body>
 <div class="shell">
@@ -183,13 +184,17 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   <button type="button" id="update-later" class="wide">Später</button>
  </section>
 </div>
-<script src="world-data.js?v=3.1.1"></script>
-<script src="world-data-extra.js?v=3.1.1"></script>
-<script src="rating-data.js?v=3.1.1"></script>
-<script src="career-people.js?v=3.1.1"></script>
-<script src="world-engine.js?v=3.1.1"></script>
-<script src="competitions.js?v=3.1.1"></script>
-<script src="career-storage.js?v=3.1.1"></script>
+<script src="world-data.js?v=3.2.0"></script>
+<script src="world-data-extra.js?v=3.2.0"></script>
+<script src="rating-data.js?v=3.2.0"></script>
+<script src="career-people.js?v=3.2.0"></script>
+<script src="world-engine.js?v=3.2.0"></script>
+<script src="competitions.js?v=3.2.0"></script>
+<script src="career-storage.js?v=3.2.0"></script>
+<script src="match-environment.js?v=3.2.0"></script>
+<script src="match-pass.js?v=3.2.0"></script>
+<script src="match-audio.js?v=3.2.0"></script>
+<script src="match-render.js?v=3.2.0"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -209,7 +214,21 @@ function rivalOf(id,week){const t=clubOf(id);const pool=id<3?teams.slice(38):tea
 const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const contrast=h=>{const [r,g,b]=hexRGB(h).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.179?'#141c18':'#ffffff';};
 const colorDist=(a,b)=>Math.hypot(...hexRGB(a).map((v,i)=>v-hexRGB(b)[i]));
-function kitsFor(a,b){let other={...b};if(colorDist(a.primary,b.primary)<120){other={...b,primary:colorDist(a.primary,b.secondary)>130?b.secondary:contrast(a.primary),secondary:b.primary,pattern:null};}return [a,other];}
+function kitsFor(a,b,ownAtHome){
+ const kits=team=>[
+  {...team,shorts:team.secondary,socks:team.primary},
+  {...team,primary:team.awayPrimary||team.secondary,secondary:team.primary,shorts:team.primary,socks:team.secondary,pattern:null},
+  {...team,primary:team.thirdPrimary||contrast(team.primary),secondary:team.secondary,
+   shorts:contrast(contrast(team.primary)),socks:team.thirdPrimary||contrast(team.primary),pattern:null},
+ ];
+ const home=kits(ownAtHome?a:b)[0],away=kits(ownAtHome?b:a);
+ const awayKit=[away[1],away[0],away[2]].find(k=>colorDist(home.primary,k.primary)>128)
+   ||{...away[2],primary:contrast(home.primary),socks:contrast(home.primary),shorts:home.primary};
+ const goalkeeper=["#efc640","#67e8ba","#d178fa","#ed864a"].sort((x,y)=>
+  Math.min(colorDist(home.primary,y),colorDist(awayKit.primary,y))-Math.min(colorDist(home.primary,x),colorDist(awayKit.primary,x)))[0];
+ const keeper={primary:goalkeeper,secondary:"#eff3ee",shorts:"#222724",socks:goalkeeper};
+ return ownAtHome?[home,awayKit,keeper]:[awayKit,home,keeper];
+}
 const initials=t=>t.name.split(/\s+/).filter(x=>x.length>1).map(x=>x[0]).slice(0,3).join('');
 const positions = ['Stürmer','Spielmacher','Sechser'];
 const initial = {
@@ -264,6 +283,7 @@ function button(label,action,style='',disabled=false) {
 }
 const heading = (title,details='') => `<h1 class="h1">${title}</h1>${details?`<p class="muted">${details}</p>`:''}`;
 function render() {
+  stopPitch?.();
   cancelAnimationFrame(frame); clearTimeout(tickerTimer); mountedCanvas=null;
   document.body.classList.toggle('in-scene',tab==='career'&&state.match?.phase==='scene');
   document.querySelector('#season-name').textContent = 'Karriere · Saison '+(2024+state.year)+'/'+String(2025+state.year).slice(-2);
@@ -357,7 +377,9 @@ function emblem(t){return `${logoBadge(t,"club-emblem",true)}<div class="club-na
 function matchView(){
  const m=state.match,home=teamFor(m,'home'),away=teamFor(m,'away');
  if(m.phase==='scene')return sceneView(m,home,away);
- const headline=`<section class="card ticker-board"><div>${emblem(home)}</div><div><div class="match-clock">${safe(m.competition||home.league)} · ${matchMinute(m)}′</div><div class="score-big">${matchScore(m)}</div><div class="scene-rating">Note ${m.rating.toFixed(1)}</div></div><div>${emblem(away)}</div></section>`;
+ const weather=matchConditions(m),env=m.environment;
+ const hour=Math.floor(env.kickoff),minutes=Math.round((env.kickoff-hour)*60);
+ const headline=`<section class="card ticker-board"><div>${emblem(home)}</div><div><div class="match-clock">${safe(m.competition||home.league)} · ${matchMinute(m)}′</div><div class="score-big">${matchScore(m)}</div><div class="scene-rating">Note ${m.rating.toFixed(1)}</div><p class="ticker-weather">${safe(weather.label)} · ${env.temp} °C<br>${String(hour).padStart(2,"0")}:${String(minutes).padStart(2,"0")} Uhr · ${safe(env.venue)}</p></div><div>${emblem(away)}</div></section>`;
  const logs=m.events.map(e=>tickerEventHTML(e,m)).join('');
  if(m.done)return heading('Abpfiff')+headline+`<section class="card"><h2>Deine Matchbilanz</h2><p>${m.goals} Tore · ${m.assists} Vorlagen · ${m.chances} kreierte Chancen · ${m.passes} Pässe${m.statsPartial?'':' ('+(m.completedPasses||0)+' angekommen)'} · ${m.offsides||0} Abseits</p><p class="muted">Bewertung ${safe(state.last.rating)}</p>${button('Weiter','leave','primary wide')}</section>${m.developmentResult?developmentResultHTML(m.developmentResult):''}<section class="card"><h2>Liveticker</h2><div class="ticker-list">${logs}</div></section>`;
  return heading(m.finalStage?'FINALE · Liveticker':'Liveticker',(m.competition?m.competition+' · ':'')+'Spieltag '+(m.week+1))+headline+`<section class="card"><div class="between"><div class="label">${m.minute<45?'1. Halbzeit':m.minute===45?'Halbzeit':'2. Halbzeit'}</div><span class="tiny muted">${m.minute} / 90 Min.</span></div><div class="ticker-progress"><i style="width:${m.minute/90*100}%"></i></div><div class="speeds">${[1,2,3].map((n,i)=>button(['1× Normal','2× Schnell','3× Sehr schnell'][i],'speed-'+n,tickerSpeed===n?'selected':'')).join('')}</div>${m.phase==='preview'?button('Schlüsselszene spielen','continue-ticker','primary wide'):''}<div class="ticker-list">${logs}</div></section>`;
@@ -368,17 +390,18 @@ function tick(force=false){
  const old=m.minute;let nextMinute=Math.min(90,old+2);let sceneMinute=m.sceneMinutes[m.index];const reached=Math.min(nextMinute,sceneMinute??nextMinute);const subIn=m.fixture?m.subIn:(!m.starter?52:null);if(subIn!==null&&subIn!==undefined&&old<subIn&&reached>=subIn)event(subIn,'Der Trainer bringt dich ins Spiel.','home','normal','Einwechslung');if(m.subOut&&old<m.subOut&&reached>=m.subOut)event(m.subOut,'Der Trainer nimmt dich vom Feld.','home','normal','Auswechslung');
  if(sceneMinute!==undefined&&sceneMinute<=nextMinute){m.minute=sceneMinute;m.phase='preview';const k=m.scenes[m.index];const titles={open:'DEINE CHANCE!',free:'FREISTOSS – DU TRITTST AN!',penalty:'ELFMETER – DEINE CHANCE!',corner:'ECKBALL – DU BIST DER SCHÜTZE!'};event(m.minute,k==='open'?'Du erhältst den Ball. Entscheide selbst, wie du den Angriff aufbaust.':'Der Trainer hat dich als Standardschützen ausgewählt.','home','chance',titles[k],'Liveticker pausiert · Schlüsselszene');saveMatchProgress();render();return;}
  m.minute=nextMinute;
- if(old<45&&m.minute>=45)event(45,'Die Mannschaften gehen in die Kabine.','neutral','normal','Halbzeit');
+ if(old<45&&m.minute>=45){StartelfMatchAudio.play('whistle');event(45,'Die Mannschaften gehen in die Kabine.','neutral','normal','Halbzeit');}
  
  const r=rnd(m.seed+m.minute*1097),a=teamFor(m,'home'),b=teamFor(m,'away');
  if(m.mode==='league'&&m.minute!==90&&r()<.32){
   const side=r()<(0.5+(a.rating-b.rating)/220)?'home':'away',t=teamFor(m,side),x=r();
-  if(x<.11){m[side]++;event(m.minute,`${t.name} nutzt die Chance nach einem schnellen Angriff.`,side,'goal','TOR!',`Torschütze: ${simName(m,side,m.minute)}`);}
+  if(x<.11){m[side]++;StartelfMatchAudio.play('goal');event(m.minute,`${t.name} nutzt die Chance nach einem schnellen Angriff.`,side,'goal','TOR!',`Torschütze: ${simName(m,side,m.minute)}`);}
   else{const pool=['erhöht den Druck und kommt über die Außenbahn.','kombiniert sich gefährlich bis vor den Strafraum.','spielt einen schnellen Konter.','gewinnt den Ball im Mittelfeld.','kommt zu einer Torchance, der Abschluss geht knapp vorbei.','bekommt einen Eckball zugesprochen.','wird nach einem Foul mit Gelb verwarnt.','wechselt einen Spieler aus.','versucht es mit einem Schuss aus der Distanz.'];event(m.minute,t.name+' '+pool[Math.floor(r()*pool.length)],side);}
  }
  if(m.minute>=90){
   m.phase='done';
   m.done=true;
+  StartelfMatchAudio.play('whistle');
   event(90,'Die Partie ist beendet.','neutral','normal','Schlusspfiff');
   const development=settleMatchDevelopment(state,m);
   finishLeague(m);
@@ -392,14 +415,58 @@ function tick(force=false){
 }
 function simName(m,side,n){const names=['M. Berger','L. Weber','A. Silva','J. Santos','D. Costa','T. Keller','R. Fischer','N. Martin','E. Rossi','M. Demir','F. Braun'];return names[(m.seed+(side==='home'?0:7)+n)%names.length];}
 function next(){const m=state.match;if(!m||m.phase!=='preview')return;m.phase='scene';activeScene=null;save();render();}
-function sceneView(m,a,b){const k=m.scenes[m.index];return `<section class="match-stage"><div class="pitch-wrap"><canvas id="pitch" width="420" height="630" aria-label="Fußballfeld. Beginne die Ziehbewegung an einer beliebigen freien Stelle. Für Schüsse und Pässe entgegen der Zielrichtung, für Dribblings in Laufrichtung." tabindex="0"></canvas>${m.life?.title?`<div class="match-tifo" aria-hidden="true" style="--home:${a.primary};--away:${b.primary}"><i></i><i></i><i></i><i></i><i></i><i></i></div>`:""}<div class="field-score"><b style="--team:${a.primary};--ink:${contrast(a.primary)}">${logoBadge(a,"field-crest",true)}<span class="field-team-name">${safe(a.name.toUpperCase())}</span>${m.home}</b><b style="--team:${b.primary};--ink:${contrast(b.primary)}">${logoBadge(b,"field-crest",true)}<span class="field-team-name">${safe(b.name.toUpperCase())}</span>${m.away}</b></div><div class="field-info"><strong>${m.minute}′ · ${m.rating.toFixed(1)}</strong>${k==='free'?'Freistoß':k==='penalty'?'Elfmeter':k==='corner'?'Eckball':'Schlüsselszene'}</div><div class="strike-overlay" id="strike-overlay"><div class="strike-panel"><h2>Balltreffpunkt</h2><p>${k==='corner'?'Tippe unten auf den Ball für eine hohe Flanke, mittig für einen flachen Pass. Seitlich entsteht Effet.':'Tippe auf den Ball. Mitte = flach, unten = hoch, seitlich = Effet.'}</p><svg id="strike-ball" viewBox="0 0 220 220" role="button" aria-label="Treffpunkt am Fußball wählen" tabindex="0"><defs>
-<clipPath id="strikeSphere"><circle cx="110" cy="110" r="97"/></clipPath>
-<radialGradient id="strikeWhiteLeather" gradientUnits="userSpaceOnUse" cx="73" cy="54" r="157" fx="60" fy="44"><stop stop-color="#fff"/><stop offset=".47" stop-color="#f0f3f5"/><stop offset=".78" stop-color="#bdc7d0"/><stop offset="1" stop-color="#74818f"/></radialGradient>
-<radialGradient id="strikeDarkLeather" gradientUnits="userSpaceOnUse" cx="67" cy="46" r="168"><stop stop-color="#54677d"/><stop offset=".36" stop-color="#26384c"/><stop offset=".73" stop-color="#101c29"/><stop offset="1" stop-color="#080f18"/></radialGradient>
-<radialGradient id="strikeSphereShade" gradientUnits="userSpaceOnUse" cx="85" cy="72" r="135"><stop offset=".45" stop-color="#101b2a" stop-opacity="0"/><stop offset=".8" stop-color="#101b2a" stop-opacity=".08"/><stop offset="1" stop-color="#080f1c" stop-opacity=".55"/></radialGradient>
-<radialGradient id="strikeGloss" gradientUnits="userSpaceOnUse" cx="65" cy="45" r="95"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".6" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<pattern id="strikeLeatherGrain" width="4.3" height="4.3" patternUnits="userSpaceOnUse"><circle cx=".8" cy="1.1" r=".3" fill="#192a3a" opacity=".17"/><circle cx="3" cy="3.3" r=".28" fill="#fff" opacity=".28"/></pattern>
-</defs><circle cx="110" cy="110" r="97" fill="url(#strikeWhiteLeather)"/><g clip-path="url(#strikeSphere)"><path d="M112.37 140.94 L114.26 140.58 L116.16 140.2 L118.07 139.8 L119.99 139.39 L121.92 138.97 L123.84 138.53 L125.77 138.08 L127.7 137.61 L129.62 137.14 L131.54 136.65 L133.44 136.15 L135.34 135.64 L137.22 135.12 L139.08 134.59 L140.93 134.05 L142.76 133.5 L144.56 132.95 L146.34 132.39 L148.09 131.83 L149.82 131.26 L150.1 129.38 L150.36 127.48 L150.61 125.56 L150.85 123.62 L151.07 121.67 L151.27 119.71 L151.46 117.73 L151.63 115.75 L151.78 113.76 L151.92 111.76 L152.03 109.77 L152.13 107.78 L152.22 105.79 L152.28 103.81 L152.33 101.84 L152.35 99.88 L152.36 97.93 L152.36 96 L152.33 94.09 L152.29 92.2 L150.66 91.4 L148.99 90.61 L147.3 89.82 L145.58 89.03 L143.84 88.25 L142.07 87.47 L140.29 86.7 L138.49 85.94 L136.68 85.18 L134.85 84.44 L133.01 83.71 L131.16 82.99 L129.31 82.28 L127.46 81.58 L125.6 80.9 L123.74 80.24 L121.89 79.59 L120.05 78.95 L118.21 78.34 L116.38 77.74 L115.17 79.12 L113.94 80.53 L112.71 81.96 L111.47 83.41 L110.22 84.88 L108.96 86.37 L107.7 87.87 L106.44 89.38 L105.18 90.91 L103.92 92.44 L102.66 93.98 L101.41 95.53 L100.16 97.08 L98.92 98.63 L97.69 100.18 L96.47 101.73 L95.26 103.28 L94.06 104.81 L92.88 106.34 L91.71 107.87 L92.68 109.52 L93.66 111.18 L94.65 112.86 L95.65 114.54 L96.67 116.23 L97.7 117.93 L98.73 119.62 L99.77 121.32 L100.82 123.02 L101.87 124.71 L102.93 126.39 L103.99 128.07 L105.05 129.74 L106.11 131.39 L107.16 133.03 L108.22 134.65 L109.27 136.26 L110.31 137.84 L111.35 139.4 L112.37 140.94 Z" fill="url(#strikeDarkLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M171.39 184.78 L172.86 183.56 L174.33 182.3 L175.77 181 L177.2 179.67 L178.61 178.3 L180 176.9 L181.36 175.46 L182.69 173.99 L184 172.5 L185.27 170.97 L186.51 169.42 L187.72 167.85 L188.9 166.25 L190.04 164.63 L191.14 163 L192.2 161.35 L193.23 159.69 L194.21 158.02 L195.16 156.34 L196.06 154.65 L196.41 153.83 L196.73 152.98 L197.01 152.1 L197.26 151.21 L197.48 150.29 L197.66 149.35 L197.8 148.39 L197.91 147.42 L197.98 146.42 L198.01 145.41 L198 144.39 L197.96 143.35 L197.88 142.3 L197.77 141.23 L197.62 140.16 L197.43 139.08 L197.21 138 L196.95 136.91 L196.66 135.81 L196.34 134.71 L195.44 135.7 L194.51 136.69 L193.54 137.67 L192.52 138.65 L191.47 139.62 L190.37 140.58 L189.25 141.53 L188.08 142.48 L186.88 143.41 L185.64 144.32 L184.38 145.22 L183.08 146.11 L181.75 146.98 L180.4 147.83 L179.03 148.66 L177.63 149.47 L176.2 150.27 L174.76 151.04 L173.31 151.79 L171.84 152.52 L171.3 154.24 L170.74 155.95 L170.15 157.66 L169.53 159.35 L168.89 161.04 L168.22 162.71 L167.52 164.36 L166.79 166 L166.04 167.62 L165.26 169.21 L164.47 170.77 L163.64 172.31 L162.8 173.82 L161.94 175.3 L161.06 176.75 L160.16 178.17 L159.24 179.55 L158.32 180.89 L157.37 182.19 L156.42 183.46 L157.35 183.81 L158.27 184.14 L159.18 184.44 L160.07 184.7 L160.94 184.94 L161.8 185.15 L162.64 185.33 L163.46 185.48 L164.26 185.59 L165.03 185.68 L165.79 185.73 L166.51 185.75 L167.22 185.74 L167.9 185.69 L168.55 185.61 L169.17 185.51 L169.77 185.37 L170.33 185.2 L170.87 185.01 L171.39 184.78 Z" fill="url(#strikeDarkLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M198.82 95.65 L199.27 94.63 L199.7 93.62 L200.09 92.6 L200.44 91.58 L200.76 90.57 L201.05 89.56 L201.29 88.56 L201.5 87.56 L201.67 86.57 L201.8 85.59 L201.9 84.61 L201.95 83.66 L201.96 82.71 L201.94 81.78 L201.88 80.86 L201.78 79.96 L201.64 79.07 L201.47 78.2 L201.26 77.36 L201.01 76.53 L200.33 74.74 L199.61 72.95 L198.84 71.16 L198.04 69.38 L197.19 67.6 L196.3 65.84 L195.38 64.09 L194.42 62.35 L193.41 60.64 L192.38 58.94 L191.31 57.26 L190.2 55.61 L189.06 53.98 L187.89 52.38 L186.7 50.81 L185.47 49.27 L184.23 47.76 L182.95 46.29 L181.66 44.85 L180.35 43.45 L179.87 43.12 L179.36 42.82 L178.82 42.55 L178.25 42.3 L177.65 42.07 L177.02 41.88 L176.35 41.71 L175.66 41.57 L174.94 41.46 L174.19 41.38 L173.41 41.32 L172.61 41.3 L171.78 41.31 L170.92 41.34 L170.05 41.4 L169.15 41.49 L168.24 41.61 L167.3 41.76 L166.35 41.93 L165.38 42.13 L166.17 43.48 L166.94 44.88 L167.7 46.3 L168.43 47.76 L169.14 49.26 L169.84 50.79 L170.51 52.34 L171.15 53.93 L171.77 55.54 L172.37 57.17 L172.94 58.83 L173.48 60.51 L174 62.2 L174.48 63.92 L174.94 65.64 L175.37 67.38 L175.77 69.12 L176.14 70.88 L176.48 72.63 L176.79 74.39 L178.16 75.32 L179.51 76.27 L180.84 77.24 L182.14 78.23 L183.43 79.23 L184.69 80.26 L185.92 81.29 L187.12 82.35 L188.3 83.42 L189.44 84.5 L190.55 85.59 L191.62 86.69 L192.65 87.79 L193.65 88.91 L194.61 90.03 L195.53 91.15 L196.41 92.28 L197.26 93.4 L198.06 94.53 L198.82 95.65 Z" fill="url(#strikeDarkLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M21.74 84.47 L21.27 86.33 L20.84 88.22 L20.43 90.12 L20.07 92.05 L19.73 93.99 L19.44 95.95 L19.18 97.92 L18.95 99.9 L18.77 101.88 L18.62 103.88 L18.52 105.87 L18.45 107.87 L18.42 109.86 L18.43 111.85 L18.47 113.83 L18.56 115.8 L18.68 117.76 L18.84 119.7 L19.03 121.63 L19.26 123.53 L19.96 124.25 L20.7 124.96 L21.48 125.67 L22.3 126.38 L23.16 127.08 L24.06 127.78 L25 128.48 L25.98 129.17 L27 129.85 L28.05 130.53 L29.14 131.19 L30.25 131.85 L31.41 132.5 L32.59 133.13 L33.8 133.75 L35.03 134.37 L36.3 134.96 L37.58 135.55 L38.88 136.12 L40.21 136.67 L40.71 135.22 L41.24 133.75 L41.81 132.26 L42.4 130.76 L43.03 129.23 L43.69 127.7 L44.38 126.15 L45.09 124.58 L45.84 123.01 L46.61 121.44 L47.41 119.86 L48.24 118.27 L49.09 116.69 L49.96 115.1 L50.86 113.52 L51.78 111.94 L52.72 110.38 L53.67 108.82 L54.64 107.27 L55.63 105.73 L54.84 104.09 L54.07 102.45 L53.32 100.79 L52.59 99.14 L51.88 97.47 L51.19 95.81 L50.52 94.14 L49.87 92.48 L49.25 90.82 L48.66 89.17 L48.09 87.53 L47.55 85.9 L47.03 84.28 L46.54 82.67 L46.08 81.09 L45.65 79.52 L45.25 77.97 L44.88 76.45 L44.53 74.94 L44.21 73.47 L42.83 73.88 L41.46 74.31 L40.11 74.75 L38.79 75.21 L37.48 75.69 L36.2 76.19 L34.95 76.7 L33.72 77.22 L32.52 77.76 L31.36 78.32 L30.23 78.89 L29.13 79.47 L28.07 80.06 L27.05 80.66 L26.07 81.28 L25.12 81.9 L24.22 82.53 L23.35 83.17 L22.53 83.82 L21.74 84.47 Z" fill="url(#strikeDarkLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M108.53 14.53 L106.64 14.65 L104.75 14.8 L102.84 14.99 L100.92 15.22 L99 15.5 L97.07 15.81 L95.15 16.17 L93.22 16.56 L91.3 17 L89.38 17.47 L87.48 17.98 L85.58 18.54 L83.7 19.13 L81.83 19.75 L79.98 20.42 L78.16 21.11 L76.35 21.84 L74.57 22.6 L72.81 23.4 L71.09 24.22 L70.82 24.84 L70.58 25.51 L70.34 26.21 L70.12 26.95 L69.92 27.73 L69.73 28.55 L69.56 29.4 L69.4 30.29 L69.27 31.22 L69.15 32.18 L69.04 33.17 L68.96 34.19 L68.89 35.25 L68.84 36.33 L68.8 37.44 L68.79 38.58 L68.79 39.74 L68.8 40.92 L68.84 42.12 L68.89 43.34 L70.54 43.19 L72.22 43.06 L73.92 42.96 L75.65 42.89 L77.41 42.84 L79.18 42.82 L80.97 42.83 L82.78 42.87 L84.61 42.93 L86.44 43.03 L88.29 43.15 L90.15 43.3 L92 43.48 L93.87 43.69 L95.73 43.92 L97.59 44.18 L99.45 44.47 L101.3 44.78 L103.14 45.12 L104.97 45.47 L106.18 44.33 L107.4 43.2 L108.63 42.09 L109.87 41.01 L111.11 39.95 L112.36 38.91 L113.61 37.89 L114.87 36.91 L116.12 35.95 L117.37 35.03 L118.62 34.14 L119.87 33.28 L121.1 32.45 L122.33 31.66 L123.55 30.9 L124.76 30.18 L125.96 29.5 L127.15 28.85 L128.32 28.24 L129.47 27.67 L128.5 26.69 L127.51 25.74 L126.5 24.81 L125.49 23.91 L124.46 23.05 L123.42 22.21 L122.37 21.41 L121.32 20.65 L120.26 19.92 L119.19 19.23 L118.12 18.58 L117.04 17.97 L115.97 17.4 L114.9 16.87 L113.82 16.38 L112.75 15.92 L111.69 15.52 L110.63 15.15 L109.57 14.82 L108.53 14.53 Z" fill="url(#strikeDarkLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M60.59 189.69 L62.2 190.73 L63.84 191.74 L65.51 192.72 L67.21 193.68 L68.94 194.61 L70.69 195.5 L72.46 196.37 L74.25 197.2 L76.06 197.99 L77.89 198.75 L79.73 199.47 L81.58 200.15 L83.44 200.79 L85.3 201.39 L87.17 201.95 L89.04 202.47 L90.92 202.95 L92.78 203.39 L94.65 203.79 L96.5 204.15 L97.58 203.96 L98.67 203.74 L99.77 203.47 L100.88 203.17 L102 202.83 L103.13 202.44 L104.26 202.02 L105.4 201.56 L106.54 201.05 L107.69 200.51 L108.84 199.93 L109.99 199.31 L111.13 198.65 L112.27 197.96 L113.41 197.24 L114.54 196.48 L115.66 195.69 L116.78 194.87 L117.88 194.02 L118.97 193.15 L117.9 192.4 L116.82 191.62 L115.73 190.8 L114.63 189.94 L113.52 189.05 L112.41 188.12 L111.29 187.15 L110.17 186.15 L109.05 185.11 L107.92 184.04 L106.8 182.94 L105.68 181.81 L104.56 180.65 L103.45 179.46 L102.34 178.25 L101.24 177.02 L100.15 175.76 L99.07 174.49 L98.01 173.19 L96.95 171.89 L95.09 172.02 L93.22 172.13 L91.35 172.22 L89.47 172.28 L87.59 172.31 L85.71 172.32 L83.83 172.3 L81.97 172.26 L80.11 172.19 L78.26 172.1 L76.42 171.97 L74.6 171.83 L72.8 171.65 L71.02 171.45 L69.26 171.23 L67.53 170.98 L65.82 170.71 L64.14 170.41 L62.49 170.09 L60.87 169.75 L60.66 170.99 L60.48 172.2 L60.31 173.4 L60.16 174.59 L60.03 175.75 L59.92 176.89 L59.83 178 L59.77 179.09 L59.72 180.15 L59.69 181.19 L59.69 182.19 L59.71 183.16 L59.75 184.1 L59.81 185 L59.89 185.87 L59.99 186.71 L60.11 187.51 L60.25 188.27 L60.41 189 L60.59 189.69 Z" fill="url(#strikeDarkLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M171.84 152.52 L173.31 151.79 L174.76 151.04 L176.2 150.27 L177.63 149.47 L179.03 148.66 L180.4 147.83 L181.75 146.98 L183.08 146.11 L184.38 145.22 L185.64 144.32 L186.88 143.41 L188.08 142.48 L189.25 141.53 L190.37 140.58 L191.47 139.62 L192.52 138.65 L193.54 137.67 L194.51 136.69 L195.44 135.7 L196.34 134.71 L196.8 132.85 L197.23 130.96 L197.62 129.05 L197.99 127.13 L198.32 125.18 L198.61 123.22 L198.87 121.25 L199.09 119.27 L199.27 117.28 L199.42 115.29 L199.52 113.3 L199.59 111.3 L199.62 109.31 L199.62 107.32 L199.57 105.34 L199.49 103.38 L199.38 101.42 L199.22 99.48 L199.04 97.55 L198.82 95.65 L198.06 94.53 L197.26 93.4 L196.41 92.28 L195.53 91.15 L194.61 90.03 L193.65 88.91 L192.65 87.79 L191.62 86.69 L190.55 85.59 L189.44 84.5 L188.3 83.42 L187.12 82.35 L185.92 81.29 L184.69 80.26 L183.43 79.23 L182.14 78.23 L180.84 77.24 L179.51 76.27 L178.16 75.32 L176.79 74.39 L175.82 75.15 L174.82 75.92 L173.78 76.71 L172.72 77.53 L171.62 78.36 L170.49 79.2 L169.33 80.06 L168.14 80.94 L166.93 81.83 L165.69 82.73 L164.43 83.65 L163.14 84.57 L161.84 85.51 L160.51 86.45 L159.18 87.4 L157.82 88.35 L156.45 89.31 L155.08 90.27 L153.69 91.23 L152.29 92.2 L152.33 94.09 L152.36 96 L152.36 97.93 L152.35 99.88 L152.33 101.84 L152.28 103.81 L152.22 105.79 L152.13 107.78 L152.03 109.77 L151.92 111.76 L151.78 113.76 L151.63 115.75 L151.46 117.73 L151.27 119.71 L151.07 121.67 L150.85 123.62 L150.61 125.56 L150.36 127.48 L150.1 129.38 L149.82 131.26 L151.08 132.41 L152.33 133.56 L153.57 134.71 L154.81 135.85 L156.03 136.99 L157.24 138.12 L158.43 139.25 L159.6 140.36 L160.76 141.47 L161.89 142.56 L163.01 143.64 L164.1 144.7 L165.16 145.75 L166.2 146.77 L167.21 147.78 L168.2 148.77 L169.15 149.74 L170.08 150.69 L170.97 151.62 L171.84 152.52 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M118.97 193.15 L120.89 192.98 L122.81 192.79 L124.75 192.55 L126.68 192.29 L128.62 191.99 L130.56 191.65 L132.5 191.28 L134.43 190.87 L136.36 190.43 L138.28 189.95 L140.18 189.44 L142.07 188.89 L143.95 188.32 L145.8 187.71 L147.64 187.07 L149.45 186.4 L151.23 185.7 L152.99 184.98 L154.72 184.23 L156.42 183.46 L157.37 182.19 L158.32 180.89 L159.24 179.55 L160.16 178.17 L161.06 176.75 L161.94 175.3 L162.8 173.82 L163.64 172.31 L164.47 170.77 L165.26 169.21 L166.04 167.62 L166.79 166 L167.52 164.36 L168.22 162.71 L168.89 161.04 L169.53 159.35 L170.15 157.66 L170.74 155.95 L171.3 154.24 L171.84 152.52 L170.97 151.62 L170.08 150.69 L169.15 149.74 L168.2 148.77 L167.21 147.78 L166.2 146.77 L165.16 145.75 L164.1 144.7 L163.01 143.64 L161.89 142.56 L160.76 141.47 L159.6 140.36 L158.43 139.25 L157.24 138.12 L156.03 136.99 L154.81 135.85 L153.57 134.71 L152.33 133.56 L151.08 132.41 L149.82 131.26 L148.09 131.83 L146.34 132.39 L144.56 132.95 L142.76 133.5 L140.93 134.05 L139.08 134.59 L137.22 135.12 L135.34 135.64 L133.44 136.15 L131.54 136.65 L129.62 137.14 L127.7 137.61 L125.77 138.08 L123.84 138.53 L121.92 138.97 L119.99 139.39 L118.07 139.8 L116.16 140.2 L114.26 140.58 L112.37 140.94 L111.61 142.62 L110.84 144.29 L110.06 145.96 L109.28 147.63 L108.49 149.28 L107.71 150.93 L106.92 152.57 L106.13 154.19 L105.34 155.8 L104.55 157.39 L103.76 158.96 L102.98 160.51 L102.2 162.03 L101.43 163.53 L100.66 165 L99.9 166.44 L99.15 167.85 L98.41 169.23 L97.68 170.57 L96.95 171.89 L98.01 173.19 L99.07 174.49 L100.15 175.76 L101.24 177.02 L102.34 178.25 L103.45 179.46 L104.56 180.65 L105.68 181.81 L106.8 182.94 L107.92 184.04 L109.05 185.11 L110.17 186.15 L111.29 187.15 L112.41 188.12 L113.52 189.05 L114.63 189.94 L115.73 190.8 L116.82 191.62 L117.9 192.4 L118.97 193.15 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M165.38 42.13 L163.79 41.14 L162.17 40.17 L160.52 39.22 L158.84 38.3 L157.13 37.4 L155.39 36.52 L153.63 35.68 L151.84 34.86 L150.04 34.08 L148.21 33.32 L146.37 32.6 L144.52 31.91 L142.65 31.26 L140.77 30.64 L138.89 30.05 L137.01 29.51 L135.12 28.99 L133.23 28.52 L131.35 28.08 L129.47 27.67 L128.32 28.24 L127.15 28.85 L125.96 29.5 L124.76 30.18 L123.55 30.9 L122.33 31.66 L121.1 32.45 L119.87 33.28 L118.62 34.14 L117.37 35.03 L116.12 35.95 L114.87 36.91 L113.61 37.89 L112.36 38.91 L111.11 39.95 L109.87 41.01 L108.63 42.09 L107.4 43.2 L106.18 44.33 L104.97 45.47 L105.52 46.84 L106.08 48.25 L106.65 49.68 L107.22 51.16 L107.79 52.66 L108.37 54.19 L108.94 55.75 L109.53 57.34 L110.11 58.95 L110.69 60.59 L111.27 62.25 L111.85 63.92 L112.43 65.62 L113.01 67.32 L113.58 69.04 L114.15 70.77 L114.72 72.51 L115.28 74.25 L115.83 75.99 L116.38 77.74 L118.21 78.34 L120.05 78.95 L121.89 79.59 L123.74 80.24 L125.6 80.9 L127.46 81.58 L129.31 82.28 L131.16 82.99 L133.01 83.71 L134.85 84.44 L136.68 85.18 L138.49 85.94 L140.29 86.7 L142.07 87.47 L143.84 88.25 L145.58 89.03 L147.3 89.82 L148.99 90.61 L150.66 91.4 L152.29 92.2 L153.69 91.23 L155.08 90.27 L156.45 89.31 L157.82 88.35 L159.18 87.4 L160.51 86.45 L161.84 85.51 L163.14 84.57 L164.43 83.65 L165.69 82.73 L166.93 81.83 L168.14 80.94 L169.33 80.06 L170.49 79.2 L171.62 78.36 L172.72 77.53 L173.78 76.71 L174.82 75.92 L175.82 75.15 L176.79 74.39 L176.48 72.63 L176.14 70.88 L175.77 69.12 L175.37 67.38 L174.94 65.64 L174.48 63.92 L174 62.2 L173.48 60.51 L172.94 58.83 L172.37 57.17 L171.77 55.54 L171.15 53.93 L170.51 52.34 L169.84 50.79 L169.14 49.26 L168.43 47.76 L167.7 46.3 L166.94 44.88 L166.17 43.48 L165.38 42.13 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M104.97 45.47 L103.14 45.12 L101.3 44.78 L99.45 44.47 L97.59 44.18 L95.73 43.92 L93.87 43.69 L92 43.48 L90.15 43.3 L88.29 43.15 L86.44 43.03 L84.61 42.93 L82.78 42.87 L80.97 42.83 L79.18 42.82 L77.41 42.84 L75.65 42.89 L73.92 42.96 L72.22 43.06 L70.54 43.19 L68.89 43.34 L67.49 44.59 L66.1 45.88 L64.71 47.2 L63.34 48.56 L61.98 49.95 L60.63 51.37 L59.3 52.81 L57.99 54.29 L56.7 55.79 L55.43 57.32 L54.18 58.87 L52.96 60.44 L51.76 62.03 L50.59 63.63 L49.45 65.25 L48.34 66.88 L47.26 68.52 L46.21 70.16 L45.2 71.81 L44.21 73.47 L44.53 74.94 L44.88 76.45 L45.25 77.97 L45.65 79.52 L46.08 81.09 L46.54 82.67 L47.03 84.28 L47.55 85.9 L48.09 87.53 L48.66 89.17 L49.25 90.82 L49.87 92.48 L50.52 94.14 L51.19 95.81 L51.88 97.47 L52.59 99.14 L53.32 100.79 L54.07 102.45 L54.84 104.09 L55.63 105.73 L57.23 105.82 L58.86 105.91 L60.52 106.01 L62.22 106.11 L63.94 106.21 L65.69 106.31 L67.46 106.41 L69.26 106.52 L71.07 106.62 L72.9 106.73 L74.75 106.84 L76.62 106.95 L78.49 107.06 L80.37 107.18 L82.26 107.29 L84.15 107.4 L86.05 107.52 L87.94 107.63 L89.83 107.75 L91.71 107.87 L92.88 106.34 L94.06 104.81 L95.26 103.28 L96.47 101.73 L97.69 100.18 L98.92 98.63 L100.16 97.08 L101.41 95.53 L102.66 93.98 L103.92 92.44 L105.18 90.91 L106.44 89.38 L107.7 87.87 L108.96 86.37 L110.22 84.88 L111.47 83.41 L112.71 81.96 L113.94 80.53 L115.17 79.12 L116.38 77.74 L115.83 75.99 L115.28 74.25 L114.72 72.51 L114.15 70.77 L113.58 69.04 L113.01 67.32 L112.43 65.62 L111.85 63.92 L111.27 62.25 L110.69 60.59 L110.11 58.95 L109.53 57.34 L108.94 55.75 L108.37 54.19 L107.79 52.66 L107.22 51.16 L106.65 49.68 L106.08 48.25 L105.52 46.84 L104.97 45.47 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M40.21 136.67 L40.97 138.44 L41.77 140.2 L42.6 141.97 L43.47 143.73 L44.36 145.49 L45.29 147.24 L46.25 148.98 L47.23 150.71 L48.25 152.42 L49.29 154.12 L50.36 155.8 L51.45 157.46 L52.56 159.09 L53.7 160.7 L54.85 162.29 L56.03 163.84 L57.22 165.37 L58.42 166.86 L59.64 168.32 L60.87 169.75 L62.49 170.09 L64.14 170.41 L65.82 170.71 L67.53 170.98 L69.26 171.23 L71.02 171.45 L72.8 171.65 L74.6 171.83 L76.42 171.97 L78.26 172.1 L80.11 172.19 L81.97 172.26 L83.83 172.3 L85.71 172.32 L87.59 172.31 L89.47 172.28 L91.35 172.22 L93.22 172.13 L95.09 172.02 L96.95 171.89 L97.68 170.57 L98.41 169.23 L99.15 167.85 L99.9 166.44 L100.66 165 L101.43 163.53 L102.2 162.03 L102.98 160.51 L103.76 158.96 L104.55 157.39 L105.34 155.8 L106.13 154.19 L106.92 152.57 L107.71 150.93 L108.49 149.28 L109.28 147.63 L110.06 145.96 L110.84 144.29 L111.61 142.62 L112.37 140.94 L111.35 139.4 L110.31 137.84 L109.27 136.26 L108.22 134.65 L107.16 133.03 L106.11 131.39 L105.05 129.74 L103.99 128.07 L102.93 126.39 L101.87 124.71 L100.82 123.02 L99.77 121.32 L98.73 119.62 L97.7 117.93 L96.67 116.23 L95.65 114.54 L94.65 112.86 L93.66 111.18 L92.68 109.52 L91.71 107.87 L89.83 107.75 L87.94 107.63 L86.05 107.52 L84.15 107.4 L82.26 107.29 L80.37 107.18 L78.49 107.06 L76.62 106.95 L74.75 106.84 L72.9 106.73 L71.07 106.62 L69.26 106.52 L67.46 106.41 L65.69 106.31 L63.94 106.21 L62.22 106.11 L60.52 106.01 L58.86 105.91 L57.23 105.82 L55.63 105.73 L54.64 107.27 L53.67 108.82 L52.72 110.38 L51.78 111.94 L50.86 113.52 L49.96 115.1 L49.09 116.69 L48.24 118.27 L47.41 119.86 L46.61 121.44 L45.84 123.01 L45.09 124.58 L44.38 126.15 L43.69 127.7 L43.03 129.23 L42.4 130.76 L41.81 132.26 L41.24 133.75 L40.71 135.22 L40.21 136.67 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M196.06 154.65 L196.5 153.87 L196.82 153.26 A97 97 0 0 0 201.45 77.65 L201.36 77.4 L201.01 76.53 L201.26 77.36 L201.47 78.2 L201.64 79.07 L201.78 79.96 L201.88 80.86 L201.94 81.78 L201.96 82.71 L201.95 83.66 L201.9 84.61 L201.8 85.59 L201.67 86.57 L201.5 87.56 L201.29 88.56 L201.05 89.56 L200.76 90.57 L200.44 91.58 L200.09 92.6 L199.7 93.62 L199.27 94.63 L198.82 95.65 L199.04 97.55 L199.22 99.48 L199.38 101.42 L199.49 103.38 L199.57 105.34 L199.62 107.32 L199.62 109.31 L199.59 111.3 L199.52 113.3 L199.42 115.29 L199.27 117.28 L199.09 119.27 L198.87 121.25 L198.61 123.22 L198.32 125.18 L197.99 127.13 L197.62 129.05 L197.23 130.96 L196.8 132.85 L196.34 134.71 L196.66 135.81 L196.95 136.91 L197.21 138 L197.43 139.08 L197.62 140.16 L197.77 141.23 L197.88 142.3 L197.96 143.35 L198 144.39 L198.01 145.41 L197.98 146.42 L197.91 147.42 L197.8 148.39 L197.66 149.35 L197.48 150.29 L197.26 151.21 L197.01 152.1 L196.73 152.98 L196.41 153.83 L196.06 154.65 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M167.02 188.47 L167.65 188 L168.63 187.24 L169.58 186.44 L170.5 185.62 L171.39 184.78 L170.87 185.01 L170.33 185.2 L169.77 185.37 L169.17 185.51 L168.55 185.61 L167.9 185.69 L167.22 185.74 L166.51 185.75 L165.79 185.73 L165.03 185.68 L164.26 185.59 L163.46 185.48 L162.64 185.33 L161.8 185.15 L160.94 184.94 L160.07 184.7 L159.18 184.44 L158.27 184.14 L157.35 183.81 L156.42 183.46 L154.72 184.23 L152.99 184.98 L151.23 185.7 L149.45 186.4 L147.64 187.07 L145.8 187.71 L143.95 188.32 L142.07 188.89 L140.18 189.44 L138.28 189.95 L136.36 190.43 L134.43 190.87 L132.5 191.28 L130.56 191.65 L128.62 191.99 L126.68 192.29 L124.75 192.55 L122.81 192.79 L120.89 192.98 L118.97 193.15 L117.88 194.02 L116.78 194.87 L115.66 195.69 L114.54 196.48 L113.41 197.24 L112.27 197.96 L111.13 198.65 L109.99 199.31 L108.84 199.93 L107.69 200.51 L106.54 201.05 L105.4 201.56 L104.26 202.02 L103.13 202.44 L102 202.83 L100.88 203.17 L99.77 203.47 L98.67 203.74 L97.58 203.96 L96.5 204.15 L97.2 204.58 L97.91 204.98 L98.63 205.34 L99.36 205.67 L100.09 205.96 L100.83 206.2 L101.58 206.41 L102.34 206.58 L103.1 206.71 L103.86 206.8 L104.27 206.83 A97 97 0 0 0 167.02 188.47 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M196.82 153.26 L196.5 153.87 L196.06 154.65 L195.16 156.34 L194.21 158.02 L193.23 159.69 L192.2 161.35 L191.14 163 L190.04 164.63 L188.9 166.25 L187.72 167.85 L186.51 169.42 L185.27 170.97 L184 172.5 L182.69 173.99 L181.36 175.46 L180 176.9 L178.61 178.3 L177.2 179.67 L175.77 181 L174.33 182.3 L172.86 183.56 L171.39 184.78 L170.5 185.62 L169.58 186.44 L168.63 187.24 L167.65 188 L167.02 188.47 A97 97 0 0 0 196.82 153.26 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M180.35 43.45 L179.57 42.53 L178.76 41.63 L177.92 40.75 L177.37 40.21 A97 97 0 0 0 115.73 13.17 L115.37 13.15 L114.61 13.15 L113.84 13.18 L113.07 13.26 L112.31 13.37 L111.54 13.53 L110.78 13.72 L110.03 13.96 L109.27 14.23 L108.53 14.53 L109.57 14.82 L110.63 15.15 L111.69 15.52 L112.75 15.92 L113.82 16.38 L114.9 16.87 L115.97 17.4 L117.04 17.97 L118.12 18.58 L119.19 19.23 L120.26 19.92 L121.32 20.65 L122.37 21.41 L123.42 22.21 L124.46 23.05 L125.49 23.91 L126.5 24.81 L127.51 25.74 L128.5 26.69 L129.47 27.67 L131.35 28.08 L133.23 28.52 L135.12 28.99 L137.01 29.51 L138.89 30.05 L140.77 30.64 L142.65 31.26 L144.52 31.91 L146.37 32.6 L148.21 33.32 L150.04 34.08 L151.84 34.86 L153.63 35.68 L155.39 36.52 L157.13 37.4 L158.84 38.3 L160.52 39.22 L162.17 40.17 L163.79 41.14 L165.38 42.13 L166.35 41.93 L167.3 41.76 L168.24 41.61 L169.15 41.49 L170.05 41.4 L170.92 41.34 L171.78 41.31 L172.61 41.3 L173.41 41.32 L174.19 41.38 L174.94 41.46 L175.66 41.57 L176.35 41.71 L177.02 41.88 L177.65 42.07 L178.25 42.3 L178.82 42.55 L179.36 42.82 L179.87 43.12 L180.35 43.45 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M177.37 40.21 L177.92 40.75 L178.76 41.63 L179.57 42.53 L180.35 43.45 L181.66 44.85 L182.95 46.29 L184.23 47.76 L185.47 49.27 L186.7 50.81 L187.89 52.38 L189.06 53.98 L190.2 55.61 L191.31 57.26 L192.38 58.94 L193.41 60.64 L194.42 62.35 L195.38 64.09 L196.3 65.84 L197.19 67.6 L198.04 69.38 L198.84 71.16 L199.61 72.95 L200.33 74.74 L201.01 76.53 L201.36 77.4 L201.45 77.65 A97 97 0 0 0 177.37 40.21 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M104.27 206.83 L103.86 206.8 L103.1 206.71 L102.34 206.58 L101.58 206.41 L100.83 206.2 L100.09 205.96 L99.36 205.67 L98.63 205.34 L97.91 204.98 L97.2 204.58 L96.5 204.15 L94.65 203.79 L92.78 203.39 L90.92 202.95 L89.04 202.47 L87.17 201.95 L85.3 201.39 L83.44 200.79 L81.58 200.15 L79.73 199.47 L77.89 198.75 L76.06 197.99 L74.25 197.2 L72.46 196.37 L70.69 195.5 L68.94 194.61 L67.21 193.68 L65.51 192.72 L63.84 191.74 L62.2 190.73 L60.59 189.69 L59.35 189.34 L58.11 188.96 L56.89 188.54 L55.69 188.09 L54.5 187.6 L53.33 187.08 L52.18 186.52 L51.05 185.93 L49.94 185.31 L48.86 184.66 L47.81 183.97 L46.78 183.25 L45.78 182.51 L44.81 181.73 L43.87 180.93 L42.96 180.1 L42.63 179.79 A97 97 0 0 0 104.27 206.83 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M52.98 31.53 L53.36 31.26 L54.4 30.55 L55.46 29.87 L56.55 29.22 L57.66 28.61 L58.8 28.03 L59.95 27.49 L61.13 26.98 L62.33 26.51 L63.54 26.07 L64.77 25.67 L66.01 25.31 L67.27 24.98 L68.53 24.69 L69.81 24.43 L71.09 24.22 L72.81 23.4 L74.57 22.6 L76.35 21.84 L78.16 21.11 L79.98 20.42 L81.83 19.75 L83.7 19.13 L85.58 18.54 L87.48 17.98 L89.38 17.47 L91.3 17 L93.22 16.56 L95.15 16.17 L97.07 15.81 L99 15.5 L100.92 15.22 L102.84 14.99 L104.75 14.8 L106.64 14.65 L108.53 14.53 L109.27 14.23 L110.03 13.96 L110.78 13.72 L111.54 13.53 L112.31 13.37 L113.07 13.26 L113.84 13.18 L114.61 13.15 L115.37 13.15 L115.73 13.17 A97 97 0 0 0 52.98 31.53 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M23.18 66.74 L23.08 66.94 L22.7 67.78 L22.35 68.63 L22.04 69.51 L21.76 70.4 L21.52 71.32 L21.31 72.25 L21.14 73.2 L21.01 74.17 L20.92 75.16 L20.86 76.15 L20.84 77.16 L20.86 78.19 L20.92 79.22 L21.01 80.26 L21.14 81.3 L21.31 82.36 L21.51 83.41 L21.74 84.47 L22.53 83.82 L23.35 83.17 L24.22 82.53 L25.12 81.9 L26.07 81.28 L27.05 80.66 L28.07 80.06 L29.13 79.47 L30.23 78.89 L31.36 78.32 L32.52 77.76 L33.72 77.22 L34.95 76.7 L36.2 76.19 L37.48 75.69 L38.79 75.21 L40.11 74.75 L41.46 74.31 L42.83 73.88 L44.21 73.47 L45.2 71.81 L46.21 70.16 L47.26 68.52 L48.34 66.88 L49.45 65.25 L50.59 63.63 L51.76 62.03 L52.96 60.44 L54.18 58.87 L55.43 57.32 L56.7 55.79 L57.99 54.29 L59.3 52.81 L60.63 51.37 L61.98 49.95 L63.34 48.56 L64.71 47.2 L66.1 45.88 L67.49 44.59 L68.89 43.34 L68.84 42.12 L68.8 40.92 L68.79 39.74 L68.79 38.58 L68.8 37.44 L68.84 36.33 L68.89 35.25 L68.96 34.19 L69.04 33.17 L69.15 32.18 L69.27 31.22 L69.4 30.29 L69.56 29.4 L69.73 28.55 L69.92 27.73 L70.12 26.95 L70.34 26.21 L70.58 25.51 L70.82 24.84 L71.09 24.22 L69.81 24.43 L68.53 24.69 L67.27 24.98 L66.01 25.31 L64.77 25.67 L63.54 26.07 L62.33 26.51 L61.13 26.98 L59.95 27.49 L58.8 28.03 L57.66 28.61 L56.55 29.22 L55.46 29.87 L54.4 30.55 L53.36 31.26 L52.98 31.53 A97 97 0 0 0 23.18 66.74 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M42.63 179.79 L42.96 180.1 L43.87 180.93 L44.81 181.73 L45.78 182.51 L46.78 183.25 L47.81 183.97 L48.86 184.66 L49.94 185.31 L51.05 185.93 L52.18 186.52 L53.33 187.08 L54.5 187.6 L55.69 188.09 L56.89 188.54 L58.11 188.96 L59.35 189.34 L60.59 189.69 L60.41 189 L60.25 188.27 L60.11 187.51 L59.99 186.71 L59.89 185.87 L59.81 185 L59.75 184.1 L59.71 183.16 L59.69 182.19 L59.69 181.19 L59.72 180.15 L59.77 179.09 L59.83 178 L59.92 176.89 L60.03 175.75 L60.16 174.59 L60.31 173.4 L60.48 172.2 L60.66 170.99 L60.87 169.75 L59.64 168.32 L58.42 166.86 L57.22 165.37 L56.03 163.84 L54.85 162.29 L53.7 160.7 L52.56 159.09 L51.45 157.46 L50.36 155.8 L49.29 154.12 L48.25 152.42 L47.23 150.71 L46.25 148.98 L45.29 147.24 L44.36 145.49 L43.47 143.73 L42.6 141.97 L41.77 140.2 L40.97 138.44 L40.21 136.67 L38.88 136.12 L37.58 135.55 L36.3 134.96 L35.03 134.37 L33.8 133.75 L32.59 133.13 L31.41 132.5 L30.25 131.85 L29.14 131.19 L28.05 130.53 L27 129.85 L25.98 129.17 L25 128.48 L24.06 127.78 L23.16 127.08 L22.3 126.38 L21.48 125.67 L20.7 124.96 L19.96 124.25 L19.26 123.53 L18.9 124.59 L18.56 125.64 L18.26 126.7 L18 127.76 L17.78 128.81 L17.59 129.86 L17.44 130.9 L17.32 131.94 L17.25 132.98 L17.22 134 L17.22 135.01 L17.27 136.01 L17.35 137 L17.47 137.98 L17.63 138.93 L17.83 139.88 L18.07 140.8 L18.34 141.71 L18.55 142.35 A97 97 0 0 0 42.63 179.79 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><path d="M18.55 142.35 L18.34 141.71 L18.07 140.8 L17.83 139.88 L17.63 138.93 L17.47 137.98 L17.35 137 L17.27 136.01 L17.22 135.01 L17.22 134 L17.25 132.98 L17.32 131.94 L17.44 130.9 L17.59 129.86 L17.78 128.81 L18 127.76 L18.26 126.7 L18.56 125.64 L18.9 124.59 L19.26 123.53 L19.03 121.63 L18.84 119.7 L18.68 117.76 L18.56 115.8 L18.47 113.83 L18.43 111.85 L18.42 109.86 L18.45 107.87 L18.52 105.87 L18.62 103.88 L18.77 101.88 L18.95 99.9 L19.18 97.92 L19.44 95.95 L19.73 93.99 L20.07 92.05 L20.43 90.12 L20.84 88.22 L21.27 86.33 L21.74 84.47 L21.51 83.41 L21.31 82.36 L21.14 81.3 L21.01 80.26 L20.92 79.22 L20.86 78.19 L20.84 77.16 L20.86 76.15 L20.92 75.16 L21.01 74.17 L21.14 73.2 L21.31 72.25 L21.52 71.32 L21.76 70.4 L22.04 69.51 L22.35 68.63 L22.7 67.78 L23.08 66.94 L23.18 66.74 A97 97 0 0 0 18.55 142.35 Z" fill="url(#strikeWhiteLeather)" stroke="#66717b" stroke-width=".85" stroke-linejoin="round"/><circle cx="110" cy="110" r="97" fill="url(#strikeLeatherGrain)"/><circle cx="110" cy="110" r="97" fill="url(#strikeSphereShade)"/><circle cx="110" cy="110" r="97" fill="url(#strikeGloss)"/></g><circle cx="110" cy="110" r="96.5" fill="none" stroke="#dde5eb" stroke-opacity=".62" stroke-width="1"/><circle cx="110" cy="110" r="3.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1"/><circle cx="110" cy="110" r="1" fill="#b9f08f"/></svg>${button('Abbrechen','cancel-strike','compact')}</div></div></div><div class="scene-actions">${button('Dribbeln','act-dribble')}${button('Schuss','act-shot')}${button('Pass','act-pass')}</div></section>`;}
+function ensureMatchEnvironment(m){
+ if(m.environment?.version===1)return m.environment;
+ const f=m.fixture,own=teamFor(m,"home"),rival=teamFor(m,"away");
+ const ownAtHome=typeof f?.home==="number"?f.home===m.club:!f?.home||f.home===m.ownSide;
+ const host=ownAtHome?own:rival,competition=f?.key||"";
+ const youth=m.kind==="youth"||!!f?.age;
+ const neutral=Boolean(f?.isFinal||/^(wc|euro|copa|afcon|asian|goldcup|ofc|clubwc)(:|$)/.test(competition));
+ const encodedVenue=(f?.id||m.seed)+":"+m.seed;
+ const date=f?.day??state.world?.day??Math.floor(Date.UTC(2025,6,1)/86400000)+(state.week||0)*7;
+ const year=new Date(date*86400000).getUTCFullYear();
+ const hostSites=competition==="wc"&&year===2026?[["Miami","USA"],["Vancouver","Kanada"],["Mexiko-Stadt","Mexiko"]]:
+  /^euro/.test(competition)?[["München","Deutschland"],["Wien","Österreich"],["Madrid","Spanien"]]:
+  /^copa/.test(competition)?[["Rio de Janeiro","Brasilien"],["Buenos Aires","Argentinien"],["São Paulo","Brasilien"]]:
+  /^(ucl|uel|uecl)$/.test(competition)?[["Wien","Österreich"],["Madrid","Spanien"],["London","England"]]:null;
+ const venue=neutral&&hostSites?hostSites[StartelfMatchEnvironment.hash(encodedVenue)%hostSites.length]:[
+  host.city||host.name, host.country||(f?.type==="nation"?host.name:host.id<3?"Österreich":"")];
+ m.environment=StartelfMatchEnvironment.make({
+  day:date,seed:encodedVenue,venue:venue[0],country:venue[1],neutral,
+  rating:youth?Math.min(host.rating,58):host.rating,tier:youth?4:host.tier||1,form:state.form,
+  major:!youth&&(m.finalStage||f?.isFinal||/^(ucl|wc|euro)(:|$)/.test(competition)),
+  international:f?.type==="nation"||/^(ucl|uel|uecl|libertadores)(:|$)/.test(competition),
+  derby:m.life?.tags?.includes("Derby"),
+ });
+ return m.environment;
+}
+function matchConditions(m){
+ const env=ensureMatchEnvironment(m);
+ return StartelfMatchEnvironment.at(env,m.minute);
+}
+function sceneView(m,a,b){
+ const k=m.scenes[m.index],weather=matchConditions(m),env=m.environment;
+ const stage=k==="free"?"Freistoß":k==="penalty"?"Elfmeter":k==="corner"?"Eckball":"Schlüsselszene";
+ const strikeText=k==="corner"?"Tippe unten für eine hohe Flanke auf den Ball. Seitlich entsteht Effet.":"Mitte für einen flachen Ball, unten für Höhe und seitlich für Effet.";
+ return `<section class="match-stage" data-weather="${safe(weather.label)}" data-stadium="${env.stadium}">
+ <div class="pitch-wrap">
+ <canvas id="pitch" aria-label="Fußballfeld. Ziehe für Schuss und Pass entgegen der Zielrichtung oder für Dribbling in Laufrichtung. Tippe bei Pass auf einen Mitspieler, um ihn auszuwählen." tabindex="0"></canvas>
+ <div class="match-hud-heading"><div class="match-wordmark"><strong aria-hidden="true">★</strong><span>STARTELF</span></div>
+ <small>${safe(weather.label)} · ${env.temp} °C</small></div>
+ <div class="field-info"><strong>${m.minute}′ · ${m.rating.toFixed(1)}</strong><span>${stage}</span></div>
+ ${m.life?.title?`<span class="scene-importance">${safe(m.life.title)}</span>`:""}
+ <div class="field-score">
+   <b data-side="home">${logoBadge(a,"field-crest",true)}<span class="field-team-name">${safe(a.name.toUpperCase())}</span><strong>${m.home}</strong></b>
+   <b data-side="away">${logoBadge(b,"field-crest",true)}<span class="field-team-name">${safe(b.name.toUpperCase())}</span><strong>${m.away}</strong></b>
+ </div>
+ <p class="match-selection" hidden id="match-selection" aria-live="polite"></p>
+ <p class="scene-celebration" hidden id="scene-celebration" aria-live="polite"></p>
+ <div class="scene-loading" id="scene-loading" role="status">Stadion wird geladen …</div>
+ <div class="strike-overlay" id="strike-overlay"><div class="strike-panel"><h2>Balltreffpunkt</h2><p>${strikeText}</p>
+ <button type="button" id="strike-ball" aria-label="Treffpunkt am Fußball wählen"><img src="./match-art/${weather.winterBall?"strike-winter":"strike"}.webp" width="144" height="144" alt="" draggable="false"></button>
+ ${button("Abbrechen","cancel-strike","compact")}</div></div></div>
+ <div class="scene-actions">${button("Dribbeln","act-dribble")}${button("Schuss","act-shot")}${button("Pass","act-pass")}</div></section>`;
+}
 const W=68,L=90,GW=7.6,GH=2.65; // wider, readable arcade goal, world coordinates
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const norm=(x,y)=>{const d=Math.hypot(x,y)||1;return [x/d,y/d];};
@@ -407,6 +474,15 @@ function generateScene(m){
  const r=rnd(m.seed+(m.index+1)*19373),k=m.scenes[m.index],home=teamFor(m,'home'),away=teamFor(m,'away');
  let x=(r()-.5)*43,y=20+r()*32;if(k==='penalty'){x=0;y=11;}if(k==='free'){x=(r()-.5)*28;y=19+r()*11;}if(k==='corner'){x=(r()<.5?-1:1)*33.05;y=.72;}
  const make=(id,team,x,y)=>({id,team,x,y,sx:x,sy:y,angle:0,walk:0,vx:0,vy:0,rating:team==='home'?home.rating:away.rating,name:id===0?state.name:simName(m,team,id),skin:id===0&&state.meta?.skin?state.meta.skin:['#ddb38e','#b67e53','#ecc6a0','#996747'][Math.floor(r()*4)],hair:id===0?state.meta?.hair:undefined});
+ const look=StartelfMatchEnvironment.random(m.seed^(m.index+1)*98633);
+ const dress=p=>{
+  p.number=p.id===0?(state.meta?.number||10):p.keeper?1:2+p.id%17;
+  p.height=p.id===0?(state.meta?.height||177):p.keeper?185+look()*8:167+look()*24;
+  p.build=p.id===0?clamp((state.meta?.weight||72)/(p.height*.4),.84,1.15):.87+look()*.24;
+  p.hairstyle=p.id===0?state.meta?.hairstyle:["kurz","locken","buzz","glatze"][Math.floor(look()*4)];
+  p.angle=p.team==="home"?-Math.PI/2:Math.atan2(y-p.y,x-p.x);
+  return p;
+ };
  const worldPeople=state.world?.people,ownRoster=worldPeople?.r?.[m.club]||[];
  const players=[{...make(0,'home',x,y+1.6),captain:m.life?.captain}];
  const n=k==='penalty'?3:4+Math.floor(r()*2);
@@ -424,41 +500,163 @@ function generateScene(m){
  }
  const gk={...make(99,'away',k==='penalty'?0:clamp(x*.23,-GW*.8,GW*.8),k==='penalty'?.1:clamp(1.3+(36-y)*.055,1.3,4.1)),rating:clamp(away.rating+(r()-.5)*10,20,99),keeper:true,pose:'ready',react:0,dive:0,recover:0};
  const b={x,y,z:0,vx:0,vy:0,vz:0,spin:0};
- return {key:`${m.seed}:${m.index}`,kind:k,players,gk,b,owner:0,action:k==='corner'?'pass':'shot',motion:null,strike:null,drag:null,clock:0,elapsed:0,actions:0,random:r,lastPass:null,lastTouch:0,passChain:0,good:false,comment:'',shot:null,wait:0,view:{},phase:'aim'};
+ return {key:`${m.seed}:${m.index}`,kind:k,players:players.map(dress),gk:dress(gk),b,owner:0,passTarget:null,action:k==='corner'?'pass':'shot',motion:null,strike:null,drag:null,clock:0,elapsed:0,actions:0,random:r,lastPass:null,lastTouch:0,passChain:0,good:false,comment:'',shot:null,wait:0,view:{},phase:'aim'};
 }
 function isCornerAim(s){return s.kind==='corner'&&s.actions===0&&s.owner===0&&!s.motion&&!s.strike;}
-function dragAllowed(s,p){return !!s&&s.owner===0&&!s.motion&&!s.strike&&Number.isFinite(p.x)&&Number.isFinite(p.y);}
-function aimFromDrag(s,d){const dx=d.end.x-d.start.x,dy=d.end.y-d.start.y,len=Math.hypot(dx,dy);if(len<.5)return null;const action=d.action||s.action,[ux,uy]=norm(dx,dy),sign=action==='dribble'?1:-1;return {ux:ux*sign,uy:uy*sign,p:clamp(len/21,.03,1),action};}
-function updateControls(){const s=activeScene;if(!s)return;document.querySelectorAll('.scene-actions button').forEach(b=>{const a=b.dataset.action.slice(4);b.classList.toggle('selected',a===s.action);b.disabled=!!s.motion||!!s.strike||(a==='dribble'&&['free','penalty','corner'].includes(s.kind)&&s.actions===0)||(a==='pass'&&s.kind==='penalty'&&s.actions===0);});}
+function dragAllowed(s,p){return !!s&&s.owner===0&&!s.motion&&!s.strike&&!s.ending&&Number.isFinite(p.x)&&Number.isFinite(p.y);}
+function aimFromDrag(s,d){
+ const dx=d.end.x-d.start.x,dy=d.end.y-d.start.y,len=Math.hypot(dx,dy);
+ if(len<.5)return null;
+ const action=d.action||s.action,[ux,uy]=norm(dx,dy),sign=action==="dribble"?1:-1;
+ const aim={ux:ux*sign,uy:uy*sign,p:clamp(len/21,.03,1),action};
+ return action==="pass"&&s.passTarget!==null?StartelfMatchPass.aim(s.b,s.players.find(p=>p.id===s.passTarget),aim):aim;
+}
+function updateControls(){
+ const s=activeScene;if(!s)return;
+ document.querySelectorAll(".scene-actions button").forEach(b=>{
+  const a=b.dataset.action.slice(4),selected=a===s.action;
+  b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));
+  b.disabled=!!s.motion||!!s.strike||!!s.ending||(a==="dribble"&&["free","penalty","corner"].includes(s.kind)&&s.actions===0)||(a==="pass"&&s.kind==="penalty"&&s.actions===0);
+ });
+ const liveRating=document.querySelector(".field-info strong");
+ if(liveRating){const m=state.match;liveRating.textContent=m.minute+"′ · "+m.rating.toFixed(1);}
+ const selection=document.querySelector("#match-selection");
+ const target=s.passTarget===null?null:s.players.find(p=>p.id===s.passTarget);
+ if(selection){
+  selection.hidden=!target||s.action!=="pass"||!!s.motion;
+  selection.textContent=target?"Passziel · "+target.name:"";
+ }
+}
+let stopPitch=null,autoPitchReduced=false;
 function mountPitch(canvas){
- const m=state.match,key=`${m.seed}:${m.index}`;if(!activeScene||activeScene.key!==key)activeScene=generateScene(m);
- const s=activeScene;mountedCanvas=canvas;const ctx=canvas.getContext('2d',{alpha:false});
- let cssW=420,cssH=630,last=performance.now(),acc=0,fieldTex=null;
- function resize(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1);cssW=rect.width||420;cssH=rect.height||630;const pw=Math.max(1,Math.round(cssW*dpr)),ph=Math.max(1,Math.round(cssH*dpr));if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;fieldTex=null;}s.view.scale=cssW/68;s.view.scaleY=Math.max(s.view.scale,Math.min(s.view.scale*1.48,(cssH-78)/64));s.view.ox=cssW/2;s.view.oy=Math.min(88,cssH*.13);s.view.dpr=dpr;}
- function fromScreen(e){const rect=canvas.getBoundingClientRect();return {x:(e.clientX-rect.left-s.view.ox)/s.view.scale,y:(e.clientY-rect.top-s.view.oy)/s.view.scaleY};}
- // Relative drag gestures may start anywhere in the match screen except interactive controls.
- const surface=canvas.closest('.match-stage')||canvas;
- function cancel(e){if(!e||s.drag?.id===e.pointerId)s.drag=null;}
- surface.addEventListener('pointerdown',e=>{
-   if(s.drag||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0)||e.target?.closest?.('button,input,select,textarea,a,[role="button"],.strike-overlay'))return;
-   const p=fromScreen(e);if(!dragAllowed(s,p))return;
-   e.preventDefault();try{surface.setPointerCapture(e.pointerId);}catch{}
-   s.drag={start:p,end:p,id:e.pointerId,action:s.action};
+ stopPitch?.();
+ const m=state.match,key=`${m.seed}:${m.index}`;
+ if(!activeScene||activeScene.key!==key)activeScene=generateScene(m);
+ const s=activeScene;mountedCanvas=canvas;
+ const ctx=canvas.getContext("2d",{alpha:false});
+ const config=StartelfMatchEnvironment.read();
+ let preset=StartelfMatchEnvironment.quality(config.quality==="auto"&&autoPitchReduced?"low":config.quality);
+ s.quiet=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ s.preset=preset;s.environment=ensureMatchEnvironment(m);s.weather=matchConditions(m);
+ const ownAtHome=typeof m.fixture?.home==="number"?m.fixture.home===m.club:!m.fixture?.home||m.fixture.home===m.ownSide;
+ s.kits=kitsFor(teamFor(m,"home"),teamFor(m,"away"),ownAtHome);
+ StartelfMatchAudio.ambience({...s.weather,attendance:s.environment.occupancy});
+ const surface=canvas.closest(".match-stage"),overlay=document.querySelector("#strike-overlay"),sb=document.querySelector("#strike-ball");
+ const loading=document.querySelector("#scene-loading");
+ let cssW,cssH,last=performance.now(),lastDraw=0,acc=0,measure=true,wait=0,qualityAt=last,draws=0,slowWindows=0;
+ const observer=new ResizeObserver(()=>{measure=true;});
+ observer.observe(canvas);
+ stopPitch=()=>{observer.disconnect();stopPitch=null;};
+ function resize(){
+  const rect=canvas.getBoundingClientRect(),dpr=Math.min(preset.ratio,window.devicePixelRatio||1);
+  cssW=rect.width||420;cssH=rect.height||630;
+  const pw=Math.max(1,Math.round(cssW*dpr)),ph=Math.max(1,Math.round(cssH*dpr));
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;s.pitchCache=null;}
+  const scale=(cssW-13)/68,top=Math.max(46,Math.min(96,cssH*.13));
+  s.view={scale,scaleY:Math.min(scale*2.35,(cssH-top)/59.8),ox:cssW/2,oy:top,dpr,top};
+  measure=false;
+ }
+ function fromScreen(e){
+  const rect=canvas.getBoundingClientRect(),v=s.view,x=e.clientX-rect.left,y=e.clientY-rect.top;
+  return {x:(x-v.ox)/v.scale,y:(y-v.oy)/v.scaleY,px:x,py:y};
+ }
+ function cancel(e){if(s.drag?.id===e.pointerId)s.drag=null;}
+ surface.addEventListener("pointerdown",e=>{
+  if(s.drag||e.isPrimary===false||(e.pointerType==="mouse"&&e.button!==0)||e.target?.closest?.("button,input,select,textarea,a,[role=button],.strike-overlay"))return;
+  const p=fromScreen(e);
+  if(!dragAllowed(s,p))return;
+  e.preventDefault();try{surface.setPointerCapture(e.pointerId);}catch{}
+  s.drag={start:p,end:p,id:e.pointerId,action:s.action};
  });
- surface.addEventListener('pointermove',e=>{if(s.drag?.id===e.pointerId){e.preventDefault();s.drag.end=fromScreen(e);}});
- surface.addEventListener('pointercancel',cancel);surface.addEventListener('lostpointercapture',cancel);
- surface.addEventListener('pointerup',e=>{
-   if(s.drag?.id!==e.pointerId)return;e.preventDefault();const d=s.drag;d.end=fromScreen(e);s.drag=null;
-   try{if(surface.hasPointerCapture(e.pointerId))surface.releasePointerCapture(e.pointerId);}catch{}
-   if(!dragAllowed(s,d.end))return;const aim=aimFromDrag(s,d);if(!aim)return;
-   if(aim.action==='dribble'){startDribble(s,0,aim.ux,aim.uy,aim.p);return;}
-   s.strike=aim;document.querySelector('#strike-overlay').classList.add('show');updateControls();
+ surface.addEventListener("pointermove",e=>{
+  if(s.drag?.id===e.pointerId){
+   e.preventDefault();s.drag.end=fromScreen(e);
+   s.drag.travel=Math.max(s.drag.travel||0,Math.hypot(s.drag.start.px-s.drag.end.px,s.drag.start.py-s.drag.end.py));
+  }
  });
- const sb=document.querySelector('#strike-ball');sb.addEventListener('pointerdown',e=>{if(!s.strike)return;e.preventDefault();const box=sb.getBoundingClientRect();let cx=((e.clientX-box.left)/box.width-.5)/.44,cy=((e.clientY-box.top)/box.height-.5)/.44;if(Math.hypot(cx,cy)>1.05)return;const strike=s.strike;s.strike=null;document.querySelector('#strike-overlay').classList.remove('show');kick(s,0,strike.ux,strike.uy,strike.p,clamp(cx,-1,1),clamp(cy,-1,1),strike.action);});
- sb.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&s.strike){e.preventDefault();const q=s.strike;s.strike=null;document.querySelector('#strike-overlay').classList.remove('show');kick(s,0,q.ux,q.uy,q.p,0,0,q.action);}});
- canvas.addEventListener('contextmenu',e=>e.preventDefault());
- canvas.addEventListener('keydown',e=>{if(s.motion||s.strike||s.owner!==0)return;if(e.key==='Enter'){e.preventDefault();const corner=isCornerAim(s),[ux,uy]=corner?norm(-s.b.x,10-s.b.y):[0,-1];if(s.action==='dribble'){startDribble(s,0,ux,uy,.6);return;}s.strike={ux,uy,p:corner?.83:.6,action:s.action};document.querySelector('#strike-overlay').classList.add('show');sb.focus();updateControls();}});
- function loop(now){if(mountedCanvas!==canvas||state.match?.phase!=='scene')return;resize();const dt=Math.min(.05,(now-last)/1000);last=now;acc+=dt;while(acc>=1/120){stepScene(s,1/120);acc-=1/120;if(state.match?.phase!=='scene')return;}paintPitch(ctx,s,cssW,cssH);frame=requestAnimationFrame(loop);}
+ surface.addEventListener("pointercancel",cancel);surface.addEventListener("lostpointercapture",cancel);
+ surface.addEventListener("pointerup",e=>{
+  if(s.drag?.id!==e.pointerId)return;
+  e.preventDefault();const drag=s.drag;drag.end=fromScreen(e);s.drag=null;
+  try{if(surface.hasPointerCapture(e.pointerId))surface.releasePointerCapture(e.pointerId);}catch{}
+  if(!dragAllowed(s,drag.end))return;
+  const travel=Math.max(drag.travel||0,Math.hypot(drag.start.px-drag.end.px,drag.start.py-drag.end.py));
+  if(drag.action==="pass"&&travel<=6){
+   const id=StartelfMatchPass.receiverAt(s.players,s.view,{x:drag.end.px,y:drag.end.py},{width:cssW,height:cssH});
+   if(id!==null){s.passTarget=id;updateControls();}
+   return;
+  }
+  const aim=aimFromDrag(s,drag);if(!aim)return;
+  if(aim.action==="dribble"){startDribble(s,0,aim.ux,aim.uy,aim.p);return;}
+  s.strike=aim;overlay.classList.add("show");updateControls();
+ });
+ function strike(cx,cy){
+  if(!s.strike)return;
+  const aim=s.strike;s.strike=null;overlay.classList.remove("show");
+  kick(s,0,aim.ux,aim.uy,aim.p,clamp(cx,-1,1),clamp(cy,-1,1),aim.action,aim.target);
+ }
+ sb.addEventListener("pointerdown",e=>{
+  if(!s.strike)return;e.preventDefault();
+  const box=sb.getBoundingClientRect(),x=((e.clientX-box.left)/box.width-.5)/.47,y=((e.clientY-box.top)/box.height-.5)/.47;
+  if(Math.hypot(x,y)<=1.05)strike(x,y);
+ });
+ sb.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();strike(0,0);}});
+ canvas.addEventListener("contextmenu",e=>e.preventDefault());
+ canvas.addEventListener("keydown",e=>{
+  if(s.motion||s.strike||s.owner!==0||s.ending)return;
+  if(s.action==="pass"&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){
+   e.preventDefault();const teammates=s.players.filter(p=>p.team==="home"&&p.id!==0);
+   if(teammates.length){
+    const i=teammates.findIndex(p=>p.id===s.passTarget);
+    s.passTarget=teammates[(i+(e.key==="ArrowLeft"?teammates.length-1:1)+teammates.length)%teammates.length].id;
+    updateControls();
+   }
+   return;
+  }
+  if(e.key!=="Enter")return;
+  e.preventDefault();
+  const corner=isCornerAim(s),[ux,uy]=corner?norm(-s.b.x,10-s.b.y):[0,-1];
+  if(s.action==="dribble"){startDribble(s,0,ux,uy,.6);return;}
+  const fallback={ux,uy,p:corner?.83:.6,action:s.action};
+  s.strike=s.action==="pass"?StartelfMatchPass.aim(s.b,s.players.find(p=>p.id===s.passTarget),fallback):fallback;
+  overlay.classList.add("show");sb.focus();updateControls();
+ });
+ function loop(now){
+  if(mountedCanvas!==canvas||state.match?.phase!=="scene"){observer.disconnect();return;}
+  if(measure)resize();
+  const elapsed=(now-last)/1000;last=now;
+  const delta=Math.min(.05,elapsed);
+  if(elapsed>.25){qualityAt=now;draws=slowWindows=0;}
+  s.visualClock=(s.visualClock||0)+delta;wait+=delta;
+  if(loading&&!loading.hidden&&(StartelfMatchRender.ready()||wait>4))loading.hidden=true;
+  acc+=delta;
+  while(acc>=1/120){stepScene(s,1/120);acc-=1/120;if(state.match?.phase!=="scene"){observer.disconnect();return;}}
+  if(now-lastDraw>=1000/preset.fps-1){
+   const owner=s.players.find(p=>p.id===s.owner),follow=owner&&owner.y>s.view.top/s.view.scaleY+46&&!s.drag&&!s.strike;
+   if(!s.quiet){
+    const emphatic=s.ending?.kind==="goal"&&(s.ending.feature||s.ending.late||s.environment.major||s.environment.derby);
+   const pan=follow?Math.min(110,Math.max(0,owner.y*s.view.scaleY-cssH*.75)):emphatic?3:0;
+    s.view.oy=s.view.top+(s.view.oy-s.view.top)*.89-pan*.11;
+   }
+   StartelfMatchRender.draw(ctx,s,cssW,cssH,s.visualClock,{goal:GW,bar:GH},drawMatchGuides);
+   lastDraw=now;
+   draws++;
+  }
+  if(config.quality==="auto"&&preset.fps===60&&now-qualityAt>=2600){
+   const fps=1000*draws/(now-qualityAt);
+   slowWindows=fps<41?slowWindows+1:0;qualityAt=now;draws=0;
+   if(slowWindows>=2){
+    autoPitchReduced=true;
+    preset=StartelfMatchEnvironment.quality("low");
+    s.preset=preset;s.pitchCache=null;s.particles=null;measure=true;
+   }
+  }
+  if(s.visualClock>(s.nextChant??9)){
+   s.nextChant=s.visualClock+(s.environment.derby||s.environment.major?13:24);
+   if(s.environment.occupancy>.4)StartelfMatchAudio.play("chant");
+  }
+  frame=requestAnimationFrame(loop);
+ }
  resize();updateControls();frame=requestAnimationFrame(loop);
 }
 function offsideSnapshot(s,id,exempt=false){
@@ -469,6 +667,7 @@ function offsideSnapshot(s,id,exempt=false){
 }
 function offsideTouch(s,p){return p.team==='home'&&!!s.offside?.ids.includes(p.id);}
 function offsideWhistle(s,p){
+ StartelfMatchAudio.play('whistle');
  const m=state.match;if(!m||m.phase!=='scene')return;
  m.offsides=(m.offsides||0)+1;
  const own=p.id===0||s.offside?.by===0;
@@ -557,15 +756,23 @@ const {DEVELOPMENT_NAMES,devValue,devCap,ensureDevelopment,devNeed,devAgeFactor,
  }
  return {DEVELOPMENT_NAMES,devValue,devCap,ensureDevelopment,devNeed,devAgeFactor,grantDevelopment,sceneDevelopment,recordSceneDevelopment,settleMatchDevelopment,individualDevelopment};
 })();
-function kick(s,id,ux,uy,p,cx,cy,action){
- const player=s.players.find(q=>q.id===id);if(!player)return;const b=s.b;const firstCorner=s.kind==='corner'&&s.actions===0;if(player.team==='home'){if(offsideTouch(s,player)){offsideWhistle(s,player);return;}s.offside=offsideSnapshot(s,id,firstCorner);}else s.offside=null;
+function kick(s,id,ux,uy,p,cx,cy,action,target){
+ if(!s.players.some(player=>player.id===id))return;
+ s.motion={type:"windup",time:0,id,duration:action==="shot"?.155:.115,args:[id,ux,uy,p,cx,cy,action,target]};
+ updateControls();
+}
+function releaseKick(s,id,ux,uy,p,cx,cy,action,target){
+ const player=s.players.find(q=>q.id===id);if(!player)return;
+ s.passTarget=null;
+ for(const p of s.players)p.passReaction=null;
+ const b=s.b;const firstCorner=s.kind==='corner'&&s.actions===0;if(player.team==='home'){if(offsideTouch(s,player)){offsideWhistle(s,player);return;}s.offside=offsideSnapshot(s,id,firstCorner);}else s.offside=null;
  const standard=s.actions===0?['free','penalty','corner'].indexOf(s.kind):-1;const mainSkill=id===0?(standard>=0?Math.round(.7*state.standards[standard]+.3*state.stats[action==='shot'?0:1]):state.stats[action==='shot'?0:1]):player.rating;
  const skill=clamp(mainSkill-(id===0?(100-(state.match?.physical?.decision??64))*.016+(state.match?.life?.pressure||0)*.23-(state.life?.experience||0)*.25:0),1,99);
  let angle=Math.atan2(uy,ux)+(s.random()-.5)*(100-skill)*.0019;const force=action==='shot'?(12+32*p):(firstCorner?7+32*p:4+31*p),speed=force*(.76+skill*.0028);
  const loft=clamp(.015+Math.max(0,cy)*.84,.01,.9),v=speed*Math.sqrt(1-loft*loft);
  b.vx=Math.cos(angle)*v;b.vy=Math.sin(angle)*v;b.vz=speed*loft;b.spin=-cx*(.65+p*.95);b.z=.05;
- s.owner=null;s.motion={type:'ball',time:0,kicker:id,action,ignore:.14,standard:id===0?standard:-1,goalAttempt:id===0&&action==='shot',targetRewarded:false,shotFrom:action==='shot'?Math.hypot(b.x,b.y):0};s.actions++;s.lastTouch=id;s.comment=id===0?(action==='shot'?'Du schießt!':'Du spielst den Ball.'):`${player.name} ${action==='shot'?'schießt':'spielt weiter'}.`;
- player.angle=Math.atan2(b.vy,b.vx);player.kick=.22;
+ s.owner=null;s.motion={type:'ball',time:0,kicker:id,action,passTarget:action==='pass'&&id===0?target??null:null,ignore:.14,standard:id===0?standard:-1,goalAttempt:id===0&&action==='shot',targetRewarded:false,shotFrom:action==='shot'?Math.hypot(b.x,b.y):0};s.actions++;s.lastTouch=id;s.comment=id===0?(action==='shot'?'Du schießt!':'Du spielst den Ball.'):`${player.name} ${action==='shot'?'schießt':'spielt weiter'}.`;
+ player.angle=Math.atan2(b.vy,b.vx);player.kick=.25;StartelfMatchAudio.play(action);
  if(action==='pass'){s.lastPass={by:id,valid:true};if(id===0)state.match.passes++;}
  if(action==='shot'){s.shot={by:id,assist:s.lastPass?.valid&&s.lastPass.by!==id?s.lastPass.by:null,standard:id===0?standard:-1};s.gk.react=0;s.gk.pose='ready';}
  else s.shot=null;
@@ -575,19 +782,25 @@ function startDribble(s,id,ux,uy,p){const a=s.players.find(q=>q.id===id);if(!a)r
 function updateKeeper(s,dt){
  const g=s.gk,b=s.b,r=g.rating/100;g.recover=Math.max(0,g.recover-dt);g.dive=Math.max(0,g.dive-dt);
  const oncoming=s.motion?.type==='ball'&&b.vy<-.5;
+ const priorX=g.x,priorY=g.y;
  let tx=clamp(b.x*.23,-GW*.8,GW*.8),ty=clamp(1.3+(36-b.y)*.055,1.3,4.1);if(s.kind==='penalty'&&s.actions===0){tx=0;ty=.1;}
  if(oncoming){g.react+=dt;const delay=.32-.20*r+(s.players.some(p=>p.team==='away'&&p.y<b.y&&p.y>g.y&&Math.abs(p.x-b.x)<2)?.06:0);
   if(g.react>delay){const time=clamp((g.y-b.y)/b.vy,0,1.3);tx=clamp(b.x+b.vx*time+b.spin*2*time*time,-GW-1.6,GW+1.6);ty=clamp(g.y,0.5,4.4);g.pose=Math.abs(tx-g.x)>1.05?'dive':'ready';if(g.pose==='dive')g.dive=.23;}
  }else{g.react=0;if(!g.recover)g.pose='ready';}
  if(g.recover>0)return;
- const max=(oncoming&&g.react>.32-.2*r?4.7+3.1*r:2.1+1.8*r)*dt;g.x+=clamp(tx-g.x,-max,max);g.y+=clamp(ty-g.y,-max*.75,max*.75);g.angle=Math.atan2(b.y-g.y,b.x-g.x);
+ const max=(oncoming&&g.react>.32-.2*r?4.7+3.1*r:2.1+1.8*r)*dt;g.x+=clamp(tx-g.x,-max,max);g.y+=clamp(ty-g.y,-max*.75,max*.75);g.angle=Math.atan2(b.y-g.y,b.x-g.x);g.speed=Math.hypot(g.x-priorX,g.y-priorY)/dt;g.walk+=g.speed*dt*2.7;
  if(!oncoming||g.react<.10)return;
  const reach=.76+r*.64+(g.pose==='dive'?.60+r*.35:0),high=1.6+r*.8+(g.pose==='dive'?.35:0);
  if(Math.hypot(b.x-g.x,b.y-g.y)<reach&&b.z<high){
   if(s.motion?.goalAttempt&&!s.motion.targetRewarded&&s.shot?.by===0&&b.vy<-.5){const t=clamp(-b.y/b.vy,0,2),x=b.x+b.vx*t,gz=Math.max(0,b.z+b.vz*t-4.905*t*t);if(Math.abs(x)<GW-.11&&gz<GH){sceneDevelopment(s,0,6);if(s.shot.standard>=0&&s.shot.standard<2)sceneDevelopment(s,3+s.shot.standard,5);s.motion.targetRewarded=true;}}
   const speed=Math.hypot(b.vx,b.vy,b.vz),clean=speed<17+18*r&&Math.abs(b.x-g.x)<.8+r*.3&&b.z<1.85+r*.5;
   g.pose=b.z>1.3?'jump':g.pose==='dive'?'dive':'save';g.dive=.35;g.recover=.48;
-  if(clean){endScene('Der Torwart fängt den Ball sicher.','away','normal','PARADE');return;}
+  if(clean){
+   StartelfMatchAudio.play("touch",.8);
+   startSceneOutcome(s,"save",{player:g.id,pose:g.pose==="dive"?"dive":"save",result:["Der Torwart fängt den Ball sicher.","away","normal","PARADE"]});
+   return;
+  }
+  StartelfMatchAudio.play("touch",1.3);
   // Physical deflection; not a preselected outcome.
   b.vx=(b.x-g.x)*5+(s.random()-.5)*5;b.vy=Math.max(4,Math.abs(b.vy)*.38);b.vz=2+b.z*.5;b.spin*=.3;s.motion.goalAttempt=false;s.motion.standard=-1;s.motion.kicker=99;s.motion.time=0;s.motion.ignore=.22;s.lastPass=null;s.shot=null;s.comment='Der Torwart wehrt ab – der Ball bleibt im Spiel!';event(state.match.minute,'Der Torwart lässt den Ball abprallen.','away','normal','Parade');
  }
@@ -610,7 +823,7 @@ function runningSpeed(p){return 2.2+p.rating*.043;}
 function receiverPlan(s){
  const mo=s.motion,b=s.b,ground=b.z<.4&&Math.abs(b.vz)<2.5;
  const path=passTrajectory(b,ground?3.5:5);if(ground&&Math.hypot(b.vx,b.vy)<.75)path.push({x:b.x,y:b.y,z:b.z,vz:b.vz,t:1.8});
- const receivers=s.players.filter(p=>p.team==='home'&&p.id!==mo.kicker);
+ const receivers=s.players.filter(p=>p.team==='home'&&p.id!==mo.kicker&&(mo.passTarget==null||p.id===mo.passTarget));
  if(!path.length||!receivers.length)return null;
  const previous=mo.receivePlan;
  let best=null,locked=null;
@@ -643,10 +856,21 @@ function updatePlayers(s,dt){
  if(passing&&(mo.receiveKicker!==mo.kicker||mo.time<(mo.receiveAt||0)||!Number.isFinite(mo.receiveAt)||mo.time-mo.receiveAt>=.10)){
   if(mo.receiveKicker!==mo.kicker||mo.time<(mo.receiveAt||0))mo.receivePlan=null;
   mo.receivePlan=receiverPlan(s);mo.receiveAt=mo.time;mo.receiveKicker=mo.kicker;
+  if(mo.passTarget!=null){
+   const path=passTrajectory(b,.93);
+   for(const p of s.players){
+    if(p.team!=="home"||p.id===mo.kicker||p.id===mo.passTarget||p.passReaction)continue;
+    const reaction=StartelfMatchPass.reaction(p,b,path);
+    if(reaction)p.passReaction={...reaction,start:mo.time,crossing:mo.time+reaction.arrival,end:mo.time+reaction.arrival+.29};
+   }
+  }
  }
  const receiver=passing?mo.receivePlan:null;
  const nearestDefender=s.players.filter(p=>p.team==='away').reduce((best,p)=>!best||dist(p,b)<dist(best,b)?p:best,null);
- for(const p of s.players){p.kick=Math.max(0,(p.kick||0)-dt);if(own&&p.id===own.id)continue;
+ for(const p of s.players){
+  p.kick=Math.max(0,(p.kick||0)-dt);p.receive=Math.max(0,(p.receive||0)-dt);
+  if(own&&p.id===own.id)continue;
+  p.speed=0;
   if(mo?.type==='dribble'&&p.id===mo.id)continue;
   let tx=p.sx,ty=p.sy;
   if(p.team==='away'){
@@ -655,6 +879,8 @@ function updatePlayers(s,dt){
    // Hold support positions during the pass. Never make a potential
    // recipient leave a good receiving position for an arbitrary forward run.
    tx=p.x;ty=p.y;
+   const reaction=p.passReaction;
+   if(reaction?.type==="step"&&mo.time<reaction.end){tx=reaction.tx;ty=reaction.ty;}
    if(p.id===receiver?.id){
     tx=receiver.x;ty=receiver.y;
     // Keep a receiver who is already in the ball lane in place while the
@@ -664,15 +890,15 @@ function updatePlayers(s,dt){
   }else if(own&&p.team==='home'){tx=p.sx;ty=Math.max(3,Math.min(p.sy,own.y-4-(p.support||0)*2.1));}
   else if(ballMoving&&!s.shot&&dist(p,b)<10){tx=b.x;ty=b.y;}
   const [dx,dy]=norm(tx-p.x,ty-p.y),d=Math.hypot(tx-p.x,ty-p.y),speed=Math.min(d/dt,runningSpeed(p));
-  if(d>.12){p.x=clamp(p.x+dx*speed*dt,-33,33);p.y=clamp(p.y+dy*speed*dt,.5,89);p.angle=Math.atan2(dy,dx);p.walk+=speed*dt*2.6;}
+  if(d>.12){p.x=clamp(p.x+dx*speed*dt,-33,33);p.y=clamp(p.y+dy*speed*dt,.5,89);p.angle=Math.atan2(dy,dx);p.walk+=speed*dt*2.6;p.speed=speed;}
   else if(passing&&p.team==='home'&&p.id!==mo.kicker)p.angle=Math.atan2(b.y-p.y,b.x-p.x);
  }
 }
 function takeBall(s,p){
- const m=state.match,prev=s.motion;if(offsideTouch(s,p)){offsideWhistle(s,p);return;}s.offside=null;s.owner=p.id;s.motion=null;s.b.vx=s.b.vy=s.b.vz=s.b.z=0;s.b.x=p.x;s.b.y=p.y-.9;s.lastTouch=p.id;s.shot=null;
+ const m=state.match,prev=s.motion;if(offsideTouch(s,p)){offsideWhistle(s,p);return;}s.offside=null;s.owner=p.id;s.motion=null;s.b.vx=s.b.vy=s.b.vz=s.b.z=0;s.b.x=p.x;s.b.y=p.y-.9;s.lastTouch=p.id;s.shot=null;s.passTarget=null;p.receive=.25;StartelfMatchAudio.play('touch');
  if(p.team==='away'){endScene('Der Gegner erobert den Ball.','away');return;}
  if(prev?.action==='pass'&&prev.kicker===0&&p.id!==0){m.completedPasses=(m.completedPasses||0)+1;if(p.personId)m.passPartner=p.personId;sceneDevelopment(s,1,8);if(prev.standard===0||prev.standard===2)sceneDevelopment(s,prev.standard+3,10);s.good=true;m.rating=clamp(m.rating+.16,1,10);m.chances++;s.comment=`${p.name} nimmt ${s.kind==='corner'?'deine Hereingabe':'deinen Pass'} an.`;}
- if(p.id===0){if(prev?.action==='pass'&&prev.kicker!==0&&s.players.some(q=>q.id===prev.kicker&&q.team==='home'))sceneDevelopment(s,2,6);s.comment='Du hast den Ball – entscheide selbst.';s.action='shot';updateControls();return;}
+ if(p.id===0){if(prev?.action==='pass'&&prev.kicker!==0&&s.players.some(q=>q.id===prev.kicker&&q.team==='home'))sceneDevelopment(s,2,6);s.comment='Du hast den Ball – entscheide selbst.';s.action='shot';p.speed=0;updateControls();return;}
  s.motion={type:'think',time:0,id:p.id};updateControls();
 }
 function aiDecision(s,id){
@@ -688,22 +914,44 @@ function aiDecision(s,id){
  const [ux,uy]=norm(best.target.x-s.b.x,best.target.y-s.b.y);const d=dist(s.b,best.target);const power=best.type==='shot'?clamp(.67+d*.007,.62,1):clamp(d/39,.15,.98);kick(s,id,ux,uy,power,0,best.type==='shot'?.035:best.high?.55:.02,best.type);
 }
 function stepScene(s,dt){
- if(!s.motion)return;const m=state.match;s.clock+=dt;s.elapsed+=dt;s.motion.time+=dt;
+ if(s.ending){
+  const elapsed=s.visualClock-s.ending.at;
+  if(s.ending.kind==="goal"){
+   const hit=s.ending.hit,b=s.b,t=clamp(elapsed/.24,0,1),travel=1-(1-t)**3;
+   b.x=clamp(hit.x+s.ending.ballVX*.09*travel,-GW+.05,GW-.05);
+   b.y=-.03-3.35*travel;
+   b.z=Math.max(0,hit.z*(1-t*.75));
+  }
+  if(elapsed>=s.ending.delay){
+   if(s.ending.kind==="goal")scoreGoal(s);
+   else endScene(...s.ending.result);
+  }
+  return;
+ }
+ if(!s.motion)return;
+ const m=state.match;s.clock+=dt;s.elapsed+=dt;s.motion.time+=dt;
  if(s.elapsed>31||s.actions>14){endScene('Die Mannschaft baut neu auf.');return;}
+ if(s.motion.type==="windup"){
+  if(s.motion.time>=s.motion.duration)releaseKick(s,...s.motion.args);
+  return;
+ }
  if(s.motion.type==='think'){if(s.motion.time>.30)aiDecision(s,s.motion.id);return;}
  if(s.motion.type==='dribble'){
-  const mo=s.motion,p=s.players.find(q=>q.id===mo.id);p.x=clamp(p.x+mo.ux*mo.speed*dt,-33,33);p.y=clamp(p.y+mo.uy*mo.speed*dt,.9,89);p.angle=Math.atan2(mo.uy,mo.ux);p.walk+=mo.speed*dt*2.7;s.b.x=p.x+mo.ux*.9;s.b.y=p.y+mo.uy*.9;
+  const mo=s.motion,p=s.players.find(q=>q.id===mo.id);p.x=clamp(p.x+mo.ux*mo.speed*dt,-33,33);p.y=clamp(p.y+mo.uy*mo.speed*dt,.9,89);p.angle=Math.atan2(mo.uy,mo.ux);p.walk+=mo.speed*dt*2.7;p.speed=mo.speed;
+  if(Math.floor((p.walk-mo.speed*dt*2.7)/Math.PI)!==Math.floor(p.walk/Math.PI))StartelfMatchAudio.play("touch",.65);
+  s.b.x=p.x+mo.ux*.9;s.b.y=p.y+mo.uy*.9;
   updatePlayers(s,dt);updateKeeper(s,dt);if(m.phase!=='scene')return;
-  const d=s.players.filter(q=>q.team==='away').find(q=>dist(q,s.b)<.73);if(d&&mo.time>.22){if(s.random()<dt*(.9+d.rating*.025)*(mo.id===0?clamp(1.3-(mo.skill||35)*.008,.55,1.3):1)){endScene('Der Verteidiger gewinnt den Zweikampf.','away');return;}}
+  const d=s.players.filter(q=>q.team==='away').find(q=>dist(q,s.b)<.73);if(d&&mo.time>.22){if(s.random()<dt*(.9+d.rating*.025)*(mo.id===0?clamp(1.3-(mo.skill||35)*.008,.55,1.3):1)){StartelfMatchAudio.play("touch",.9);
+   startSceneOutcome(s,"tackle",{player:d.id,pose:"tackle",loser:p.id,fall:mo.speed>4.5,result:["Der Verteidiger gewinnt den Zweikampf.","away"]});return;}}
   if(mo.time>=mo.duration){s.motion=null;if(mo.id===0){const moved=Math.hypot(p.x-mo.startX,p.y-mo.startY);if(moved>=2){const after=Math.min(...s.players.filter(q=>q.team==='away').map(q=>dist(q,p)));const escaped=mo.pressure<4.2&&after>mo.pressure+1;sceneDevelopment(s,6,escaped?12:5);if(escaped)sceneDevelopment(s,2,3);}s.good=true;m.rating=clamp(m.rating+.10,1,10);s.comment='Du bist am Ball. Wähle deine nächste Aktion.';updateControls();}else{s.motion={type:'think',time:0,id:mo.id};}}
   return;
  }
  const b=s.b,mo=s.motion,old={x:b.x,y:b.y,z:b.z};b.vx+=-b.vy*b.spin*.095*dt;b.vy+=b.vx*b.spin*.095*dt;const drag=b.z>.1?.15:.85;b.vx*=Math.exp(-drag*dt);b.vy*=Math.exp(-drag*dt);b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.vz-=9.81*dt;
  if(b.z<0){b.z=0;b.vz=Math.abs(b.vz)>.95?-b.vz*.37:0;}
- updatePlayers(s,dt);updateKeeper(s,dt);if(m.phase!=='scene')return;
- if(old.y>=0&&b.y<0){const t=old.y/(old.y-b.y),gx=old.x+(b.x-old.x)*t,gz=old.z+(b.z-old.z)*t;if(Math.abs(gx)<GW-.11&&gz<GH){scoreGoal(s);return;}if(Math.abs(Math.abs(gx)-GW)<.30&&gz<GH+.15||Math.abs(gz-GH)<.13&&Math.abs(gx)<GW){b.y=.15;b.vy=Math.abs(b.vy)*.65;b.vx*=.8;b.vz*=.65;s.lastPass=null;s.shot=null;s.comment='Pfosten oder Latte! Der Ball springt zurück.';}else{endScene('Der Ball geht am Tor vorbei.','neutral');return;}}
+ updatePlayers(s,dt);updateKeeper(s,dt);if(s.ending||m.phase!=='scene')return;
+ if(old.y>=0&&b.y<0){const t=old.y/(old.y-b.y),gx=old.x+(b.x-old.x)*t,gz=old.z+(b.z-old.z)*t;if(Math.abs(gx)<GW-.11&&gz<GH){startSceneOutcome(s,'goal',{hit:{x:gx,z:gz,force:clamp(Math.hypot(b.vx,b.vy)/18,.3,2.4)}});return;}if(Math.abs(Math.abs(gx)-GW)<.30&&gz<GH+.15||Math.abs(gz-GH)<.13&&Math.abs(gx)<GW){b.y=.15;b.vy=Math.abs(b.vy)*.65;b.vx*=.8;b.vz*=.65;s.lastPass=null;s.shot=null;s.comment='Pfosten oder Latte! Der Ball springt zurück.';s.postHit={x:gx,z:gz,at:s.visualClock};StartelfMatchAudio.play('post');}else{StartelfMatchAudio.play('miss');startSceneOutcome(s,'miss',{result:['Der Ball geht am Tor vorbei.','neutral']});return;}}
  if(Math.abs(b.x)>34||b.y>90){endScene('Der Ball geht ins Aus.');return;}
- if(mo.time>mo.ignore){const candidates=s.players.filter(p=>!(p.id===mo.kicker&&mo.time<.38)&&dist(p,b)<(mo.action==='pass'&&b.z>1.3?1.12:.92)&&b.z<(mo.action==='pass'&&b.vz<1?2.45:1.7)).sort((p,q)=>dist(p,b)-dist(q,b));if(candidates.length){const p=candidates[0];if(p.team==='away'&&mo.action==='shot'&&Math.hypot(b.vx,b.vy)>12){b.vx+=(s.random()-.5)*9;b.vy=-b.vy*.24;b.vz=2.6;mo.goalAttempt=false;mo.standard=-1;mo.kicker=p.id;mo.time=0;s.lastPass=null;s.shot=null;s.comment='Der Schuss wird abgeblockt!';}else{takeBall(s,p);return;}}}
+ if(mo.time>mo.ignore){const candidates=s.players.filter(p=>!(p.id===mo.kicker&&mo.time<.38)&&dist(p,b)<(mo.action==='pass'&&b.z>1.3?1.12:.92)&&b.z<(mo.action==='pass'&&b.vz<1?2.45:1.7)&&!(mo.passTarget!=null&&p.id!==mo.passTarget&&StartelfMatchPass.clears(p,b,mo.time))).sort((p,q)=>dist(p,b)-dist(q,b));if(candidates.length){const p=candidates[0];if(p.team==='away'&&mo.action==='shot'&&Math.hypot(b.vx,b.vy)>12){b.vx+=(s.random()-.5)*9;b.vy=-b.vy*.24;b.vz=2.6;mo.goalAttempt=false;mo.standard=-1;mo.kicker=p.id;mo.time=0;s.lastPass=null;s.shot=null;s.comment='Der Schuss wird abgeblockt!';}else{takeBall(s,p);return;}}}
  if(mo.action==='pass'&&Math.hypot(b.vx,b.vy)<.75&&b.z<.1){
   // Allow the receiver to run to a short or stopped pass instead of
   // instantly giving the ball away or teleporting it to a distant player.
@@ -711,65 +959,43 @@ function stepScene(s,dt){
   if(mo.time-mo.slowSince>1.8||mo.time>9.5)endScene('Der Ball wird geklärt.');
  }else if(mo.time>8){const nearest=s.players.slice().sort((p,q)=>dist(p,b)-dist(q,b))[0];if(b.z<2.45&&dist(nearest,b)<.92)takeBall(s,nearest);else endScene('Der Ball wird geklärt.');}
 }
+function startSceneOutcome(s,kind,details={}){
+ const m=state.match,late=m.minute>=85;
+ const record=state.life?.records?.goalsMatch||0,selfGoal=s.shot?.by===0||!s.shot&&s.lastTouch===0;
+ const newRecord=kind==="goal"&&selfGoal&&record>0&&m.goals+1>record;
+ const deciding=kind==="goal"&&late&&m.home===m.away;
+ const feature=newRecord?"Persönlicher Torrekord":deciding?"Last-Minute-Tor":kind==="goal"&&m.life?.title?m.life.title:"";
+ const delay=s.quiet ? .16 : kind==="goal" ? (late||s.environment?.major ? .86 : .71) : kind==="miss" ? .34 : .53;
+ s.ending={kind,at:s.visualClock||0,delay,late,feature,...details};
+ s.passTarget=null;
+ if(kind==="goal"){
+  const b=s.b;s.ending.ballVX=b.vx;
+  b.x=details.hit.x;b.z=details.hit.z;b.y=-.03;
+  StartelfMatchAudio.play("net",clamp(details.hit.force,.55,1.25));
+  StartelfMatchAudio.play("goal");
+  const score=document.querySelector('.field-score [data-side="home"] strong');
+  if(score)score.textContent=String(m.home+1);
+  const caption=document.querySelector("#scene-celebration");
+  if(caption&&feature){caption.hidden=false;caption.textContent=feature;}
+ }
+ updateControls();
+}
 function scoreGoal(s){const m=state.match,by=s.shot?.by??s.lastTouch,assist=s.shot?.assist; m.home++;if(m.life?.title)m.celebrationUntil=m.minute+2;m.goals+=by===0?1:0;const ownAssist=by!==0&&assist===0;if(ownAssist){m.assists++;sceneDevelopment(s,1,15);}if(by===0){m.bestGoal=Math.max(m.bestGoal||0,Math.round(clamp(36+(s.motion?.shotFrom||14)*.9+Math.abs(s.b.x)*2+(m.finalStage?5:0)-(s.kind==='penalty'?13:0),22,100)));sceneDevelopment(s,0,20);const std=s.shot?.standard??-1;if(std===0||std===1)sceneDevelopment(s,std+3,24);else if(std===2)sceneDevelopment(s,5,20);}s.good=true;m.rating=clamp(m.rating+(by===0?1.05:ownAssist?.82:.13),1,10);const scorer=s.players.find(p=>p.id===by)?.name||'Mitspieler';event(m.minute,`${scorer} trifft!`, 'home','goal',by===0?'DEIN TOR!':ownAssist?'DEINE TORVORLAGE!':'TOR!',`${assist!==null&&assist!==undefined?'Vorlage: '+(s.players.find(p=>p.id===assist)?.name||'Mitspieler')+' · ':''}Note ${m.rating.toFixed(1)}`);endScene('',null);}
 function endScene(message,side='neutral',kind='normal',title=''){
  const m=state.match;if(!m||m.phase!=='scene')return;if(message)event(m.minute,message,side,kind,title);recordSceneDevelopment(m,activeScene);if(activeScene?.good)m.successes++;else m.rating=clamp(m.rating-.18,1,10);m.index++;m.phase='ticker';activeScene=null;mountedCanvas=null;save();render();
 }
-function paintGoal(c){
- const g=GW,depth=4.8,front=-1.85,rear=-depth,back=g-.65;
- const a={x:-g,y:front},b={x:g,y:front},d={x:-back,y:rear},e={x:back,y:rear};
- const lerp=(p,q,t)=>({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t});
- const path=(p,q)=>{c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);};
- c.save();
- c.fillStyle='#0a2b125c';c.beginPath();c.moveTo(-g-.35,.4);c.lineTo(g+.55,.4);c.lineTo(back+2.2,rear+.6);c.lineTo(-back+1,rear-.5);c.closePath();c.fill();
- const shade=c.createLinearGradient(0,rear,0,0);shade.addColorStop(0,'#182f256e');shade.addColorStop(.55,'#a4b9ad24');shade.addColorStop(1,'#e1ece11a');
- c.fillStyle=shade;c.beginPath();c.moveTo(-g,0);c.lineTo(g,0);c.lineTo(e.x,e.y);c.lineTo(d.x,d.y);c.closePath();c.fill();
- // Back, side and roof mesh, with a second layer of fine highlights on the nylon knots.
- c.lineWidth=.066;c.strokeStyle='#e7eee1b8';c.beginPath();
- for(let i=0;i<=30;i++){const t=i/30,p=lerp(a,b,t),q=lerp(d,e,t);path(p,q);path({x:q.x,y:q.y},{x:q.x,y:q.y+1.55});}
- for(let i=0;i<=8;i++){const t=i/8;path(lerp(a,d,t),lerp(b,e,t));}
- c.stroke();
- c.strokeStyle='#acbdb1b0';c.lineWidth=.065;c.beginPath();
- for(let i=0;i<=30;i++){const t=i/30,x=-g+2*g*t,xx=-back+2*back*t;path({x,y:0},{x:xx,y:rear+1.55});}
- for(let i=0;i<=8;i++){const t=i/8;path({x:-g+(.65*t),y:(rear+1.55)*t},{x:g-(.65*t),y:(rear+1.55)*t});}
- for(const side of [-1,1]){for(let i=0;i<=7;i++){const t=i/7,x=side*(g-.65*t),y=rear*t;path({x,y:y+1.55*t},{x,y:y+front*(1-t)});}for(let i=0;i<=4;i++){const t=i/4;path({x:side*g,y:front*t},{x:side*back,y:rear+1.55*(1-t)});}}
- c.stroke();
- // Rear frame plus softly lit, round white front posts and crossbar.
- c.lineCap='round';c.lineJoin='round';c.strokeStyle='#586e5e';c.lineWidth=.28;c.beginPath();path(d,e);path(a,d);path(b,e);path(d,{x:d.x,y:rear+1.55});path(e,{x:e.x,y:rear+1.55});c.stroke();
- c.strokeStyle='#c2cec5';c.lineWidth=.19;c.beginPath();path(d,e);path(a,d);path(b,e);c.stroke();
- c.strokeStyle='#45574d';c.lineWidth=.46;c.beginPath();c.moveTo(-g,0);c.lineTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(g,0);c.stroke();
- c.strokeStyle='#f9fff9';c.lineWidth=.33;c.beginPath();c.moveTo(-g,0);c.lineTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(g,0);c.stroke();
- c.strokeStyle='#a5b8ab';c.lineWidth=.08;c.beginPath();path({x:-g+.14,y:front+.1},{x:g-.14,y:front+.1});c.stroke();
- for(const x of [-g,g]){c.fillStyle='#ffffff';c.beginPath();c.arc(x,0,.19,0,Math.PI*2);c.fill();}
- c.restore();
-}
-function paintField(c){
- // Smooth shaded grass, mowing stripes and detailed markings.
- const grad=c.createLinearGradient(-34,0,34,90);grad.addColorStop(0,'#2ba21b');grad.addColorStop(.55,'#248f16');grad.addColorStop(1,'#218717');c.fillStyle=grad;c.fillRect(-60,-18,120,125);
- for(let j=-1;j<11;j++){c.fillStyle=j%2===0?'#64bb2615':'#06480913';c.fillRect(-60,j*9,120,9);}
- const r=rnd(18543);c.fillStyle='#dafbc115';for(let i=0;i<1050;i++){const x=-36+r()*72,y=-7+r()*100;c.fillRect(x,y,.10,.26+r()*.28);}c.fillStyle='#0c470c12';for(let i=0;i<680;i++)c.fillRect(-36+r()*72,-7+r()*100,.15,.25+r()*.2);
- c.lineWidth=.25;c.strokeStyle='#e2f5d6dd';c.strokeRect(-33.8,0,67.6,L);c.strokeRect(-20.15,0,40.3,16.5);c.strokeRect(-9.15,0,18.3,5.5);c.beginPath();c.arc(0,11,9.15,Math.asin(5.5/9.15),Math.PI-Math.asin(5.5/9.15));c.stroke();c.beginPath();c.moveTo(-33.8,L/2);c.lineTo(33.8,L/2);c.stroke();c.beginPath();c.arc(0,L/2,9.15,0,Math.PI*2);c.stroke();c.fillStyle='#edf8de';c.beginPath();c.arc(0,11,.24,0,7);c.fill();
- for(const side of [-1,1]){const x=side*33.8;c.strokeStyle='#e2f5d6dd';c.lineWidth=.19;c.beginPath();c.arc(x,0,1.05,side<0?0:Math.PI/2,side<0?Math.PI/2:Math.PI);c.stroke();c.strokeStyle='#f7f7e6';c.lineWidth=.15;c.beginPath();c.moveTo(x,0);c.lineTo(x,-1.7);c.stroke();c.fillStyle='#f2d13d';c.beginPath();c.moveTo(x,-1.7);c.lineTo(x-side*1.05,-1.35);c.lineTo(x,-.95);c.fill();}
- paintGoal(c);
-}
-function paintPitch(c,s,w,h){
- const {scale:S,scaleY:SY,ox,oy,dpr}=s.view;c.setTransform(dpr,0,0,dpr,0,0);
- const cacheKey=[w,h,S,SY,ox,oy,dpr].join(':');
- if(!s.pitchCache||s.pitchCache.key!==cacheKey){
-   const buffer=document.createElement('canvas');buffer.width=Math.max(1,Math.round(w*dpr));buffer.height=Math.max(1,Math.round(h*dpr));
-   const ctx=buffer.getContext('2d',{alpha:false});ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#248e1b';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(ox,oy);ctx.scale(S,SY);paintField(ctx);ctx.restore();s.pitchCache={key:cacheKey,canvas:buffer};
+function drawMatchGuides(c,s){
+ if(s.ending)return;
+ const {scale,scaleY,ox,oy}=s.view;
+ c.save();c.translate(ox,oy);c.scale(scale,scaleY);
+ if(!s.motion&&!s.strike&&s.owner===0&&s.action==="pass"&&!isCornerAim(s)&&s.kind!=="penalty"){
+  const offside=offsideSnapshot(s,0,false);
+  if(offside.ids.length&&offside.line>0){
+   c.strokeStyle="#fce16b9e";c.lineWidth=.14;c.setLineDash([.7,.55]);
+   c.beginPath();c.moveTo(-33.8,offside.line);c.lineTo(33.8,offside.line);c.stroke();c.setLineDash([]);
+  }
  }
- c.drawImage(s.pitchCache.canvas,0,0,w,h);c.save();c.translate(ox,oy);c.scale(S,SY);
- // Visual offside guide appears only before normal passes, never at the initial corner.
- if(!s.motion&&!s.strike&&s.owner===0&&s.action==='pass'&&!isCornerAim(s)&&s.kind!=='penalty'){
-   const o=offsideSnapshot(s,0,false);if(o.ids.length&&o.line>0){c.save();c.strokeStyle='#fce16b9e';c.lineWidth=.14;c.setLineDash([.7,.55]);c.beginPath();c.moveTo(-33.8,o.line);c.lineTo(33.8,o.line);c.stroke();c.setLineDash([]);c.restore();}
- }
- const [kitA,kitB]=kitsFor(teamFor(state.match,'home'),teamFor(state.match,'away'));const roster=[...s.players,s.gk].sort((a,b)=>a.y-b.y);
- for(const p of roster)drawPlayer(c,p,p.keeper?{primary:colorDist(kitA.primary,'#f3d731')<125||colorDist(kitB.primary,'#f3d731')<125?'#ef7f29':'#f3d731',secondary:'#242c26'}:p.team==='home'?kitA:kitB,p.id===0,s.owner===p.id);
- const b=s.b;c.fillStyle='#072a1266';c.beginPath();c.ellipse(b.x+.28,b.y+.24,.48,.28,0,0,7);c.fill();const by=b.y-b.z*.70;const shine=c.createRadialGradient(b.x-.12,by-.14,.03,b.x,by,.39);shine.addColorStop(0,'#ffffff');shine.addColorStop(.75,'#eef5ec');shine.addColorStop(1,'#8e9b90');c.fillStyle=shine;c.strokeStyle='#26362b';c.lineWidth=.07;c.beginPath();c.arc(b.x,by,.40,0,7);c.fill();c.stroke();c.fillStyle='#354139';c.beginPath();c.arc(b.x+.10,by-.04,.11,0,7);c.fill();
- if(!s.motion&&!s.strike&&s.owner===0){c.strokeStyle='#9bff807d';c.lineWidth=.20;c.beginPath();c.arc(b.x,b.y,1.35,0,7);c.stroke();c.fillStyle='#83ed702b';c.fill();}
  if(s.drag)paintAimArrow(c,s);
-
  c.restore();
 }
 function paintAimArrow(c,s){
@@ -782,20 +1008,6 @@ function paintAimArrow(c,s){
  c.fillStyle=color;c.strokeStyle='#0c2419bb';c.lineWidth=.11;c.beginPath();c.moveTo(endX,endY);c.lineTo(endX-2.0*Math.cos(angle-.48),endY-2.0*Math.sin(angle-.48));c.lineTo(endX-2.0*Math.cos(angle+.48),endY-2.0*Math.sin(angle+.48));c.closePath();c.fill();c.stroke();c.restore();
 }
 function powerColor(p){const stops=[[65,220,70],[243,221,43],[232,112,25],[172,16,24]];const q=clamp(p,0,1)*3,i=Math.min(2,Math.floor(q)),t=q-i;return `rgb(${stops[i].map((v,j)=>Math.round(v+(stops[i+1][j]-v)*t)).join(',')})`;}
-function drawPlayer(c,p,kit,isOwn,hasBall){
- const x=p.x,y=p.y,phase=Math.sin(p.walk||0),dive=p.keeper&&p.dive>0&&p.pose==='dive';c.save();c.translate(x,y);c.fillStyle='#0a381e5c';c.beginPath();c.ellipse(.70,.40,.96,.53,-.2,0,7);c.fill();
- if(isOwn){c.strokeStyle='#e5ff83d9';c.lineWidth=.20;c.beginPath();c.ellipse(0,.15,1.12,.79,0,0,7);c.stroke();}
- if(dive){c.rotate(p.x>=0?Math.PI/2:-Math.PI/2);c.translate(.3,0);}
- const swing=(p.kick||0)>0?-.75:phase*.35;
- c.lineCap='round';c.strokeStyle='#242824';c.lineWidth=.35;c.beginPath();c.moveTo(-.25,-.28);c.lineTo(-.29,.34+swing);c.moveTo(.25,-.28);c.lineTo(.29,.34-swing);c.stroke();c.strokeStyle=kit.secondary;c.lineWidth=.25;c.beginPath();c.moveTo(-.29,.16+swing);c.lineTo(-.32,.56+swing);c.moveTo(.29,.16-swing);c.lineTo(.32,.56-swing);c.stroke();c.strokeStyle='#161c19';c.lineWidth=.22;c.beginPath();c.moveTo(-.32,.55+swing);c.lineTo(-.40,.73+swing);c.moveTo(.32,.55-swing);c.lineTo(.42,.73-swing);c.stroke();
- c.fillStyle=kit.secondary;c.beginPath();c.roundRect(-.46,-.54,.92,.44,.12);c.fill();
- const arm=p.keeper&&['jump','save','dive'].includes(p.pose)?1.05:.60;c.strokeStyle=p.skin;c.lineWidth=.24;c.beginPath();c.moveTo(-.43,-1.07);c.lineTo(-arm,-.58+phase*.10);c.moveTo(.43,-1.07);c.lineTo(arm,-.58-phase*.10);c.stroke();
- const shirt=c.createLinearGradient(-.5,-1.3,.5,-.35);shirt.addColorStop(0,kit.primary);shirt.addColorStop(.55,kit.primary);shirt.addColorStop(1,kit.secondary);c.fillStyle=kit.primary;c.beginPath();c.roundRect(-.52,-1.38,1.04,.92,.23);c.fill();c.fillStyle='#ffffff16';c.fillRect(-.41,-1.28,.14,.67);if(kit.pattern==='stripe'){c.fillStyle=kit.secondary;c.fillRect(-.13,-1.37,.26,.85);}c.strokeStyle='#10231c66';c.lineWidth=.08;c.stroke();c.fillStyle=kit.primary;c.beginPath();c.roundRect(-.65,-1.30,.26,.40,.09);c.roundRect(.39,-1.30,.26,.40,.09);c.fill();
- if(p.captain){c.fillStyle='#ffdc4c';c.fillRect(-.66,-1.14,.28,.13);c.fillStyle='#281d0b';c.fillRect(-.59,-1.12,.11,.08);}
- c.fillStyle=p.skin;c.beginPath();c.arc(0,-1.59,.31,0,7);c.fill();c.fillStyle=p.hair||'#3c2b21';c.beginPath();c.arc(0,-1.68,.29,Math.PI,Math.PI*2);c.fill();if(p.keeper){c.fillStyle='#f4f4ed';c.beginPath();c.arc(-arm,-.58+phase*.1,.16,0,7);c.arc(arm,-.58-phase*.1,.16,0,7);c.fill();}
- if(isOwn){c.fillStyle='#f0ff9b';c.beginPath();c.moveTo(-.29,-2.28);c.lineTo(.29,-2.28);c.lineTo(0,-1.98);c.fill();}
- c.restore();
-}
 function finishLeague(m) {
   const won=m.home>m.away;
   const draw=m.home===m.away;
@@ -822,7 +1034,7 @@ function actions(action) {
   if(typeAction(action,'speed-')){tickerSpeed=Number(action.slice(6));return render();}
   if(action==='continue-ticker')return next();
   if(action==='skip-intro'){tick(true);return;}
-  if(action==='act-dribble'||action==='act-shot'||action==='act-pass'){if(activeScene&&!activeScene.motion&&!activeScene.strike&&!activeScene.drag){activeScene.action=action.slice(4);updateControls();}return;}
+  if(action==='act-dribble'||action==='act-shot'||action==='act-pass'){if(activeScene&&!activeScene.motion&&!activeScene.strike&&!activeScene.drag&&!activeScene.ending){activeScene.action=action.slice(4);if(activeScene.action!=='pass')activeScene.passTarget=null;updateControls();}return;}
   if(action==='cancel-strike'){if(activeScene){activeScene.strike=null;document.querySelector('#strike-overlay')?.classList.remove('show');updateControls();}return;}
   if(action==='end-scene'&&activeScene&&!activeScene.motion){return endScene('Der Angriff wird neu aufgebaut.');}
   if(action==='leave' && state.match?.done){state.match=null;aim=null;}
@@ -871,18 +1083,18 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="trophy-data.js?v=3.1.1"></script>
-<script src="award-art.js?v=3.1.1"></script>
-<script src="career-life-data.js?v=3.1.1"></script>
-<script src="career-inbox.js?v=3.1.1"></script>
-<script src="career-staff.js?v=3.1.1"></script>
-<script src="career-finance.js?v=3.1.1"></script>
-<script src="career-awards.js?v=3.1.1"></script>
-<script src="career-life.js?v=3.1.1"></script>
-<script src="career-life-ui.js?v=3.1.1"></script>
+<script src="trophy-data.js?v=3.2.0"></script>
+<script src="award-art.js?v=3.2.0"></script>
+<script src="career-life-data.js?v=3.2.0"></script>
+<script src="career-inbox.js?v=3.2.0"></script>
+<script src="career-staff.js?v=3.2.0"></script>
+<script src="career-finance.js?v=3.2.0"></script>
+<script src="career-awards.js?v=3.2.0"></script>
+<script src="career-life.js?v=3.2.0"></script>
+<script src="career-life-ui.js?v=3.2.0"></script>
 <dialog id="startelf-inbox-dialog" class="inbox-dialog" aria-label="Posteingang"></dialog>
-<script src="career-inbox-ui.js?v=3.1.1"></script>
-<script src="career-v2.js?v=3.1.1"></script>
-<script src="pwa-update.js?v=3.1.1"></script>
+<script src="career-inbox-ui.js?v=3.2.0"></script>
+<script src="career-v2.js?v=3.2.0"></script>
+<script src="pwa-update.js?v=3.2.0"></script>
 </body>
 </html>
