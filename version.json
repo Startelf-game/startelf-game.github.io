@@ -2,6 +2,7 @@
   "version": "2.6.7",
   "name": "Aufgeräumtes Mehr-Menü",
   "notes": [
+    "Alle sechs Bereiche im Mehr-Menü haben eigene illustrierte Icons.",
     "Battle Pass und Tagesaufgaben wurden entfernt.",
     "Die Navigation im Mehr-Menü reicht auf Smartphones bis zum unteren Bildschirmrand.",
     "Lange Menünamen wie Nationalmannschaften passen in ihre Kacheln."

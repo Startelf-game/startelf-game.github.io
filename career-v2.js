@@ -479,7 +479,22 @@
     const table=leaguePanel();
     return `<div class="hub-grid career-clean${table?"":" career-clean-single"}"><div class="hub-main">${panels}</div>${table}</div>`;
   };
-  function moreView(){return heading("Weitere Bereiche","Deine Karriere verwalten")+`<section class="card more-grid">${[["▤","Vereinszentrale","open-manage"],["▥","Stats","open-stats"],["▣","Saisonarchiv","open-seasonbook"],["◉","Wettbewerbe","open-competitions"],["⚑","National<wbr>mannschaften","open-nations"],["⌂","Hauptmenü","main-menu"]].map(([icon,label,action])=>`<button data-action="${action}"><span aria-hidden="true">${icon}</span><b>${label}</b></button>`).join("")}</section>`;}
+  function moreView(){
+    const items = [
+      ["club", "Vereinszentrale", "open-manage"],
+      ["stats", "Stats", "open-stats"],
+      ["archive", "Saisonarchiv", "open-seasonbook"],
+      ["competitions", "Wettbewerbe", "open-competitions"],
+      ["nations", "National<wbr>mannschaften", "open-nations"],
+      ["home", "Hauptmenü", "main-menu"],
+    ];
+    return heading("Weitere Bereiche","Deine Karriere verwalten")+`<section class="card more-grid">${items.map(([icon,label,action])=>
+      `<button type="button" data-action="${action}">
+        <img class="more-art" src="./icons/more-${icon}.webp" width="216" height="216" alt="" draggable="false" decoding="async">
+        <b>${label}</b>
+      </button>`
+    ).join("")}</section>`;
+  }
   function updateNav(){
     const primary=[["career","Karriere"],["training","Entwicklung"],["feed","Social Feed"],["world","Fußballwelt"],["more","Mehr"]];
     const active=["manage","cups","nations","stats","seasonbook"].includes(tab)?"more":tab;
