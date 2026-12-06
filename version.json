@@ -1,8 +1,9 @@
 {
-  "version": "2.6.5",
-  "name": "Neuer Fußball im Treffpunkt-Fenster",
+  "version": "2.6.6",
+  "name": "Trophäen der Fußballwettbewerbe",
   "notes": [
-    "Detaillierter schwarz-weißer Fußball mit räumlich gewölbten Ledersegmenten, feinen Nähten und Lichtreflexen.",
-    "Größere Darstellung im Treffpunkt-Fenster; Schuss- und Passsteuerung unverändert."
+    "Eigene Pokalbilder für die zugeordneten Ligen und Turniere, darunter Champions League, Weltmeisterschaft und U17-Weltmeisterschaft.",
+    "Die Bilder erscheinen auch bei der Finalfeier, in der Statistik, im Trophäenraum und im Saisonarchiv.",
+    "Bildnachweise stehen in der Wettbewerbsübersicht."
   ]
 }

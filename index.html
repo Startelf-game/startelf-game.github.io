@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-startelf-build="2.6.5">
+<html lang="de" data-startelf-build="2.6.6">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -135,6 +135,15 @@ body.in-scene{background:#175b12!important}body.in-scene .top,body.in-scene #nav
 .tournament-fixture-links{display:flex;justify-content:flex-start;margin-top:8px}.tournament-fixture-links button{min-height:44px;font-size:.77rem;padding:8px 13px}
 .tournament-preview-note{font-size:.77rem;padding:9px;border:1px solid var(--line);border-radius:8px;line-height:1.45;color:var(--muted)}
 .strike-panel #strike-ball{max-width:250px;aspect-ratio:1;filter:drop-shadow(0 11px 9px #0008);-webkit-tap-highlight-color:transparent}
+.trophy-label{display:flex;align-items:center;gap:8px;min-width:0}
+.competition-trophy{width:32px;height:36px;flex:none;object-fit:contain;vertical-align:middle}
+span.competition-trophy{display:inline-grid;place-items:center}
+.competition-trophy.bracket-trophy{width:17px;height:17px}
+.competition-trophy.detail-trophy{display:block;width:94px;height:110px;margin:12px auto}
+img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh);object-fit:contain;filter:drop-shadow(0 6px 16px #fbc84d64)}
+.trophy-credits{padding-left:20px;overflow-wrap:anywhere}
+.trophy-credits li+li{margin-top:7px}
+.trophy-credits a{color:inherit}
 </style>
 </head>
 <body>
@@ -155,11 +164,11 @@ body.in-scene{background:#175b12!important}body.in-scene .top,body.in-scene #nav
   <button type="button" id="update-later" class="wide">Später</button>
  </section>
 </div>
-<script src="world-data.js?v=2.6.5"></script>
-<script src="world-data-extra.js?v=2.6.5"></script>
-<script src="rating-data.js?v=2.6.5"></script>
-<script src="world-engine.js?v=2.6.5"></script>
-<script src="competitions.js?v=2.6.5"></script>
+<script src="world-data.js?v=2.6.6"></script>
+<script src="world-data-extra.js?v=2.6.6"></script>
+<script src="rating-data.js?v=2.6.6"></script>
+<script src="world-engine.js?v=2.6.6"></script>
+<script src="competitions.js?v=2.6.6"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -872,7 +881,8 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="career-v2.js?v=2.6.5"></script>
-<script src="pwa-update.js?v=2.6.5"></script>
+<script src="trophy-data.js?v=2.6.6"></script>
+<script src="career-v2.js?v=2.6.6"></script>
+<script src="pwa-update.js?v=2.6.6"></script>
 </body>
 </html>

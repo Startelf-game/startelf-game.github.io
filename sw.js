@@ -2,20 +2,25 @@
  "use strict";
  const PREFIX="startelf-pwa-shell-",CACHE=PREFIX+BUILD,root=self.registration.scope;
  const url=p=>new URL(p,root).href;
- const files=["index.html","world-data.js","world-data-extra.js","rating-data.js","world-engine.js","competitions.js","career-v2.js","pwa-update.js"].map(p=>url(p+"?v="+BUILD));
+ importScripts(url("trophy-data.js?v="+BUILD));
+ const files=["index.html","trophy-data.js","world-data.js","world-data-extra.js","rating-data.js","world-engine.js","competitions.js","career-v2.js","pwa-update.js"].map(p=>url(p+"?v="+BUILD));
  const shell=files[0];
  const navAssets=["career","training","feed","world","more"].map(key=>url("icons/nav-"+key+".webp"));
- const assets=new Set([...files,url("manifest.webmanifest"),url("icons/startelf-192.png"),url("icons/startelf-512.png"),...navAssets]);
+ const trophies=Object.values(self.STARTELF_TROPHIES).map(entry=>url("trophies/"+entry.file));
+ const assets=new Set([...trophies,...files,url("manifest.webmanifest"),url("icons/startelf-192.png"),url("icons/startelf-512.png"),...navAssets]);
  self.addEventListener("install",e=>e.waitUntil((async()=>{
    const cache=await caches.open(CACHE);
    try{
      const response=await fetch(shell,{cache:"reload",credentials:"same-origin"});
      if(!response.ok||!(await response.clone().text()).includes('data-startelf-build="'+BUILD+'"'))throw new Error("STARTELF release not ready");
      await cache.put(shell,response);
-     for(const asset of [...assets].filter(a=>a!==shell)){
-       const r=await fetch(asset,{cache:"reload",credentials:"same-origin"});
-       if(!r.ok)throw new Error("Asset unavailable: "+asset);
-       await cache.put(asset,r);
+     const remaining=[...assets].filter(a=>a!==shell);
+     for(let i=0;i<remaining.length;i+=8){
+       await Promise.all(remaining.slice(i,i+8).map(async asset=>{
+         const r=await fetch(asset,{cache:"reload",credentials:"same-origin"});
+         if(!r.ok)throw new Error("Asset unavailable: "+asset);
+         await cache.put(asset,r);
+       }));
      }
    }catch(err){await caches.delete(CACHE);throw err;}
    // Do not skip waiting automatically; the player chooses a safe moment.
@@ -39,4 +44,4 @@
    // Old tabs can still load their own versioned assets after another tab updates.
    if(files.some(f=>new URL(f).pathname===u.pathname)&&u.searchParams.has("v")){e.respondWith((async()=>{const v=u.searchParams.get("v");if(/^\d+\.\d+\.\d+$/.test(v)){const old=await caches.open(PREFIX+v),hit=await old.match(req);if(hit)return hit;}return fetch(req);})());}
  });
-})("2.6.5");
+})("2.6.6");
