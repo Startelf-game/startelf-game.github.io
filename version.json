@@ -1,9 +1,9 @@
 {
-  "version": "2.6.3",
-  "name": "Nationalmannschaftswappen",
+  "version": "2.6.4",
+  "name": "Turnierphase & Wettbewerbs-Direktlink",
   "notes": [
-    "Alle 211 Nationalmannschaften mit Verbandswappen aus der bestehenden Wappensammlung.",
-    "Wappen in Weltrangliste, Mannschaftsdetails, Spielstand, Liveticker, Gruppenphase, Turnierbaum, Stats und Saisonarchiv.",
-    "Identische Zuordnung für Nachwuchs und A-Nationalmannschaften. Initialen als Fallback, falls ein externes Logo nicht geladen werden kann."
+    "Karriere zeigt bei Turnierspielen Gruppen-/Ligaphase mit Spieltag oder die konkrete K.-o.-Runde.",
+    "Kleiner Button Wettbewerb ansehen öffnet die richtige Austragung und den passenden Reiter.",
+    "Nationalmannschafts- und Vereinswappen auch in der Turnierkachel; Vorschau ohne Veränderung des Spielstands."
   ]
 }

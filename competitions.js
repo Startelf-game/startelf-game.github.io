@@ -224,6 +224,13 @@ window.StartelfCompetitionEngine = function StartelfCompetitionEngine(E){
     }
     if(guard>=16000)throw Error("Tournament simulation limit");c.day=limit;if(provided&&!provided.applied)throw Error("Tournament match not applied");return null;
   }
+  // Read-only preview of the exact upcoming fixture, including a not-yet-created edition.
+  function previewFixture(w,c,f){
+    if(!c||!f)return null;
+    const clone=JSON.parse(JSON.stringify(c)),wc={...w,ratings:{...w.ratings}};
+    const next=advance(wc,clone,f.day,m=>m.id===f.id&&m.day===f.day);
+    return next?clone.active[next.competitionId]||null:null;
+  }
   function nationKey(name){const aliases={"Kapverden":"Kap Verde","Jamaica":"Jamaika","Tschechische Republik":"Tschechien","Vereinigte Staaten":"USA","Korea":"Südkorea"};return Object.values(nations).find(x=>x.name===(aliases[name]||name))?.id||null;}
-  return {nations,extras,specs,map,create,team,advance,peek,nationKey,rank:ranking,nationalPool,setArchiveHook:fn=>{archiveHook=fn;},calendar,migrateCalendar:calendar.migrate,postponeRound:calendar.postponeRound};
+  return {nations,extras,specs,map,create,team,advance,peek,previewFixture,nationKey,rank:ranking,nationalPool,setArchiveHook:fn=>{archiveHook=fn;},calendar,migrateCalendar:calendar.migrate,postponeRound:calendar.postponeRound};
 };

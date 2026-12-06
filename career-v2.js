@@ -242,6 +242,7 @@
   document.addEventListener("submit",e=>{if(e.target.id!=="create-career")return;e.preventDefault();startNew(e.target);});
   document.addEventListener("change",e=>{const id=e.target.id;if(id==="create-country"){updateCreator(true);}else if(id==="create-league"){updateCreator();}else if(id==="create-club"){creatorPreview();}else if(id==="world-country"){worldCountry=e.target.value;worldLeague="";worldClub=null;render();}else if(id==="world-league"){worldLeague=e.target.value;worldClub=null;render();}});
   document.addEventListener("input",e=>{if(e.target.id==="create-search")updateCreator();if(e.target.id==="world-search"){const q=e.target.value.toLowerCase();document.querySelectorAll(".world-team").forEach(el=>{el.hidden=!el.dataset.name.includes(q);});}});
+  let upcomingFixture=()=>null;
   const C=window.StartelfCompetitionEngine?.(E);
   if(C){
   nationalities.splice(0,nationalities.length,...Object.values(C.nations).map(x=>x.name).sort((a,b)=>a.localeCompare(b,"de")));
@@ -268,6 +269,7 @@
   function compTeam(id){return C.team(state.world,state.comp,id)||{id,name:"Noch offen",rating:0,primary:"#70828a",secondary:"#ffffff"};}
   function resultName(id){return id?compTeam(id).name:"—";}
   function nextCompHorizon(){const f=nextFixture();return f?Math.max(state.world.day,f.day):Math.min(state.world.day+35,E.leagueFor(state.world,state.club)?.rollover??Infinity);}
+  upcomingFixture=()=>nextComp(nextCompHorizon());
   function applyCompAwards(){syncSeasonTitles();}
   function openTournament(f){
     const own=f.type==="club"?"c:"+state.club:nationId();if(!own||![f.home,f.away].includes(own))return;
@@ -326,7 +328,7 @@
     const f=nextComp(nextCompHorizon());
     if(!f)return html;
     const own=f.type==="club"?"c:"+state.club:nationId(),rival=f.home===own?f.away:f.home;
-    const card=`<section class="card offer-card"><div class="label">${safe(f.name)} · ${dateText(f.day)}</div><h2>${f.type==="nation"?"Nationalmannschaft":"Pokalspiel"}</h2><p>${safe(resultName(own))} – ${safe(resultName(rival))}</p><p class="tiny muted">${f.type==="nation"?"Du bist für dieses Spiel nominiert.":"Dieses Spiel steht vor deinem nächsten Ligatermin an."}</p>${button("Turnierspiel starten","play-comp","primary wide",state.energy<15)}</section>`;
+    const card=`<section class="card offer-card tournament-fixture-card"><div class="label">${safe(f.name)}</div><div class="tournament-fixture-stage"><span>${safe(fixtureStage(f))}</span><span>${dateText(f.day)}</span></div><h2>${f.type==="nation"?"Nationalmannschaft":"Pokalspiel"}</h2><div class="tournament-fixture-teams">${logoName(compTeam(own))}<span class="muted">–</span>${logoName(compTeam(rival))}</div><p class="tiny muted">${f.type==="nation"?"Du bist für dieses Spiel nominiert.":"Dieses Spiel steht vor deinem nächsten Ligatermin an."}</p>${button("Turnierspiel starten","play-comp","primary wide",state.energy<15)}<div class="tournament-fixture-links">${button("Wettbewerb ansehen","tourney-upcoming-"+encodeURIComponent(f.id),"compact")}</div></section>`;
     return card+html;
   };
   worldView=function(){return `<section class="card"><div class="row">${button("Wettbewerbe","open-competitions","compact")}${button("Nationalmannschaften","open-nations","compact")}</div></section>`+leagueWorldView();};
@@ -683,8 +685,8 @@
  document.addEventListener("change",e=>{if(screen!=="game"||state.match)return;if(e.target.id==="stats-season"){statSeason=e.target.value;render();}if(e.target.id==="archive-season"){archiveSeason=e.target.value;archiveSelected="";render();}});
  return {ensureSeasonBook,trackLeague,leagueSnapshot,cupSnapshot,matchContext,recordSeasonMatch,syncSeasonTitles,seasonOfferCandidates,processSeasonEnd,validOffers,statsView,archiveView,listArchive,finalHTML,koLabel};
 })();
-  const {tournamentPanels,competitionEditionView,bracket,groups,roundsOf,groupFixtures}=(function tournamentUI(){
- const selections=new Map(),editions=new Map();
+  const {tournamentPanels,competitionEditionView,bracket,groups,roundsOf,groupFixtures,fixtureStage}=(function tournamentUI(){
+ const selections=new Map(),editions=new Map();let upcomingPreview=null;
  const hasScore=r=>Number.isFinite(r[3])&&Number.isFinite(r[4]);
  const team=id=>id?C.team(state.world,state.comp,id)||{id,name:"Unbekannt",primary:"#70828a",secondary:"#fff"}:null;
  const name=id=>id?team(id).name:"Noch offen";
@@ -765,25 +767,45 @@
   const body=selected==="ko"?bracket(a,sides):selected==="groups"?groups(a,sides):selected==="schedule"?schedule(a,sides):selected==="stats"?statistics(a,sides):overview(a,sides);
   return `<div class="tourney-tabs" aria-label="Wettbewerbsansicht">${tabs.map(([id,label])=>`<button data-action="tourney-view-${encodeURIComponent(key)}|${id}" ${id===selected?'aria-current="page"':''}>${label}</button>`).join("")}</div>${body}`;
  }
+ function fixtureStage(f){
+  const spec=C.map[f.key];
+  if(f.phase==="ko")return f.isFinal||f.roundSize===2?"Finale":f.roundSize>2?koLabel(f.roundSize):"K.-o.-Runde "+(Number(f.round||0)+1);
+  if(f.phase==="groups")return (spec?.mode==="league36"?"Ligaphase":spec?.qual?"Qualifikation · Gruppenphase":"Gruppenphase")+" · Spieltag "+(Number(f.round||0)+1);
+  if(f.phase==="friendly")return "Freundschaftsspiel";
+  return "Spieltag "+(Number(f.round||0)+1);
+ }
  function competitionEditionView(key){
   const spec=C.map[key],active=Object.values(state.comp.active).filter(t=>t.key===key),book=Object.values(state.seasonBook?.cups||{}).filter(t=>t.key===key),hist=state.comp.history.filter(t=>t.key===key);
   const choices=new Map();for(const t of hist)choices.set(t.id,{...t,finished:true,legacyMissing:true});for(const t of book)choices.set(t.id,t);for(const t of active)choices.set(t.id,cupSnapshot(t));
+  if(upcomingPreview?.key===key&&editions.get(key)===upcomingPreview.snapshot.id)choices.set(upcomingPreview.snapshot.id,upcomingPreview.snapshot);
   const options=[...choices.values()].sort((a,b)=>b.year-a.year);
   const chosen=choices.get(editions.get(key))||options[0];
   const sides=chosen?[...new Set([...ownSides(),...(state.seasonBook?.cupRefs[chosen.id]||[]).map(x=>x.side)])]:ownSides();
-  return heading(spec.name,"Wettbewerbe · "+(chosen?.year||""))+`<section class="card tournament-card">${button("Zurück zu Wettbewerben","comp-back","compact")}<p class="tiny muted">Reale Saisonfenster · vereinfachte Turnierregeln und Auslosungen.</p>${options.length?`<label>Austragung<select id="tourney-edition" data-key="${safe(key)}">${options.map(t=>`<option value="${safe(t.id)}" ${t.id===chosen.id?"selected":""}>${t.year} · ${t.finished?"Abgeschlossen":"Laufend"}</option>`).join("")}</select></label>${chosen.legacyMissing?`<p class="muted">Historische Detaildaten wurden nicht gespeichert.</p>${chosen.winner?`<div class="archive-champion">${C.map[key]?.qual?"Erster":"🏆"} ${badge(chosen.winner)}</div>`:""}`:tournamentPanels(chosen,sides,"live:"+chosen.id)}`:'<p class="muted">Noch keine Austragung im Karrierezeitraum.</p>'}</section>`;
+  return heading(spec.name,"Wettbewerbe · "+(chosen?.year||""))+`<section class="card tournament-card">${button("Zurück zu Wettbewerben","comp-back","compact")}<p class="tiny muted">Reale Saisonfenster · vereinfachte Turnierregeln und Auslosungen.</p>${upcomingPreview?.key===key&&chosen?.id===upcomingPreview.snapshot.id?`<p class="tournament-preview-note">Vorschau auf deine nächste Partie · ${safe(upcomingPreview.stage)} · ${dateText(upcomingPreview.day)}. Noch nicht gespielte Ergebnisse bis zu diesem Termin sind eine Simulation.</p>${button("Zurück zu Karriere","tourney-career-back","compact")}`:""}${options.length?`<label>Austragung<select id="tourney-edition" data-key="${safe(key)}">${options.map(t=>`<option value="${safe(t.id)}" ${t.id===chosen.id?"selected":""}>${t.year} · ${t.finished?"Abgeschlossen":"Laufend"}</option>`).join("")}</select></label>${chosen.legacyMissing?`<p class="muted">Historische Detaildaten wurden nicht gespeichert.</p>${chosen.winner?`<div class="archive-champion">${C.map[key]?.qual?"Erster":"🏆"} ${badge(chosen.winner)}</div>`:""}`:tournamentPanels(chosen,sides,"live:"+chosen.id)}`:'<p class="muted">Noch keine Austragung im Karrierezeitraum.</p>'}</section>`;
  }
  const prev=actions;
  actions=function(action){
+  if(screen==="game"&&!state.match&&action==="tourney-career-back"){upcomingPreview=null;tab="career";render();window.scrollTo(0,0);return;}
+  if(screen==="game"&&!state.match&&action.startsWith("tourney-upcoming-")){
+   let id;try{id=decodeURIComponent(action.slice("tourney-upcoming-".length));}catch{return;}
+   // The card itself is generated by a read-only peek; reproduce that same fixture.
+   const f=upcomingFixture();if(!f||f.id!==id){render();return;}
+   const projected=C.previewFixture(state.world,state.comp,f);
+   upcomingPreview=projected?{key:f.key,snapshot:cupSnapshot(projected),stage:fixtureStage(f),day:f.day}:null;
+   editions.set(f.key,f.competitionId);
+   selections.set("live:"+f.competitionId,f.phase==="ko"?"ko":f.phase==="groups"?"groups":"schedule");
+   const out=prev("comp-"+encodeURIComponent(f.key));window.scrollTo(0,0);return out;
+  }
+  if(action==="open-competitions"||action==="comp-back"||action.startsWith("comp-"))upcomingPreview=null;
   if(screen==="game"&&!state.match&&action.startsWith("tourney-view-")){
    const raw=action.slice("tourney-view-".length),i=raw.lastIndexOf("|");if(i<0)return;const value=raw.slice(i+1);if(!["overview","groups","ko","schedule","stats"].includes(value))return;try{selections.set(decodeURIComponent(raw.slice(0,i)),value);}catch{return;}render();return;
   }
   return prev(action);
  };
- document.addEventListener("change",e=>{if(screen==="game"&&!state.match&&e.target.id==="tourney-edition"&&C.map[e.target.dataset.key]){editions.set(e.target.dataset.key,e.target.value);render();}});
- return {tournamentPanels,competitionEditionView,bracket,groups,roundsOf,groupFixtures};
+ document.addEventListener("change",e=>{if(screen==="game"&&!state.match&&e.target.id==="tourney-edition"&&C.map[e.target.dataset.key]){upcomingPreview=null;editions.set(e.target.dataset.key,e.target.value);render();}});
+ return {tournamentPanels,competitionEditionView,bracket,groups,roundsOf,groupFixtures,fixtureStage};
 })();
-  window.STARTELF_RELEASE="2.6.3";
+  window.STARTELF_RELEASE="2.6.4";
   window.STARTELF_UPDATE_CONTEXT=()=>({busy:screen==="creator"||(screen==="game"&&!!state.match&&(!state.match.done||state.match.finalResult?.won&&!state.match.finalCelebrationSeen)),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;
