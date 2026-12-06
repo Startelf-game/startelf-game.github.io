@@ -1110,7 +1110,7 @@
 })();
   // Career, development and world pages share the same state and save entry points.
   const signedMoney=value=>new Intl.NumberFormat("de-AT",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(Math.round(Number(value)||0));
-  const lifeUI=StartelfLifeUI(life,E,{safe,button,heading,money:signedMoney,date:dateText,stat,club:clubOf,market,trophy:(key)=>trophyImage(key,"small-trophy")});
+  const lifeUI=StartelfLifeUI(life,E,{safe,button,heading,money:signedMoney,date:dateText,club:clubOf,market,trophy:(key)=>trophyImage(key,"small-trophy")});
   const hallKey=KEY+"-hall-of-fame";
   let lifeSelected="",awardFilter="",privateFilter="Alle",financeLimit=20,lifeAnimation=false,retireConfirm=false,menuHall=false;
   const readHall=()=>{const h=getLocal(hallKey);return Array.isArray(h)?h:[];};
@@ -1269,7 +1269,7 @@
   document.addEventListener("change",e=>{
     if(e.target.id==="life-award-filter"&&screen==="game"){awardFilter=e.target.value;render();document.querySelector("#life-award-filter")?.focus({preventScroll:true});}
   });
-  window.STARTELF_RELEASE="3.0.0";
+  window.STARTELF_RELEASE="3.0.1";
   window.STARTELF_UPDATE_CONTEXT=()=>({busy:screen==="creator"||(screen==="game"&&!!state.match&&(!state.match.done||state.match.finalResult?.won&&!state.match.finalCelebrationSeen)),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=async()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;

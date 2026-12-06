@@ -65,9 +65,8 @@ globalThis.StartelfLifeData = (() => {
     ["holiday","Luxus","Luxusurlaub",12500,0,9,2,4,"Siebentägige Auszeit mit einmaligem Erholungseffekt."],
     ["yacht","Luxus","Yacht",2400000,14000,10,13,6,"Eigene Yacht mit Liegeplatz und laufender Wartung."],
     ["gym","Luxus","Privates Fitnessstudio",78000,520,5,0,6,"Trainingsgeräte direkt am Wohnort."],
-  ].map(([id,group,name,price,upkeep,mood,fame,comfort,description], art)=>({
-    id,group,name,price,upkeep,mood,fame,comfort,description,art,atlas:art<16?"lifestyle":"facilities",
-    tile:art<16?art:art-16,resell:id!=="rental"&&id!=="holiday",
+  ].map(([id,group,name,price,upkeep,mood,fame,comfort,description])=>({
+    id,group,name,price,upkeep,mood,fame,comfort,description,resell:id!=="rental"&&id!=="holiday",
   }));
 
   const facilities = [
@@ -77,7 +76,7 @@ globalThis.StartelfLifeData = (() => {
     ["physio","Physiotherapiebereich",118000,1300,[]], ["recovery","Regenerationszentrum",170000,1750,[]],
     ["cold","Kältekammer",260000,2200,[]], ["pool","Schwimmbad",196000,1850,[]],
     ["lab","Leistungsdiagnostikzentrum",310000,2900,[0,2,6]],
-  ].map(([id,name,price,upkeep,skills],i)=>({id,name,price,upkeep,skills,tile:i+6}));
+  ].map(([id,name,price,upkeep,skills])=>({id,name,price,upkeep,skills}));
 
   const injuries = [
     ["bruise","Leichte Prellung",2,6,0,14], ["tight","Muskelverhärtung",3,9,0,13],

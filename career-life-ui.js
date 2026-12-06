@@ -1,7 +1,7 @@
 /* STARTELF career hub pages. All controls use the existing action dispatcher. */
 "use strict";
 globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
-  const {D,F}=L,{safe,button,heading,money,date,stat,club,trophy}=H;
+  const {D,F}=L,{safe,button,heading,money,date,club,trophy}=H;
   const pages={
     private:{title:"Privatleben",tile:0,parent:"more"},
     finance:{title:"Finanzen",tile:1,parent:"more"},
@@ -24,10 +24,13 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
   const pageGroups={career:["contract","advisor","sponsors","squad","legend","press","events"],training:["medical","facilities"],world:["transfers","rivals","awards"],more:["private","finance","hall"]};
   const book=globalThis.STARTELF_AWARD_ART||{};
   const officialAwards={"golden-boy":"https://www.goldenboyaward.com/winner/lamine-yamal"};
-  const dimensions={lifestyle:[4,4],facilities:[4,5],sections:[4,4],advisors:[5,4]};
+  const dimensions={sections:[4,4],advisors:[5,4]};
   function art(key,tile,extra=""){
     const [cols,rows]=dimensions[key],x=tile%cols,y=Math.floor(tile/cols);
     return `<span aria-hidden="true" class="life-art art-${key} ${extra}" style="--art-size:${cols*100}% ${rows*100}%;--art-x:${x*100/(cols-1)}%;--art-y:${y*100/(rows-1)}%"></span>`;
+  }
+  function productImage(id){
+    return `<img class="product-art" src="./life-art/products/${safe(id)}.webp" width="1080" height="720" loading="lazy" decoding="async" alt="">`;
   }
   function tile(id,indicator=""){
     const p=pages[id];
@@ -95,7 +98,7 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
         +`<div class="row">${filters.map((id,i)=>action(id,"private-"+i,filter===id?"selected compact":"compact")).join("")}</div>`)
       +`<div class="life-cards">${D.goods.filter(g=>filter==="Alle"||g.group===filter||filter==="Besitz"&&l.properties[g.id]).map(g=>{
         const owned=l.properties[g.id],block=!owned&&(s.money<g.price+(g.price>=890?g.upkeep*3:0));
-        return card(g.name,`${art(g.atlas,g.tile,"product-art")}<p>${safe(g.description)}</p>`+rows([[owned?"Kaufpreis bezahlt":g.id==="rental"?"Einzugskosten":"Preis",money(g.price)],["Unterhalt pro Monat",money(g.upkeep)],["Komfort",g.comfort],["Öffentliche Wirkung",g.fame]])+
+        return card(g.name,`${productImage(g.id)}<p>${safe(g.description)}</p>`+rows([[owned?"Kaufpreis bezahlt":g.id==="rental"?"Einzugskosten":"Preis",money(g.price)],["Unterhalt pro Monat",money(g.upkeep)],["Komfort",g.comfort],["Öffentliche Wirkung",g.fame]])+
           (owned?action(g.id==="rental"?"Miete kündigen":"Verkaufen · "+money(owned.paid*.7),"sell-"+g.id,"wide"):
             action(g.id==="holiday"?"Buchen":g.id==="rental"?"Mieten":"Kaufen","buy-"+g.id,"primary wide",block||l.retired)));
       }).join("")||message("Du besitzt noch keinen Gegenstand in dieser Ansicht.")}</div>`;
@@ -109,15 +112,21 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
       <path d="M20 20 H360 M20 64 H360 M20 108 H360" fill="none" stroke="#71819c55"/>
       <polygon points="20,113 ${pts} 360,113" fill="#9ad7362c"></polygon><polyline points="${pts}" fill="none" stroke="#baf354" stroke-width="3" vector-effect="non-scaling-stroke"/>
       ${coords.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="2.8" fill="#ebffc0"><title>${safe(values[i].month+" · "+money(values[i].value))}</title></circle>`).join("")}
-    </svg><div class="between"><span>${safe(values[0].month)}</span><b>${safe(money(values.at(-1).value))}</b><span>${safe(values.at(-1).month)}</span></div>`;
+    </svg><div class="finance-chart-summary"><span>${safe(values[0].month)} – ${safe(values.at(-1).month)}</span><b>${safe(money(values.at(-1).value))}</b></div>`;
   }
   function finance(s,limit){
     const l=s.life,f=l.finance,now=E.iso(s.world.day).slice(0,7),month=f.months[now]||{incoming:0,outgoing:0};
     const values=Object.entries(f.months).filter(([id,x])=>x.net!==null&&id!==now).sort().slice(-23).map(([id,x])=>({month:id,value:x.net})).concat({month:now,value:F.net(s)});
-    return card("Dein Konto",`<div class="grid stats">${stat("Kontostand",money(s.money))}${stat("Diesen Monat verdient",money(month.incoming))}${stat("Diesen Monat ausgegeben",money(month.outgoing))}${stat("Karriereverdienst",money(s.income||0))}${stat("Besitzwerte",money(F.assetValue(s)))}${stat("Nettovermögen",money(F.net(s)))}</div>`)
+    const balances=[
+      ["Kontostand",s.money],["Nettovermögen",F.net(s)],
+      ["Einnahmen im Monat",month.incoming],["Ausgaben im Monat",month.outgoing],
+      ["Karriereverdienst",s.income||0],["Besitzwerte",F.assetValue(s)],
+    ].map(([label,amount])=>[label,money(amount)]);
+    const columnWidth=Math.max(136,...balances.map(([,amount])=>amount.length*13+16));
+    return card("Dein Konto",`<dl class="finance-metrics" style="--finance-column-width:${columnWidth}px">${balances.map(([label,amount],index)=>`<div class="finance-metric${index===0?" finance-metric-balance":""}"><dt>${safe(label)}</dt><dd>${safe(amount)}</dd></div>`).join("")}</dl>`)
       +card("Vermögen nach Monaten",chart(values))
       +card("Laufende Verträge",rows([["Spielervertrag",F.hasContract(s)?money(l.contract.terms.weekly)+" pro Woche":"—"],["Sponsoring",l.sponsors.filter(x=>x.status==="active").length],["Spielerberater",D.advisors[l.advisor]?.name||"—"],["Personal Trainer",s.staff?.trainer?s.staff.trainer.remaining+" Einheiten":"—"],["Physio-Paket",s.staff?.physio?s.staff.physio.remaining+" Behandlungen":"—"],["Versicherung",l.insurance?"29 € pro Monat":"Inaktiv"]])+action(l.insurance?"Versicherung kündigen":"Versicherung aktivieren","insurance","compact",!!l.retired))
-      +card("Transaktionshistorie",`<div class="table-scroll"><table class="league-table"><thead><tr><th>Datum</th><th>Buchung</th><th>Betrag</th></tr></thead><tbody>${f.transactions.slice(-limit).reverse().map(x=>`<tr><td>${date(x.day)}</td><td>${safe(x.label)}<br><small>${safe(x.type)}</small></td><td class="${x.n>0?"credit":"debit"}">${x.n>0?"+":""}${money(x.n)}</td></tr>`).join("")}</tbody></table></div>${f.transactions.length>limit?action("Ältere Buchungen","finance-more","wide"):""}${f.transactions.length?"":message("Die ersten Buchungen erscheinen mit Gehalt, Prämien und Ausgaben.")}`);
+      +card("Transaktionshistorie",`<div class="table-scroll"><table class="league-table finance-transactions"><thead><tr><th>Datum</th><th>Buchung</th><th>Betrag</th></tr></thead><tbody>${f.transactions.slice(-limit).reverse().map(x=>`<tr><td>${date(x.day)}</td><td>${safe(x.label)}<br><small>${safe(x.type)}</small></td><td class="${x.n>0?"credit":"debit"}">${x.n>0?"+":""}${money(x.n)}</td></tr>`).join("")}</tbody></table></div>${f.transactions.length>limit?action("Ältere Buchungen","finance-more","wide"):""}${f.transactions.length?"":message("Die ersten Buchungen erscheinen mit Gehalt, Prämien und Ausgaben.")}`);
   }
   function medical(s){
     const l=s.life,i=l.injury,p=L.physical(s);
@@ -132,7 +141,7 @@ globalThis.StartelfLifeUI=function StartelfLifeUI(L,E,H){
     const l=s.life;
     return `<div class="life-cards">${D.facilities.map(f=>{
       const level=l.facilities[f.id]||0,price=L.facilityPrice(f,level);
-      return card(f.name,art("facilities",f.tile,"product-art")+rows([["Ausbaustufe",level+" / 3"],["Nächste Stufe",level>=3?"Maximum":money(price)],["Unterhalt je Stufe",money(f.upkeep)+" pro Monat"],["Wirkung",f.skills.length?"Zusätzliche Fähigkeitspunkte im Spezialtraining":"Regeneration und Prävention"]])
+      return card(f.name,productImage(f.id)+rows([["Ausbaustufe",level+" / 3"],["Nächste Stufe",level>=3?"Maximum":money(price)],["Unterhalt je Stufe",money(f.upkeep)+" pro Monat"],["Wirkung",f.skills.length?"Zusätzliche Fähigkeitspunkte im Spezialtraining":"Regeneration und Prävention"]])
        +action(level?"Ausbauen":"Errichten","facility-"+f.id,"primary wide",level>=3||s.money<price+f.upkeep*(level+1)*6||!!l.retired));
     }).join("")}</div>`;
   }

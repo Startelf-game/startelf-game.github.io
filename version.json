@@ -1,9 +1,8 @@
 {
-  "version": "3.0.0",
-  "name": "Karriere und Privatleben",
+  "version": "3.0.1",
+  "name": "Scharfe Bilder und lesbare Finanzen",
   "notes": [
-    "Verhandle Verträge und baue deine Karriere mit Beratern und Sponsoren auf.",
-    "Verwalte Einnahmen und Ausgaben, kaufe Besitztümer und baue ein Trainingszentrum aus.",
-    "Erlebe Verletzungen, Rivalitäten, Führung, Trainerwechsel und persönliche Auszeichnungen."
+    "Neue Einzelbilder für alle Angebote im Privatleben und alle Anlagen im Trainingszentrum.",
+    "Die Beträge im Finanzmenü bleiben auch auf schmalen Smartphone-Bildschirmen auf einer Zeile."
   ]
 }
