@@ -1,10 +1,9 @@
 {
-  "version": "2.6.1",
-  "name": "Realistischer Wettbewerbskalender",
+  "version": "2.6.2",
+  "name": "Turnierbaum & Wettbewerbsdetails",
   "notes": [
-    "WM, EM, Klub-WM, Nations League und Nachwuchsturniere in realistischen Austragungszeiträumen.",
-    "Champions League, Europa League und Conference League mit getrennten Liga- und K.-o.-Phasen; bekannte Rahmentermine 2025/26 und 2026/27.",
-    "Länderspielfenster, Wochenend-Ligaspiele, Winterpausen und regionale Pokaltermine; Terminverlegung bei direkten Überschneidungen.",
-    "Bereits gespielte Ergebnisse, Titel und Karriere bleiben erhalten. Zukünftige Termine sind ein Spielmodell."
+    "Neue Wettbewerbsansicht mit Übersicht, Gruppen-/Ligaphase, K.-o.-Turnierbaum, Spielplan und Stats.",
+    "Vereinswappen, eigene Mannschaft, Siege, Freilose und Elfmeterschießen im horizontal scrollbareren Turnierbaum.",
+    "Saisonarchiv nutzt dieselbe Ansicht; Gruppenspielergebnisse werden künftig dauerhaft gespeichert."
   ]
 }
