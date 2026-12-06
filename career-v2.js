@@ -29,7 +29,7 @@
   const ARCH=KEY+"-archives-v2";
   const getLocal=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
   let screen="menu",saved=getLocal(KEY),draftNew=false,worldCountry="Österreich",worldLeague="",worldSection="Tabelle",worldClub=null;
-  const baseRender=render,baseBegin=begin,baseActions=actions,baseTraining=trainingView,baseFinish=finishLeague;
+  const baseRender=render,baseActions=actions,baseTraining=trainingView,baseFinish=finishLeague;
   const validSave=x=>!!x&&typeof x.name==="string"&&Number.isInteger(x.club)&&!!teams[x.club];
   if(!validSave(saved))saved=null;
   const coachTypes=["Jugendförderer","Strenger Disziplintrainer","Offensivtrainer","Defensivtrainer","Erfahrungsorientierter Trainer","Leistungsorientierter Trainer","Taktikexperte","Motivator"];
@@ -119,16 +119,16 @@
   function syncCalendar(){const d=new Date(state.world.day*86400000);state.year=Math.max(1,d.getUTCFullYear()-2024-(d.getUTCMonth()<6?1:0));state.age=age();state.week=E.leagueFor(state.world,state.club)?.round||0;}
   clubOf=id=>{const t=teams[id]||teams[0],c=state?.world?E.leagueFor(state.world,t.id):null;return {...t,rating:E.rating(state?.world,t.id),league:c?E.specs[c.key].name:t.league,tier:c?E.specs[c.key].tier:t.tier};};
   rivalOf=(id,week)=>{const f=state?.world&&E.next(state.world,id);if(f)return clubOf(f.opponent);const c=state?.world&&E.leagueFor(state.world,id),pool=(c?.members||teams.filter(t=>t.leagueKey===teams[id]?.leagueKey).map(t=>t.id)).filter(i=>i!==id);return clubOf(pool[Math.abs(week||0)%pool.length]??(id===3?4:3));};
-  function migrate(data){state={...structuredClone(initial),...structuredClone(data)};
+  function migrate(data){state=restoreCareer(data);
     if(!state.world||state.world.version!==2){const y=Math.max(1,Math.min(31,Number(state.year)||1));state.world=E.create();if(y>1)E.advance(state.world,E.date(2024+y,7,1));state.legacyMigration=true;state.offer=false;}
     state.meta={first:state.name.split(" ")[0]||"Spieler",last:state.name.split(" ").slice(1).join(" "),nationality:teams[state.club]?.country==="Altspielstand"?"Österreich":teams[state.club]?.country||"Österreich",second:"",foot:"Rechts",height:175,weight:65,number:9,skin:"#ddb38e",hair:"#3c2b21",birth:E.date(2010,7,1),...state.meta};
-    state.standards=state.standards||[45,50,45];state.history=state.history||[];state.news=state.news||[];state.awards=state.awards||[];state.clubStats=state.clubStats||{};state.minutes=state.minutes||0;state.youthMatches=state.youthMatches||0;state.youthGoals=state.youthGoals||0;state.youthAssists=state.youthAssists||0;state.badStreak=state.badStreak||0;state.noPlay=state.noPlay||0;state.ratingSum=state.ratingSum||0;state.income=state.income||0;state.salary=state.salary||Math.max(30,Math.round(currentClub().rating*2));state.contractEnd=state.contractEnd||state.world.day+730;state.form=state.form??65;state.offer=typeof state.offer==="object"?state.offer:false;state.loan=state.loan||null;state.freeAgent=!!state.freeAgent;state.nextTalk=state.nextTalk||0;state.potential=state.potential||88;state.caps=state.caps||0;state.internationalGoals=state.internationalGoals||0;state.yellow=state.yellow||0;state.red=state.red||0;state.seasonRatings=state.seasonRatings||[];state.weeklyChallenge=state.weeklyChallenge||null;
+    state.standards=state.standards||[45,50,45];state.history=state.history||[];state.news=state.news||[];state.awards=state.awards||[];state.clubStats=state.clubStats||{};state.minutes=state.minutes||0;state.youthMatches=state.youthMatches||0;state.youthGoals=state.youthGoals||0;state.youthAssists=state.youthAssists||0;state.badStreak=state.badStreak||0;state.noPlay=state.noPlay||0;state.ratingSum=state.ratingSum||0;state.income=state.income||0;state.salary=state.salary||Math.max(30,Math.round(currentClub().rating*2));state.contractEnd=state.contractEnd||state.world.day+730;state.form=state.form??65;state.offer=typeof state.offer==="object"?state.offer:false;state.loan=state.loan||null;state.freeAgent=!!state.freeAgent;state.nextTalk=state.nextTalk||0;state.potential=state.potential||88;state.caps=state.caps||0;state.internationalGoals=state.internationalGoals||0;state.yellow=state.yellow||0;state.red=state.red||0;state.seasonRatings=state.seasonRatings||[];
     Object.assign(state.meta,appearance(state.meta));
     syncCalendar();ensureDevelopment(state);
   }
   function persist(){save();saved=getLocal(KEY)||state;}
   function archive(){const old=getLocal(KEY);if(!validSave(old))return true;try{const arr=getLocal(ARCH)||[];arr.unshift({id:Date.now(),state:old});localStorage.setItem(ARCH,JSON.stringify(arr.slice(0,3)));return true;}catch{return false;}}
-  function openGame(data){migrate(data);screen="game";tab=state.match?.mode==="daily"?"challenge":"career";notice="";activeScene=null;aim=null;persist();render();window.scrollTo(0,0);}
+  function openGame(data){migrate(data);screen="game";tab="career";notice="";activeScene=null;aim=null;persist();render();window.scrollTo(0,0);}
   function menuView(){const ar=getLocal(ARCH)||[],s=validSave(saved)?saved:null;return `<section class="hero landing" data-number="11"><span class="label">Dein Weg an die Weltspitze</span><h1>STARTELF<span>.</span></h1><p>Eine Karriere. Deine Entscheidungen.</p><div class="landing-pitch" aria-hidden="true"><div></div><i></i><b></b></div></section><section class="card start-options"><h2>Hauptmenü</h2>${button("▶ &nbsp; Fortsetzen","continue-career","primary wide",!s)}${s?`<p class="muted tiny">${safe(s.name)} · ${safe(teams[s.club]?.name||"Verein")} · ${s.world?dateText(s.world.day):"Bisheriger Spielstand"}</p>`:'<p class="muted tiny">Noch keine gespeicherte Karriere.</p>'}${button("＋ &nbsp; Neue Karriere","new-career","wide")}<p class="muted tiny">Beginne am 01.07.2025 als 15-jähriges Talent.</p></section>${ar.length?`<section class="card"><h2>Gesicherte Karrieren</h2><div class="stack">${ar.filter(x=>validSave(x.state)).map(x=>`<div class="between"><div><b>${safe(x.state.name)}</b><p class="tiny muted">${safe(teams[x.state.club]?.name||"Verein")} · ${x.state.world?dateText(x.state.world.day):"Altspielstand"}</p></div>${button("Laden","archive-"+x.id,"compact")}</div>`).join("")}</div></section>`:""}<p class="muted tiny menu-footer">Karriere-Update · 20 reale Spielklassen · Offline gespeicherte Spielstände auf diesem Gerät</p>`;}
   const options=(xs,selected="")=>xs.map(x=>`<option value="${safe(x)}" ${x===selected?"selected":""}>${safe(x)}</option>`).join("");
   function creatorView(){return heading("Neue Karriere","01. Juli 2025 · 15 Jahre")+`<form id="create-career" class="stack"><section class="card"><h2>Dein Spieler</h2><div class="creator-portrait-row" id="creator-portrait" aria-live="off">${playerPortrait({first:"",last:"",birth:E.date(2010,7,1)},15,null,"portrait-preview")}<div><b>Dein Talent</b><p class="tiny muted">15 Jahre · Live-Vorschau</p></div></div><div class="form-grid"><label>Vorname<input name="first" required maxlength="20" placeholder="Vorname" autocomplete="off"></label><label>Nachname<input name="last" required maxlength="24" placeholder="Nachname" autocomplete="off"></label><label>Nationalität<select name="nationality">${options(nationalities,"Österreich")}</select></label><label>Zweite Nationalität<select name="second"><option value="">Keine</option>${options(nationalities)}</select></label><label>Position<select name="position">${positions.map((p,i)=>`<option value="${i}">${safe(p)}</option>`).join("")}</select></label><label>Starker Fuß<select name="foot"><option>Rechts</option><option>Links</option></select></label><label>Größe (cm)<input name="height" type="number" min="140" max="205" value="175" required></label><label>Gewicht (kg)<input name="weight" type="number" min="38" max="110" value="64" required></label><label>Rückennummer<input name="number" type="number" min="1" max="99" value="9" required></label><label>Hautfarbe<select name="skin"><option value="#ddb38e">Hell</option><option value="#ecc6a0">Sehr hell</option><option value="#b67e53">Mittel</option><option value="#996747">Dunkel</option></select></label><label>Haarfarbe<select name="hair"><option value="#3c2b21">Braun</option><option value="#1f2421">Schwarz</option><option value="#d6b36f">Blond</option><option value="#a95c32">Rot</option></select></label><label>Frisur<select name="hairstyle"><option value="kurz">Kurz</option><option value="scheitel">Seitenscheitel</option><option value="locken">Lockig</option><option value="buzz">Sehr kurz</option></select></label><label>Augenfarbe<select name="eyes"><option value="#725239">Braun</option><option value="#537a9d">Blau</option><option value="#6c8150">Grün</option><option value="#7f898d">Grau</option></select></label><label>Gesichtsform<select name="faceShape"><option value="oval">Oval</option><option value="rund">Rund</option><option value="markant">Markant</option></select></label></div></section><section class="card"><h2>Dein Startverein</h2><p class="muted">Jeder der ${real.length} realen Vereine ist auswählbar. Bei einem Topclub beginnt deine Laufbahn meist im Nachwuchs.</p><div class="stack"><label>Land<select id="create-country">${options(countries,"Österreich")}</select></label><label>Liga<select id="create-league"></select></label><label>Verein suchen<input id="create-search" placeholder="Vereinsname suchen" autocomplete="off"></label><label>Mannschaft<select name="club" id="create-club" required></select></label><div id="create-preview"></div></div></section>${saved?'<p class="muted tiny">Deine bisherige Karriere wird beim Start gesichert und bleibt im Hauptmenü unter „Gesicherte Karrieren“ verfügbar.</p>':""}<button type="submit" class="primary wide">Karriere starten</button>${button("Zurück","main-menu","wide")}</form>`;}
@@ -171,14 +171,14 @@
     state.offer=false;syncCalendar();persist();render();
   }
   function seasonAchievements(){syncSeasonTitles();}
-  function award(name,key){if(!state.awards.some(x=>x.key===key)){state.awards.unshift({name,key,day:state.world.day});state.xp+=35;news("Auszeichnung: "+name);}}
+  function award(name,key){if(!state.awards.some(x=>x.key===key)){state.awards.unshift({name,key,day:state.world.day});news("Auszeichnung: "+name);}}
   function recordPersonal(m,minutes,isYouth){const goals=m.goals||0,assists=m.assists||0;if(isYouth){state.youthMatches+=minutes>0?1:0;state.youthGoals+=goals;state.youthAssists+=assists;}
     else if(minutes>0){state.matches++;state.minutes+=minutes;state.goals+=goals;state.assists+=assists;state.ratingSum+=m.rating;const k=state.club+":"+(m.fixture?.year||new Date(state.world.day*86400000).getUTCFullYear());const t=state.clubStats[k]??={club:state.club,year:m.fixture?.year||2025,matches:0,goals:0,assists:0,minutes:0};t.matches++;t.minutes+=minutes;t.goals+=goals;t.assists+=assists;if(goals>=3)award("Hattrick","hat:"+state.world.day);if(m.rating>=8.5)award("Spieler des Spiels","motm:"+state.world.day);}
     if(minutes>0){const perf=m.rating-6.35;state.badStreak=m.rating<5.9?state.badStreak+1:Math.max(0,state.badStreak-1);state.noPlay=isYouth?state.noPlay+1:0;state.form=clamp(Math.round(state.form+perf*4),0,100);state.trust=clamp(Math.round(state.trust+perf*(isYouth?2.3:3.1)+goals+assists),0,100);state.energy=clamp(state.energy-Math.round(minutes*.30)-m.scenes.length*2,0,100);}
     else{state.noPlay++;state.energy=clamp(state.energy+15,0,100);if(state.noPlay%4===0)news("Der Trainer sieht zurzeit andere Spieler vor dir. Training oder eine Leihe können helfen.");}
     if(state.badStreak===3)news("Der Trainer erwartet konstantere Leistungen.");if(state.trust>=75)award("Stammplatz erkämpft","starter");if(overall()>=80)award("Spielerstärke 80","ovr80");
   }
-  begin=function(mode){if(mode==="daily")return baseBegin(mode);if(state.match||state.freeAgent||state.energy<15)return;const f=nextFixture();if(!f)return;const oldDay=state.world.day;if(f.day>state.world.day)E.advance(state.world,f.day-1);state.world.day=f.day;ageUpdates(oldDay);if(state.freeAgent||state.club!==f.home&&state.club!==f.away){persist();render();return;}
+  begin=function(){if(state.match||state.freeAgent||state.energy<15)return;const f=nextFixture();if(!f)return;const oldDay=state.world.day;if(f.day>state.world.day)E.advance(state.world,f.day-1);state.world.day=f.day;ageUpdates(oldDay);if(state.freeAgent||state.club!==f.home&&state.club!==f.away){persist();render();return;}
     const own=currentClub(),rival=clubOf(f.opponent),role=selectedRole(f),r=E.rng(E.hash(state.name+":"+f.key+":"+f.year+":"+f.round+":"+state.club));
     const youth=role.role==="youth",start=role.start,end=role.end,eligible=role.minutes>0;
     let count=eligible?clamp(Math.round((role.minutes/90)*(2.2+(own.rating-rival.rating)/42+(state.form-50)/75+(state.position===0?.45:0))+r()*2-1),0,6):0;
@@ -193,7 +193,7 @@
     const f=m.fixture,minutes=m.minutes??90,youth=m.kind==="youth",win=m.home>m.away,old=state.world.day;
     if(youth){E.advance(state.world,f.day);}
     else{const score=f.home===m.club?[m.home,m.away]:[m.away,m.home];E.advance(state.world,f.day,{...f,score,player:{club:m.club,name:state.name,goals:m.goals,assists:m.assists,minutes}});}
-    recordPersonal(m,minutes,youth);const earned=18+(minutes>0?Math.round(minutes*.2)+m.successes*10:0)+(win?8:0);state.xp+=earned;const wage=Math.round(state.salary/4);state.money+=wage;state.income+=wage;state.training=false;state.last={home:m.home,away:m.away,goals:m.goals,assists:m.assists,rating:minutes?m.rating.toFixed(1):"—",minutes,youth,earned,interview:minutes>0&&win};
+    recordPersonal(m,minutes,youth);const wage=Math.round(state.salary/4);state.money+=wage;state.income+=wage;state.training=false;state.last={home:m.home,away:m.away,goals:m.goals,assists:m.assists,rating:minutes?m.rating.toFixed(1):"—",minutes,youth,interview:minutes>0&&win};
     const c=E.leagueFor(state.world,state.club);state.points=c?.table[state.club]?.pts||0;ageUpdates(old);seasonAchievements();makeOffer(false);
   };
   function offerHTML(){const o=state.offer;if(!o||!teams[o.id])return "";const t=clubOf(o.id);return `<section class="card offer-card"><div class="label">${o.type==="loan"?"Leihangebot":o.type==="renew"?"Vertragsverlängerung":"Vertragsangebot"}</div><h2>${logoName(t)}</h2><p>${safe(o.reason||"")}</p><p class="muted">${o.type==="loan"?"Bis "+dateText(o.until):o.years+" Jahre"} · ${fmtMoney(o.salary)} / Monat${o.fee?" · Ablöse "+fmtMoney(o.fee):""}</p><div class="row">${button("Annehmen","offer-accept","primary")}${button("Ablehnen","offer-decline")}</div></section>`;}
@@ -223,7 +223,7 @@
     const row=i=>{const v=devValue(state,i),cap=devCap(state,i),need=devNeed(v),atCap=v>=cap,points=Math.min(need-1,d.points[i]),pct=atCap?100:Math.floor(points/need*100);
       return `<article class="dev-attribute"><div class="dev-attribute-head"><div><h3>${DEVELOPMENT_NAMES[i]}</h3><p class="tiny muted">${desc[i]}</p></div><b class="dev-value">${v}</b></div><div class="dev-progress" role="progressbar" aria-label="${DEVELOPMENT_NAMES[i]} Fortschritt" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div><div class="between dev-foot"><span class="tiny muted">${atCap?"Maximum erreicht":points+" / "+need+" FP · nächster Wert "+(v+1)}</span>${button("Trainieren","train-"+i,"compact",blocked||atCap)}</div></article>`;};
     const last=d.last,summary=last?developmentResultHTML(last):"";
-    return heading("Entwicklung","Werde durch deine Leistungen auf dem Platz Schritt für Schritt besser.")+`<section class="hero dev-hero"><div class="label">DEIN SPIELER</div><div class="between"><div><h1>${overall()} <small>GES</small></h1><p>${age()} Jahre · Potenzial ${state.potential}</p></div><div><b>${state.energy}%</b><p>Energie</p></div></div><p>Jede erfolgreiche Aktion sammelt Fähigkeitspunkte (FP). Je stärker du bist, desto länger dauert die nächste Verbesserung.</p></section><section class="card"><h2>Attribute & individuelles Training</h2><p class="muted">${state.match?"Beende zuerst das laufende Spiel.":state.training?"Deine zusätzliche Trainingseinheit ist für diesen Spieltag bereits abgeschlossen.":"Eine zusätzliche Einheit pro Spieltag · 15 % Energie · "+Math.round(24*devAgeFactor(state))+" FP für das gewählte Attribut."}</p><p class="tiny muted">Fortschritt aus Spielen wird nach Abpfiff gutgeschrieben. Battle-Pass-XP sind davon unabhängig.</p><div class="dev-attributes">${[0,1,6,2].map(row).join("")}</div><h2 class="dev-standard-title">Standards</h2><div class="dev-attributes">${[3,4,5].map(row).join("")}</div></section>${summary}${d.history.length?`<section class="card"><h2>Letzte Fortschritte</h2>${d.history.slice(0,8).map(x=>`<div class="history-line"><div><b>${safe(x.detail||"Spiel")}</b><p class="tiny muted">${x.day?dateText(x.day):""} · ${x.source==="training"?"Training":"Spiel"}</p><p class="tiny">${x.awarded.map((n,i)=>n?DEVELOPMENT_NAMES[i]+" +"+n+" FP":"").filter(Boolean).join(" · ")}</p></div>${x.changes.length?`<b>+${x.changes.length} Attributpunkt${x.changes.length===1?"":"e"}</b>`:""}</div>`).join("")}</section>`:""}<section class="card"><h2>Regeneration</h2><p class="muted">Ein Pausentag gibt dir 35 % Energie und kostet 1 % Form.</p>${button("Pausentag einlegen","rest","wide",state.energy>=100||!!state.match)}</section>`;
+    return heading("Entwicklung","Werde durch deine Leistungen auf dem Platz Schritt für Schritt besser.")+`<section class="hero dev-hero"><div class="label">DEIN SPIELER</div><div class="between"><div><h1>${overall()} <small>GES</small></h1><p>${age()} Jahre · Potenzial ${state.potential}</p></div><div><b>${state.energy}%</b><p>Energie</p></div></div><p>Jede erfolgreiche Aktion sammelt Fähigkeitspunkte (FP). Je stärker du bist, desto länger dauert die nächste Verbesserung.</p></section><section class="card"><h2>Attribute & individuelles Training</h2><p class="muted">${state.match?"Beende zuerst das laufende Spiel.":state.training?"Deine zusätzliche Trainingseinheit ist für diesen Spieltag bereits abgeschlossen.":"Eine zusätzliche Einheit pro Spieltag · 15 % Energie · "+Math.round(24*devAgeFactor(state))+" FP für das gewählte Attribut."}</p><p class="tiny muted">Fortschritt aus Spielen wird nach Abpfiff gutgeschrieben.</p><div class="dev-attributes">${[0,1,6,2].map(row).join("")}</div><h2 class="dev-standard-title">Standards</h2><div class="dev-attributes">${[3,4,5].map(row).join("")}</div></section>${summary}${d.history.length?`<section class="card"><h2>Letzte Fortschritte</h2>${d.history.slice(0,8).map(x=>`<div class="history-line"><div><b>${safe(x.detail||"Spiel")}</b><p class="tiny muted">${x.day?dateText(x.day):""} · ${x.source==="training"?"Training":"Spiel"}</p><p class="tiny">${x.awarded.map((n,i)=>n?DEVELOPMENT_NAMES[i]+" +"+n+" FP":"").filter(Boolean).join(" · ")}</p></div>${x.changes.length?`<b>+${x.changes.length} Attributpunkt${x.changes.length===1?"":"e"}</b>`:""}</div>`).join("")}</section>`:""}<section class="card"><h2>Regeneration</h2><p class="muted">Ein Pausentag gibt dir 35 % Energie und kostet 1 % Form.</p>${button("Pausentag einlegen","rest","wide",state.energy>=100||!!state.match)}</section>`;
   };
   const screens=["Tabelle","Vereine","Spielplan","Torschützen","Historie","Rangliste","Datenstand"];
   render=function(){if(screen!=="game"){cancelAnimationFrame(frame);clearTimeout(tickerTimer);mountedCanvas=null;document.body.classList.toggle("in-scene",false);document.body.classList.add("front-screen");nav.innerHTML="";document.querySelector("#season-name").textContent=screen==="creator"?"Spieler-Ersteller":"Fußballkarriere";main.innerHTML=screen==="creator"?creatorView():menuView();if(notice)main.insertAdjacentHTML("beforeend",`<p class="notice" role="status">${safe(notice)}</p>`);if(screen==="creator"){updateCreator(true);creatorPortrait();}return;}
@@ -242,7 +242,7 @@
     if(action.startsWith("worldtab-")){worldSection=screens[Number(action.slice(9))]||"Tabelle";worldClub=null;render();return;}
     if(action.startsWith("worldclub-")){worldClub=Number(action.slice(10));render();return;}
     if(action==="world-back"){worldClub=null;render();return;}
-    if(action==="play")return begin("league");
+    if(action==="play")return begin();
     if(action==="calendar-next"&&!state.match){const f=nextFixture();if(f&&f.day>state.world.day){advanceTime(f.day-1);state.energy=Math.min(100,state.energy+18);persist();render();}return;}
     if(action==="next-season"&&!state.match&&!state.freeAgent){const c=E.leagueFor(state.world,state.club);if(c){advanceTime(c.rollover);state.energy=100;state.training=false;seasonAchievements();makeOffer(false);persist();render();}return;}
     if(action==="offer-accept")return acceptOffer();
@@ -309,9 +309,9 @@
     if(f.type==="nation"){event(0,"Du wurdest für "+home.name+(f.age?" · U"+f.age:"")+" nominiert.","home","chance","NATIONALMANNSCHAFT");}
     event(0,roleLabel(role)+" · "+f.name,"home","normal","Aufstellung");event(0,"Der Schiedsrichter gibt die Partie frei.","neutral","normal","Anpfiff");tab="career";activeScene=null;persist();render();
   }
-  begin=function(mode){if(mode==="daily")return leagueBegin(mode);if(state.match||state.energy<15)return;ensureComp();const f=nextFixture(),limit=f?f.day:Math.min(state.world.day+35,E.leagueFor(state.world,state.club)?.rollover??Infinity);
+  begin=function(){if(state.match||state.energy<15)return;ensureComp();const f=nextFixture(),limit=f?f.day:Math.min(state.world.day+35,E.leagueFor(state.world,state.club)?.rollover??Infinity);
     if(limit>=state.comp.day){const p=C.advance(state.world,state.comp,limit,relevant);if(p){openTournament(p);return;}}
-    if(f)return leagueBegin(mode);
+    if(f)return leagueBegin();
     if(!state.freeAgent){const l=E.leagueFor(state.world,state.club);if(l&&l.rollover>=state.world.day){advanceTime(l.rollover);persist();render();}} 
   };
   advanceTime=function(target){
@@ -330,7 +330,6 @@
     const supplied={id:f.id,score};C.advance(state.world,state.comp,f.day,null,supplied);
     const t=state.comp.active[f.competitionId],entry=t?.matches.find(x=>x.day===f.day&&x.home===f.home&&x.away===f.away&&x.round===f.round);
     if(entry?.pen){const p=f.home===m.ownSide?entry.pen:[entry.pen[1],entry.pen[0]];event(90,"Entscheidung im Elfmeterschießen: "+p[0]+":"+p[1]+".",entry.winner===m.ownSide?"home":"away","goal",entry.winner===m.ownSide?"Weiter!":"Ausgeschieden");m.penaltyResult=p;}
-    const earned=18+(minutes>0?Math.round(minutes*.2)+m.successes*10:0)+(m.home>m.away?8:0);
     if(f.type==="club"){recordPersonal(m,minutes,false);state.training=false;state.points=E.leagueFor(state.world,state.club)?.table[state.club]?.pts||0;}
     else if(minutes>0){if(f.age){state.youthCaps++;state.youthInternationalGoals+=m.goals;}
       else {state.caps++;state.internationalGoals+=m.goals;state.nationalAssists+=m.assists;if(state.caps===1){award("Erstes A-Länderspiel","first-cap");news("Dein Debüt in der A-Nationalmannschaft!");}if(m.goals>0)award("Erstes Länderspieltor","first-intl-goal");}
@@ -339,7 +338,7 @@
     }
     if(minutes>0&&f.type==="nation")state.training=false;
     if(minutes>0){const p=state.compParticipation[f.competitionId]??={side:m.ownSide,minutes:0,matches:0,goals:0,assists:0};p.minutes+=minutes;p.matches++;p.goals+=m.goals;p.assists+=m.assists;}
-    state.xp+=earned;state.last={home:m.home,away:m.away,goals:m.goals,assists:m.assists,rating:minutes?m.rating.toFixed(1):"—",minutes,youth:!!f.age,earned,interview:false,competition:f.name};ageUpdates(old);applyCompAwards();
+    state.last={home:m.home,away:m.away,goals:m.goals,assists:m.assists,rating:minutes?m.rating.toFixed(1):"—",minutes,youth:!!f.age,interview:false,competition:f.name};ageUpdates(old);applyCompAwards();
   };
   careerView=function(){
     const html=leagueCareerView();if(state.match||!state.comp)return html;
@@ -376,7 +375,7 @@
       if(action==="nation-back"){nationDetail="";render();return;}
       if(action.startsWith("nation-")&&C.nations["n:"+action.slice(7)]){nationDetail="n:"+action.slice(7);tab="nations";render();return;}
       if(action==="switch-nationality"&&state.caps===0){const alt=state.nationalChoice===state.meta.nationality?state.meta.second:state.meta.nationality;if(alt&&C.nationKey(alt)){state.nationalChoice=alt;state.nationalTrust=45;persist();render();}return;}
-      if(action==="play-comp")return begin("league");
+      if(action==="play-comp")return begin();
     }
     return leagueActions(action);
   };
@@ -480,10 +479,10 @@
     const table=leaguePanel();
     return `<div class="hub-grid career-clean${table?"":" career-clean-single"}"><div class="hub-main">${panels}</div>${table}</div>`;
   };
-  function moreView(){return heading("Weitere Bereiche","Deine Karriere verwalten")+`<section class="card more-grid">${[["▤","Vereinszentrale","open-manage"],["▥","Stats","open-stats"],["▣","Saisonarchiv","open-seasonbook"],["◎","Tagesaufgabe","hub-daily"],["◇","Battle Pass","hub-pass"],["◉","Wettbewerbe","open-competitions"],["⚑","Nationalmannschaften","open-nations"],["⌂","Hauptmenü","main-menu"]].map(([icon,label,action])=>`<button data-action="${action}"><span aria-hidden="true">${icon}</span><b>${label}</b></button>`).join("")}</section>`;}
+  function moreView(){return heading("Weitere Bereiche","Deine Karriere verwalten")+`<section class="card more-grid">${[["▤","Vereinszentrale","open-manage"],["▥","Stats","open-stats"],["▣","Saisonarchiv","open-seasonbook"],["◉","Wettbewerbe","open-competitions"],["⚑","National<wbr>mannschaften","open-nations"],["⌂","Hauptmenü","main-menu"]].map(([icon,label,action])=>`<button data-action="${action}"><span aria-hidden="true">${icon}</span><b>${label}</b></button>`).join("")}</section>`;}
   function updateNav(){
     const primary=[["career","Karriere"],["training","Entwicklung"],["feed","Social Feed"],["world","Fußballwelt"],["more","Mehr"]];
-    const active=["manage","challenge","pass","cups","nations","stats","seasonbook"].includes(tab)?"more":tab;
+    const active=["manage","cups","nations","stats","seasonbook"].includes(tab)?"more":tab;
     nav.innerHTML=primary.map(([key,label])=>`<button data-tab="${key}" ${active===key?'aria-current="page"':''}><img class="nav-art" src="./icons/nav-${key}.webp" width="96" height="96" alt="" aria-hidden="true" draggable="false" decoding="async"><span class="nav-label">${label}</span></button>`).join("");
   }
   render=function(){
@@ -491,6 +490,7 @@
     setTheme(t);
     const shell=screen==="game"&&!state.match;
     document.body.classList.toggle("hub-shell",shell);
+    document.body.classList.toggle("more-screen",shell&&tab==="more");
     if(screen==="game"&&(tab==="feed"||tab==="more"))main.innerHTML="";
     previousRender();header();
     if(shell){updateNav();if(tab==="feed")main.innerHTML=feedView();else if(tab==="more")main.innerHTML=moreView();}
@@ -503,7 +503,6 @@
       if(action.startsWith("social-filter-")){feedFilter=types[Number(action.slice(14))]||"Alle";feedLimit=18;render();return;}
       if(action==="social-more"){feedLimit+=18;render();return;}
       if(action.startsWith("social-like-")){const p=state.social.posts.find(p=>p.id===action.slice(12));if(p){p.liked=!p.liked;persist();render();}return;}
-      if(action==="hub-daily"||action==="hub-pass"){tab=action==="hub-daily"?"challenge":"pass";render();window.scrollTo(0,0);return;}
       if(action==="talk-perspective"){
         previousActions(action);if(notice){post("official","trainer:"+state.world.day+":"+notice,"Trainer · "+currentClub().name,"Persönliche Nachricht",notice,state.world.day,state.club,.5);persist();render();}return;
       }
@@ -668,7 +667,11 @@
  const prevMigrate=migrate,prevFinish=finishLeague,prevAdvance=advanceTime,prevBegin=begin,prevActions=actions,prevRender=render,prevMatchView=matchView,prevOfferHTML=offerHTML;
  migrate=function(data){prevMigrate(data);E.migrateLeagueCalendar(state.world,state.match?.done?null:state.match);if(C&&state.comp)C.migrateCalendar(state.world,state.comp,state.match);ensureSeasonBook();trackLeague();statSeason=archiveSeason=archiveSelected="";};
  advanceTime=function(target){ensureSeasonBook();trackLeague();const out=prevAdvance(target);trackLeague();syncSeasonTitles();processSeasonEnd();persist();return out;};
- begin=function(mode){if(mode!=="daily"){ensureSeasonBook();trackLeague();}return prevBegin(mode);};
+ begin=function(){
+  ensureSeasonBook();
+  trackLeague();
+  return prevBegin();
+ };
  finishLeague=function(m){
   const b=ensureSeasonBook();trackLeague();const ctx=matchContext(m),f=m.fixture;
   if(m.tournament&&f){cupRef(m,ctx);const t=state.comp.active[f.competitionId];m.finalStage=!!(f.isFinal||t?.phase==="ko"&&t.pairs?.length===1&&!t.byes?.length);}
@@ -823,7 +826,7 @@
  document.addEventListener("change",e=>{if(screen==="game"&&!state.match&&e.target.id==="tourney-edition"&&C.map[e.target.dataset.key]){upcomingPreview=null;editions.set(e.target.dataset.key,e.target.value);render();}});
  return {tournamentPanels,competitionEditionView,bracket,groups,roundsOf,groupFixtures,fixtureStage};
 })();
-  window.STARTELF_RELEASE="2.6.6";
+  window.STARTELF_RELEASE="2.6.7";
   window.STARTELF_UPDATE_CONTEXT=()=>({busy:screen==="creator"||(screen==="game"&&!!state.match&&(!state.match.done||state.match.finalResult?.won&&!state.match.finalCelebrationSeen)),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;
