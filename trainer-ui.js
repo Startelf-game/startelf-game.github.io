@@ -23,7 +23,7 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
   ];
   let visible=false,s=null,view="saves",pane="",dialog=null,status="",busy=false,timer=0,stopReplay=null,saveIssue=false;
   let saveQueue=Promise.resolve(true),storeRevision=0;
-  let saves=[],query={},selectedSlot=null,inboxFilter="inbox",leagueKey="",pickedCup="",activeSubs=false,filterLimit=16;
+  let saves=[],query={},inboxFilter="inbox",leagueKey="",pickedCup="",filterLimit=16;
   const btn=(text,cmd,id="",cls="",disabled=false)=>`<button type="button" class="${cls}" data-trainer="${safe(cmd)}" data-id="${safe(String(id))}"${disabled?" disabled":""}>${safe(text)}</button>`;
   const opts=(rows,value)=>rows.map(([key,name])=>`<option value="${safe(String(key))}"${String(value)===String(key)?" selected":""}>${safe(name)}</option>`).join("");
   const enumOpts=(rows,value)=>opts(rows.map((x,i)=>[i,x]),value);
@@ -119,21 +119,44 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
     let start=0;
     return rows.map(n=>{const out=roles.slice(start,start+n).map((role,i)=>[role,start+i]);start+=n;return out;}).reverse();
   }
-  function lineup(){
-    const form=s.tactics.formation,pool=T.roster(s),manual=s.formationSelection[form]||[];
-    const xi=M.order(pool,form,manual,s.rotation,s.tactics.style);
-    const pitch=`<div class="trainer-lineup">${positionRows(form).map(row=>`<div class="trainer-lineup-row" style="--places:${row.length}">${row.map(([role,index])=>{
+  const roleName=role=>F.roles[role]?.[1]||role;
+  const fitText=["Hauptposition","Nebenposition","Ähnliche Position","Positionsfremd"];
+  const readiness=p=>"Fitness "+rating(p.fitness)+" % · Form "+rating(p.form);
+  const proposed=(title,body)=>`<section class="trainer-proposals"><h3>${safe(title)}</h3>${body}</section>`;
+  function teamPlan(){
+    const form=s.tactics.formation,preview=s.match?.phase==="preview"?s.match:null;
+    const pool=preview?.sides[preview.own].pool??T.roster(s),rotate=s.rotation&&!preview?.fixture.isFinal;
+    return {form,pool,rotate,xi:M.order(pool,form,s.formationSelection[form]||[],rotate,s.tactics.style)};
+  }
+  function syncPreview(){
+    M.updatePreview(s.match,s.tactics,s.formationSelection[s.tactics.formation]||[],s.rotation);
+  }
+  function formationPitch(form,xi,{live=false,selected=null}={}){
+    return `<div class="trainer-lineup${live?" trainer-lineup-live":""}">${positionRows(form).map(row=>`<div class="trainer-lineup-row" style="--places:${row.length}">${row.map(([role,index])=>{
       const p=xi[index],fit=p?M.compatibility(p,role):0;
-      return `<button type="button" draggable="${!!p}" data-trainer="slot" data-id="${index}" aria-pressed="${selectedSlot===index}" class="trainer-slot ${fit>8?"out-of-role":""}">
+      const action=live?"sub-out":"slot",id=live?p?.id??"":index;
+      const title=p?p.name+" · "+roleName(role)+" · "+readiness(p):roleName(role)+" · frei";
+      return `<button type="button"${!live&&p?' draggable="true"':""} data-trainer="${action}" data-id="${safe(id)}"
+        aria-label="${safe(title)}" aria-pressed="${live&&selected===id}"${live&&!p?" disabled":""} class="trainer-slot${fit>8?" out-of-role":""}${live&&p&&p.fitness<66?" tired":""}">
         ${p?face(p):""}<strong>${safe(p?p.name.split(" ").at(-1):role)}</strong><small>${role}${p?" · "+rating(p.rating):""}</small>
         ${p?`<span aria-label="Fitness und Form">${rating(p.fitness)}% · ${rating(p.form)}</span>`:""}</button>`;
     }).join("")}</div>`).join("")}</div>`;
-    const choices=selectedSlot!=null?panel("Platz besetzen · "+F.formations[form][selectedSlot],pool.filter(p=>p.available!==false).map(p=>playerRow(p,{
-      control:false,caption:p.role+" · Fitness "+rating(p.fitness)+"% · Form "+rating(p.form),side:btn("Einsetzen","assign",p.id,"compact")
-    })).join("")):"";
+  }
+  function lineup(plan){
+    const {form,xi}=plan;
     return panel("",`<div class="trainer-actions">${btn("Beste Startelf","auto","","primary")}${btn(s.rotation?"Rotation aktiv":"Rotation","rotation","","compact")}
-      <label>Formation<select id="trainer-formation">${opts(Object.keys(F.formations).map(x=>[x,x]),form)}</select></label></div>${pitch}
-      <p class="trainer-caption">Tippe einen Platz an und wähle einen Spieler. Auf dem Desktop kannst du die Positionen auch ziehen und tauschen.</p>`)+choices;
+      <label>Formation<select id="trainer-formation">${opts(Object.keys(F.formations).map(x=>[x,x]),form)}</select></label></div>${formationPitch(form,xi)}`);
+  }
+  function squadRows({pool,xi,form}){
+    return pool.map(p=>{
+      const index=xi.findIndex(x=>x?.id===p.id);
+      const tag=p.available===false?"Nicht verfügbar":index>=0?"Startelf · "+F.formations[form][index]:"Bank";
+      return `<div class="trainer-player trainer-squad-player">
+        <button type="button" class="trainer-player-pick" data-trainer="positions" data-id="${safe(p.id)}">
+          ${face(p)}<span><strong>${safe(p.name)}</strong><small>${safe(p.role+" · "+tag)}</small><small>${readiness(p)}</small></span>
+          <strong class="trainer-ovr">${rating(p.rating)}</strong>
+        </button>${btn("Profil","player",p.id,"compact")}</div>`;
+    }).join("");
   }
   function tacticFields(t,live=false){
     return `<div class="trainer-grid">${select("formation","Formation",Object.keys(F.formations).map(x=>[x,x]),t.formation)}
@@ -144,7 +167,7 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
     if(!T.front(s))return head("Mannschaft")+panel("",empty("Übernimm zuerst einen Verein oder eine Nationalmannschaft."));
     const tabs=[["lineup","Startelf"],["squad","Kader"],["tactics","Taktik"],["training","Training"]];
     if(s.nation)tabs.push(["nomination","Nominieren"]);
-    const part=pane||"lineup",ps=T.roster(s);
+    const part=pane||"lineup";
     let content;
     if(part==="tactics")content=panel("Spielplan",`<form data-trainer-form="tactics" class="stack">${tacticFields(s.tactics)}</form>`);
     else if(part==="training")content=panel("Mannschaftstraining",s.nation?empty("Die Nationalspieler trainieren zwischen den Länderspielen bei ihren Vereinen."):
@@ -157,9 +180,10 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
       content=panel("Nationalkader",`<form data-trainer-form="nominate" class="stack">${pool.map(p=>`<label class="trainer-check">
         <input type="checkbox" name="players" value="${safe(p.id)}"${(!s.nominations.length||s.nominations.includes(p.id))?" checked":""}>${safe(p.name+" · "+p.role+" · "+rating(p.rating))}</label>`).join("")}
         <button class="primary">Kader nominieren</button></form>${btn("Automatisch nominieren","auto-nations","","wide")}`);
-    }else if(part==="squad")content=panel("Kader",ps.map(p=>playerRow(p,{caption:p.role+" · "+rating(p.fitness)+"% Fitness · "+rating(p.form)+" Form"+(p.available===false?" · nicht verfügbar":"")})).join(""));
-    else content=lineup();
-    return head("Mannschaft",objectName(s.nation??s.club))+sections(tabs,part)+content;
+    }else if(part==="squad")content=panel("Kader",squadRows(teamPlan()));
+    else content=lineup(teamPlan());
+    const back=s.match?.phase==="preview"?btn("Zur Spielvorschau","view","match","wide"):"";
+    return head("Mannschaft",objectName(s.nation??s.club))+sections(tabs,part)+back+content;
   }
   function jobs(){
     const offers=s.offers.filter(o=>o.end>=day(s));
@@ -364,7 +388,8 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
         <tbody>${sort.map(p=>`<tr><td>${safe(name[p.id])}</td><td>${p.minutes}</td><td>${(p.perf/10).toFixed(1)}</td><td>${p.g}</td><td>${p.a}</td>
         <td>${p.passes?rating(p.completed/p.passes*100):"–"}</td><td>${p.shots}</td><td>${p.duels||0}</td><td>${p.yellow||0}/${p.red||0}</td><td>${p.saves}</td></tr>`).join("")}</tbody></table></div>`)+panel("Liveticker",`<ol class="trainer-feed">${feed(m)}</ol>`);
     }
-    const half=m.phase==="half",side=m.sides[m.own],canSub=M.listBench(side).length&&side.subs<5;
+    const half=m.phase==="half",side=m.sides[m.own],left=5-side.subs;
+    const canSub=left>0&&M.listBench(side).length&&M.onField(side).length;
     return frame+(half?panel("Halbzeit",m.speech?btn("Zweite Halbzeit starten","kickoff","","primary wide"):
       `<div class="trainer-choice-list">${M.speeches.map((x,i)=>btn(x,"speech",i)).join("")}</div>`):"")+
       panel("",`<div class="trainer-actions">
@@ -372,15 +397,83 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
         ${!half?btn(m.paused?"Fortsetzen":"Pause","pause"):""}${btn("Sofortsimulation","instant")}
         <label class="trainer-check"><input id="trainer-highlights" type="checkbox"${s.highlights?" checked":""}> Highlights</label></div>
         <div class="trainer-progress"><i id="trainer-progress" style="width:${m.minute/90*100}%"></i></div>`)+
-      panel("Eingreifen",`<div class="trainer-actions">${btn("Auswechseln","sub-menu","","compact",!canSub)}
+      panel("Eingreifen",`<div class="trainer-actions">${btn("Auswechseln · "+left+" übrig","sub-menu","","compact",!canSub)}
         ${btn("Motivieren","instruction","motivate","compact")}${btn("Beruhigen","instruction","calm","compact")}
         ${btn("Konzentration","instruction","focus","compact")}${btn(side.timeWaste?"Zeitspiel beenden":"Zeitspiel","instruction","waste","compact")}</div>
-        <details><summary>Formation und Taktik</summary><form data-trainer-form="live-tactic" class="stack">${tacticFields(side.config,true)}</form></details>
-        ${activeSubs&&canSub?`<form data-trainer-form="sub" class="stack"><div class="trainer-grid">
-          ${select("off","Aus dem Spiel nehmen",side.lineup.filter(p=>p.end===90).map(p=>[p.id,p.role+" · "+p.name]),"")}
-          ${select("on","Einwechseln",M.listBench(side).map(p=>[p.id,p.role+" · "+p.name]),"")}</div>
-        <button class="primary">Wechsel bestätigen · ${side.subs}/5</button></form>`:""}`)+
+        <details><summary>Formation und Taktik</summary><form data-trainer-form="live-tactic" class="stack">${tacticFields(side.config,true)}</form></details>`)+
       panel("Liveticker",`<ol class="trainer-feed" id="trainer-feed" aria-live="polite">${feed(m)}</ol>`);
+  }
+  function candidateChoice({player,fit,strength},cmd,{recommended=false,selected=false}={}){
+    return `<button type="button" class="trainer-pick-card" data-trainer="${cmd}" data-id="${safe(player.id)}"
+      ${cmd==="sub-in"?'aria-pressed="'+selected+'"':""}>
+      ${face(player)}<span class="trainer-pick-name"><strong>${safe(player.name)}</strong>
+        <small>${player.role} · ${fitText[fit]} · ${readiness(player)}</small></span>
+      <span class="trainer-pick-value"><b aria-label="Stärke auf dieser Position">${rating(strength)}</b>${recommended?"<em>Empfehlung</em>":""}</span>
+    </button>`;
+  }
+  function replacementChoices(rows,cmd,selected){
+    if(!rows.length)return empty("Kein einsatzbereiter Ersatz verfügbar.");
+    const preferred=Math.min(4,rows.filter(x=>x.fit<3).length||rows.length);
+    const renderRows=(list,recommend=false)=>list.map((x,i)=>candidateChoice(x,cmd,{recommended:recommend&&i===0,selected:selected===x.player.id})).join("");
+    const rest=rows.slice(preferred);
+    return `<div class="trainer-pick-list">${renderRows(rows.slice(0,preferred),true)}</div>${rest.length?`<details class="trainer-extra-options"${rest.some(x=>x.player.id===selected)?" open":""}>
+      <summary>Weitere Spieler (${rest.length})</summary><div class="trainer-pick-list">${renderRows(rest)}</div></details>`:""}`;
+  }
+  function playerPlacement(id){
+    const {form,pool,xi}=teamPlan(),player=pool.find(p=>p.id===id);
+    if(!player)return {title:"Position wählen",body:empty("Dieser Spieler ist nicht mehr verfügbar.")};
+    const options=M.positionsFor(player,form,xi);
+    const starter=xi.some(p=>p?.id===id);
+    const cards=(list,best=false)=>list.map(({role,index,current,fit,strength},i)=>{
+      const here=current?.id===id;
+      const position=here?"Bereits auf dieser Position":current?(starter?"Tauschen mit ":"Für ")+current.name:"Freie Position";
+      return `<button class="trainer-pick-card" data-trainer="place" data-id="${index}" type="button"${here?" disabled":""}>
+        <span class="trainer-position-tag">${role}</span><span class="trainer-pick-name"><strong>${safe(roleName(role))}</strong>
+        <small>${fitText[fit]} · ${safe(position)}</small></span><span class="trainer-pick-value"><b aria-label="Stärke auf dieser Position">${rating(strength)}</b>
+        ${best&&i===0&&!here?"<em>Empfehlung</em>":""}</span>
+      </button>`;
+    }).join("");
+    const count=Math.min(3,options.filter(x=>x.fit<3).length||options.length);
+    return {title:"Position für "+player.name,body:playerRow(player,{control:false,caption:roleName(player.role)+" · "+readiness(player)})+
+      (!options.length?empty("Der Spieler steht für die Aufstellung derzeit nicht zur Verfügung."):
+        proposed("Passende Positionen",`<div class="trainer-pick-list">${cards(options.slice(0,count),true)}</div>${options.length>count?
+          `<details class="trainer-extra-options"><summary>Weitere Positionen</summary><div class="trainer-pick-list">${cards(options.slice(count))}</div></details>`:""}`))};
+  }
+  function lineupReplacement(index){
+    const {form,pool,rotate,xi}=teamPlan(),role=F.formations[form][index],current=xi[index];
+    if(!role)return {title:"Startelf ändern",body:""};
+    const starters=new Set(xi.filter(Boolean).map(p=>p.id)),preferences={style:s.tactics.style,rotate};
+    const bench=M.replacements(pool.filter(p=>!starters.has(p.id)),role,preferences);
+    const swaps=M.replacements(xi.filter(p=>p&&p.id!==current?.id),role,preferences);
+    return {title:current?"Ersatz für "+current.name:roleName(role)+" besetzen",body:
+      (current?playerRow(current,{control:false,caption:roleName(role)+" · "+readiness(current)}):"")+
+      proposed("Passende Spieler von der Bank",replacementChoices(bench,"assign"))+
+      (swaps.length?`<details class="trainer-extra-options"><summary>Mit einem Startelfspieler tauschen</summary>
+        <div class="trainer-pick-list">${swaps.map(x=>candidateChoice(x,"assign")).join("")}</div></details>`:"")};
+  }
+  function substitutionView(){
+    const m=s.match,side=m.sides[m.own],form=side.config.formation;
+    const field=M.onField(side).map(p=>({...p,fitness:M.fitnessAt(p,side,m.minute)}));
+    const used=new Set();
+    const xi=F.formations[form].map(role=>{
+      const p=field.find(x=>x.role===role&&!used.has(x.id));
+      if(p)used.add(p.id);
+      return p??null;
+    });
+    const outgoing=field.find(p=>p.id===dialog.id);
+    const candidates=outgoing?M.liveReplacements(m,m.own,outgoing.id):[];
+    const incoming=candidates.find(x=>x.player.id===dialog.incoming);
+    const change=outgoing?
+      proposed("Passende Einwechselspieler",replacementChoices(candidates,"sub-in",dialog.incoming)):"";
+    return {title:"Auswechseln",body:`<div class="trainer-sub-info"><strong>${m.minute}′ · ${m.score.join(" : ")}</strong>
+      <span>${5-side.subs} Wechsel übrig</span></div>
+      <p class="trainer-caption">${outgoing?"Wähle einen Einwechselspieler für "+safe(outgoing.name)+".":"Tippe auf dem Spielfeld den Spieler an, den du auswechseln willst."}</p>
+      ${formationPitch(form,xi,{live:true,selected:outgoing?.id})}
+      ${outgoing?`<div id="trainer-change-options" tabindex="-1">
+        ${playerRow(outgoing,{control:false,caption:"Raus · "+roleName(outgoing.role)+" · "+readiness(outgoing)})}
+        ${change}</div>`:""}
+      ${incoming?`<div class="trainer-sub-confirm"><small>${safe(outgoing.name)} raus · ${safe(incoming.player.name)} rein</small>
+        ${btn("Wechsel bestätigen","sub-confirm","","primary wide")}</div>`:""}`};
   }
   function dialogue(){
     if(!dialog&&!s.match?.highlight)return "";
@@ -393,8 +486,12 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
     }
     if(!dialog)return "";
     const {type,id}=dialog;
-    let title="",body="",art=null,full=false;
+    let title="",body="",art=null,full=false,lineupDialog=false;
     if(type==="player"){title="Spielerprofil";body=profile(id);}
+    else if(type==="positions"||type==="replacement"||type==="substitution"){
+      lineupDialog=true;
+      ({title,body}=type==="positions"?playerPlacement(id):type==="replacement"?lineupReplacement(id):substitutionView());
+    }
     else if(type==="decision"){
       const event=s.events[id];if(!event)return "";
       title=event.title;art=I.state(s).items[id]?.art||"coach";full=true;
@@ -420,10 +517,10 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
       title="Trainerkarriere beenden?";
       body=`<p>Deine Laufbahn wird abgeschlossen und in der Trainer-Hall-of-Fame gespeichert.</p>${btn("Karriere beenden","retire","","primary")}`;
     }
-    return `<dialog class="trainer-dialog ${full?"trainer-decision":""}" id="trainer-dialog">
+    return `<dialog class="trainer-dialog ${full?"trainer-decision":""}${lineupDialog?" trainer-lineup-dialog":""}" id="trainer-dialog" aria-labelledby="trainer-dialog-heading">
       <div class="trainer-dialog-top">${btn("Schließen","close","","compact")}</div>
       ${art?`<img class="trainer-dialog-art" src="./life-art/inbox/${safe(art)}-2.webp" alt="">`:""}
-      <div class="trainer-dialog-body"><h2>${safe(title)}</h2>${status?`<p class="trainer-result" role="status">${safe(status)}</p>`:""}${body}</div></dialog>`;
+      <div class="trainer-dialog-body"><h2 id="trainer-dialog-heading">${safe(title)}</h2>${status?`<p class="trainer-result" role="status">${safe(status)}</p>`:""}${body}</div></dialog>`;
   }
   function mailAction(item){
     if(item.route==="scout")return btn("Scoutingbericht lesen","scout-report",item.key,"primary");
@@ -439,7 +536,7 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
     const allowed=["home","team","inbox","market","world","more","jobs","match","finance","academy","profile","archive","records","hall","settings","saveMenu","externalMenu"];
     if(!allowed.includes(id))return;
     if(view==="match"&&s.match?.highlight)skipHighlight();
-    view=id;pane="";dialog=null;status="";selectedSlot=null;activeSubs=false;
+    view=id;pane="";dialog=null;status="";
     if(view==="saveMenu"){backToSaves();return;}
     if(view==="externalMenu"){command("leave");return;}
     if(view==="hall")loadList().then(()=>{if(visible&&view==="hall")render();});
@@ -452,6 +549,7 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
     document.body.classList.remove("in-scene");
     document.body.classList.toggle("front-screen",!s);
     document.body.classList.add("trainer-mode");
+    const modalScroll=q(".trainer-lineup-dialog")?.scrollTop||0;
     const match=s?.match;
     let page=s?({home:dashboard,team:teamView,inbox,market:transferView,world,more,jobs,match:matchView})[view]||detailPage:view==="creator"?creator:startPage;
     try{
@@ -464,6 +562,7 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
       const modal=q("#trainer-dialog");
       if(modal&&!modal.open){
         modal.showModal();
+        if(modal.classList.contains("trainer-lineup-dialog"))modal.scrollTop=modalScroll;
         modal.addEventListener("cancel",e=>{e.preventDefault();command(match?.highlight?"skip-highlight":"close");},{once:true});
       }
       if(view==="match"&&match?.highlight&&q("#trainer-highlight")){
@@ -473,14 +572,14 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
           if(visible&&view==="match"&&s?.match===match&&match.highlight){skipHighlight();render();}
         });
       }
-      if(view==="match"&&match?.phase==="live"&&!match.paused&&!match.highlight)queueTick();
+      if(view==="match")queueTick();
     }finally{refresh?.();}
   }
   function queueTick(){
     clearTimeout(timer);
-    if(view!=="match"||!s?.match||s.match.paused||s.match.highlight||s.match.phase!=="live")return;
+    if(view!=="match"||dialog?.type==="substitution"||!s?.match||s.match.paused||s.match.highlight||s.match.phase!=="live")return;
     timer=setTimeout(()=>{
-      if(!visible||view!=="match"||!s?.match||s.match.paused)return;
+      if(!visible||view!=="match"||dialog?.type==="substitution"||!s?.match||s.match.paused)return;
       const m=s.match,rows=m.feed.length;
       M.tick(m,E.rng,false,s.highlights);
       if(m.minute%7===0||m.phase!=="live"||m.highlight)persist();
@@ -521,16 +620,17 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
     status=message||"";persist();render();
   }
   function switchSlot(source,target,id){
-    const form=s.tactics.formation,pool=T.roster(s),xi=M.order(pool,form,s.formationSelection[form]||[],s.rotation,s.tactics.style).map(p=>p?.id??null);
+    const plan=teamPlan(),{form,pool}=plan,xi=plan.xi.map(p=>p?.id??null);
     const chosen=source==null?id:xi[source],player=pool.find(p=>p.id===chosen);
-    if(target==null||target<0||target>10||!player||player.available===false)return;
     const targetRole=F.formations[form][target];
-    if((targetRole==="GK")!==(player.role==="GK"))return result("Torhüter können nur auf der Torwartposition eingesetzt werden.");
+    if(!targetRole||!player||player.available===false)return;
+    if(!M.canPlay(player,targetRole))return result("Diese Position ist für den Spieler nicht verfügbar.");
     const previous=xi.indexOf(chosen);
+    if(previous===target)return;
     if(previous>=0&&previous!==target)xi[previous]=xi[target];
-    xi[target]=chosen;s.formationSelection[form]=xi;selectedSlot=null;
-    if(s.match?.phase==="preview")s.match=null;
-    result("Startelf aktualisiert.");
+    xi[target]=chosen;s.formationSelection[form]=xi;dialog=null;
+    syncPreview();
+    result(player.name+" steht als "+roleName(targetRole)+" in der Startelf.");
   }
   async function command(cmd,id){
     if(!visible||busy)return;
@@ -544,7 +644,7 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
     if(!s)return;
     status="";
     if(cmd==="view"){pickView(id);return;}
-    if(cmd==="pane"){pane=id;selectedSlot=null;render();return;}
+    if(cmd==="pane"){pane=id;render();return;}
     if(cmd==="go"||cmd==="bulk"){
       busy=true;status="Kalender wird simuliert …";render();
       await new Promise(resolve=>setTimeout(resolve,35));
@@ -570,9 +670,25 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
     if(cmd==="speech"){if(M.speech(s.match,+id)){persist();render();}return;}
     if(cmd==="speed"){s.speed=+id;s.match.speed=+id;persist();render();return;}
     if(cmd==="pause"){s.match.paused=!s.match.paused;persist();render();return;}
-    if(cmd==="sub-menu"){activeSubs=!activeSubs;render();return;}
+    if(cmd==="sub-menu"){dialog={type:"substitution",id:null,incoming:null};render();return;}
+    if(cmd==="sub-out"&&dialog?.type==="substitution"){
+      dialog.id=id;dialog.incoming=null;render();
+      q("#trainer-change-options")?.focus({preventScroll:true});
+      q("#trainer-change-options")?.scrollIntoView({block:"start"});
+      return;
+    }
+    if(cmd==="sub-in"&&dialog?.type==="substitution"){
+      dialog.incoming=id;render();
+      q("[data-trainer=sub-confirm]")?.focus({preventScroll:true});
+      return;
+    }
+    if(cmd==="sub-confirm"&&dialog?.type==="substitution"){
+      const ok=M.substitute(s.match,s.match.own,dialog.id,dialog.incoming);
+      if(ok)dialog=null;
+      result(ok?"Wechsel vorgenommen.":"Dieser Wechsel ist derzeit nicht möglich.");return;
+    }
     if(cmd==="instruction"){result(M.instruction(s.match,id)?"Anweisung gegeben.":"Gib der Mannschaft ein paar Minuten.");return;}
-    if(cmd==="lineup-edit"){s.match=null;pickView("team");persist();return;}
+    if(cmd==="lineup-edit"){pickView("team");return;}
     if(cmd==="skip-highlight"){skipHighlight();render();return;}
     if(cmd==="read-all"){I.markAll(s);persist();render();return;}
     if(cmd==="inbox-filter"){inboxFilter=inboxFilter==="inbox"?"all":"inbox";render();return;}
@@ -580,7 +696,7 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
       I.mark(s,id);const item=I.state(s).items[id];
       dialog=item?.route==="decision"?{type:"decision",id:item.key}:{type:"mail",id};persist();render();return;
     }
-    if(cmd==="player"||cmd==="decision"||cmd==="bid"){dialog={type:cmd,id};render();return;}
+    if(cmd==="player"||cmd==="decision"||cmd==="bid"||cmd==="positions"){dialog={type:cmd,id};render();return;}
     if(cmd==="scout-report"){dialog={type:"scout",id};render();return;}
     if(cmd==="close"){dialog=null;render();return;}
     if(cmd==="answer"){if(dialog?.type==="decision"){result(T.resolve(s,dialog.id,id));}return;}
@@ -594,10 +710,11 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
       }
       result(message);return;
     }
-    if(cmd==="slot"){selectedSlot=selectedSlot===+id?null:+id;render();return;}
-    if(cmd==="assign"){switchSlot(null,selectedSlot,id);return;}
-    if(cmd==="auto"){s.formationSelection[s.tactics.formation]=[];s.rotation=false;result("Beste Startelf wird automatisch gewählt.");return;}
-    if(cmd==="rotation"){s.rotation=!s.rotation;s.formationSelection[s.tactics.formation]=[];result(s.rotation?"Automatische Rotation aktiviert.":"Automatische Rotation deaktiviert.");return;}
+    if(cmd==="slot"){dialog={type:"replacement",id:+id};render();return;}
+    if(cmd==="assign"&&dialog?.type==="replacement"){switchSlot(null,dialog.id,id);return;}
+    if(cmd==="place"&&dialog?.type==="positions"){switchSlot(null,+id,dialog.id);return;}
+    if(cmd==="auto"){s.formationSelection[s.tactics.formation]=[];s.rotation=false;syncPreview();result("Beste Startelf wird automatisch gewählt.");return;}
+    if(cmd==="rotation"){s.rotation=!s.rotation;s.formationSelection[s.tactics.formation]=[];syncPreview();result(s.rotation?"Automatische Rotation aktiviert.":"Automatische Rotation deaktiviert.");return;}
     if(cmd==="auto-nations"){result(T.nominations(s,[]));return;}
     if(cmd==="promote"){result(K.promote(s,id));return;}
     if(cmd==="list"){s.listed[id]=!s.listed[id];if(s.listed[id])delete s.unavailable[id];result(s.listed[id]?"Spieler wird angeboten.":"Spieler von der Transferliste genommen.");return;}
@@ -624,7 +741,7 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
     }
     if(!s)return;
     if(action==="apply"){result(T.apply(s,+data.club));return;}
-    if(action==="tactics"){s.tactics=M.tactic(data);s.match=s.match?.phase==="preview"?null:s.match;result("Taktik gespeichert.");return;}
+    if(action==="tactics"){s.tactics=M.tactic(data);syncPreview();result("Taktik gespeichert.");return;}
     if(action==="live-tactic"){M.configure(s.match,data);result("Taktik angepasst.");return;}
     if(action==="training"){s.training=+data.focus;s.intensity=+data.intensity;result("Trainingsplan gespeichert.");return;}
     if(action==="individual"){s.individual[id]=+data.focus;result("Individueller Schwerpunkt gespeichert.");return;}
@@ -642,7 +759,6 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
       if(message==="Vertrag verlängert.")for(const item of Object.values(I.state(s).items))if(item.route==="renew"&&item.key===id)I.finish(s,item.id,"done",message);
       result(message);return;
     }
-    if(action==="sub"){const ok=M.substitute(s.match,s.match.own,data.off,data.on);if(ok)activeSubs=false;result(ok?"Wechsel vorgenommen.":"Dieser Wechsel ist derzeit nicht möglich.");}
   }
   function click(e){
     if(!visible)return;
@@ -665,7 +781,7 @@ globalThis.StartelfTrainerUI=({E,C,main,nav,safe,date,logo,portrait,trophy,kits,
     if(e.target.id==="trainer-league"){leagueKey=e.target.value;render();}
     if(e.target.id==="trainer-cup"){pickedCup=e.target.value;render();}
     if(e.target.id==="trainer-highlights"){s.highlights=e.target.checked;if(!s.highlights)skipHighlight();persist();render();}
-    if(e.target.id==="trainer-formation"){s.tactics.formation=e.target.value;selectedSlot=null;result("Formation eingestellt.");}
+    if(e.target.id==="trainer-formation"){s.tactics.formation=e.target.value;syncPreview();result("Formation eingestellt.");}
   });
   main.addEventListener("dragstart",e=>{const el=e.target.closest("[data-trainer=slot]");if(visible&&el)e.dataTransfer.setData("text/plain",el.dataset.id);});
   main.addEventListener("dragover",e=>{if(visible&&e.target.closest("[data-trainer=slot]"))e.preventDefault();});

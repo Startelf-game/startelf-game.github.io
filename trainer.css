@@ -74,7 +74,8 @@
 .trainer-offer:last-child {border-bottom:0}
 .trainer-offer .trainer-metrics {margin-top:9px}
 .trainer-lineup {
-  position:relative;isolation:isolate;display:grid;align-content:space-evenly;gap:4px;aspect-ratio:0.91;min-height:310px;max-height:530px;
+  position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);align-content:space-evenly;
+  width:100%;min-width:0;gap:4px;min-height:clamp(310px,95vw,500px);
   overflow:hidden;padding:9px 2px;border-radius:13px;border:1px solid #a2c3ad;
   background:linear-gradient(135deg,#102d37a8,#071d18c2),url("./match-art/grass-hd.webp") center / cover
 }
@@ -83,11 +84,43 @@
 .trainer-lineup-row {display:grid;grid-template-columns:repeat(var(--places),minmax(0,1fr));width:100%;gap:3px;justify-items:center}
 .trainer-slot {background:#102539ec;border:1px solid #65869c;min-width:0;width:min(100%,100px);padding:4px 3px;border-radius:8px;display:grid;justify-items:center;gap:1px;color:#fff}
 .trainer-slot[aria-pressed=true] {border-color:#f2d781;box-shadow:0 0 0 2px #e6d07a80}
-.trainer-slot.out-of-role {border-color:#e4b475}
+.trainer-slot.out-of-role,.trainer-slot.tired {border-color:#e4b475}
 .trainer-slot img {width:29px;height:31px}
 .trainer-slot strong {font-size:clamp(.60rem,2.4vw,.77rem);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trainer-slot small,.trainer-slot span {font-size:.61rem;font-variant-numeric:tabular-nums;color:#c0d5e6}
 .trainer-lineup .trainer-slot span {white-space:nowrap}
+.trainer-squad-player {gap:6px;padding:4px 0}
+.trainer-player-pick,.trainer-pick-card {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;
+  min-width:0;min-height:54px;padding:7px 8px;text-align:left;color:#eff8ff;border:1px solid #3e586c;border-radius:9px;
+  background:#102436
+}
+.trainer-player-pick {flex:1}
+.trainer-player-pick:hover,.trainer-pick-card:hover {background:#1b3d58}
+.trainer-player-pick>span,.trainer-pick-name {min-width:0;overflow-wrap:anywhere}
+.trainer-player-pick small {margin-top:2px}
+.trainer-pick-list {display:grid;gap:6px}
+.trainer-pick-card[aria-pressed=true] {border-color:#f6cb73;background:#29495b}
+.trainer-pick-card:disabled {opacity:.78}
+.trainer-pick-name strong {font-size:.89rem;line-height:1.2}
+.trainer-pick-name small {display:block;margin-top:3px;color:#c1d5e6;font-size:.73rem;line-height:1.35}
+.trainer-pick-value {display:grid;justify-items:end;gap:2px;color:#ffe29d;font-variant-numeric:tabular-nums}
+.trainer-pick-value em {font-size:.65rem;font-style:normal;color:#d4e7b6}
+.trainer-position-tag {padding:5px 6px;border-radius:6px;background:#284862;color:#daefff;font-size:.73rem;font-weight:840}
+.trainer-proposals h3 {margin:8px 0;font-size:.91rem}
+.trainer-extra-options {padding:8px 0}
+.trainer-extra-options summary {margin-bottom:7px;cursor:pointer;font-size:.82rem;color:#c8dff2}
+.trainer-sub-info {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;color:#cfe3f2;font-variant-numeric:tabular-nums}
+.trainer-sub-info span {padding:3px 8px;border-radius:6px;background:#1a3b54;font-size:.75rem}
+.trainer-lineup-live {min-height:302px}
+.trainer-lineup-live .trainer-slot img {width:23px;height:25px}
+.trainer-lineup-live .trainer-slot span {font-size:.57rem}
+#trainer-change-options {scroll-margin-top:57px}
+.trainer-sub-confirm {
+  position:sticky;bottom:0;z-index:1;display:grid;gap:5px;margin:0 -4px -6px;padding:8px 4px;
+  background:#0d1b2a;border-top:1px solid #39536b
+}
+.trainer-sub-confirm small {color:#dae9f4;font-size:.76rem}
 .trainer-mail {
   display:grid;width:100%;grid-template-columns:47px minmax(0,1fr) 52px;align-items:center;gap:8px;
   border:0;border-bottom:1px solid #364d62;border-radius:0;text-align:left;padding:9px 0;background:none;color:#f3f8ff
@@ -123,6 +156,7 @@
   background:#0d1b2a;color:#ecf5ff;border:1px solid #5e778c;border-radius:15px;overflow:auto;overscroll-behavior:contain
 }
 .trainer-dialog::backdrop {background:#050b14cb}
+.trainer-lineup-dialog {max-height:calc(95dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 .trainer-dialog-top {position:sticky;top:0;z-index:2;display:flex;justify-content:end;padding:8px;background:#0d1b2aee}
 .trainer-dialog-body {padding:12px;display:grid;gap:9px}
 .trainer-dialog-body>h2,.trainer-dialog-body>p {margin:0}

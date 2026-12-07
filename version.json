@@ -1,9 +1,9 @@
 {
-  "version": "5.0.0",
-  "name": "STARTELF Trainerkarriere",
+  "version": "5.0.1",
+  "name": "Positionsvorschläge und Auswechslungen",
   "notes": [
-    "Wähle im Hauptmenü zwischen Spielerkarriere und Trainerkarriere. Trainerkarrieren haben unabhängige Spielstände.",
-    "Übernimm einen Verein, stelle deinen Kader auf und beeinflusse den nächsten Spielabschnitt live mit Taktik, Wechseln und Ansprachen.",
-    "Entwickle Talente, verhandle Verträge und Transfers und arbeite dich mit Lizenzen und sportlichen Erfolgen bis zu Nationalteams hoch."
+    "Tippe im Kader auf einen Spieler, um passende Positionen seiner Formation vorgeschlagen zu bekommen.",
+    "Ein Tipp auf einen Startelfplatz zeigt geeignete Bankspieler, sortiert nach Positionspassung, Stärke, Fitness und Form.",
+    "Live-Wechsel beginnen auf dem Spielfeld. Der Ticker pausiert während der Auswahl, und du siehst die verbleibenden Wechsel."
   ]
 }

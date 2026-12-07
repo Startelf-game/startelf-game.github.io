@@ -2079,7 +2079,7 @@
     if(action==="trainer-menu"&&screen==="menu"){screen="trainer";trainer.enter();return;}
     if(screen!=="trainer")playerActions(action);
   };
-  window.STARTELF_RELEASE="5.0.0";
+  window.STARTELF_RELEASE="5.0.1";
   window.STARTELF_UPDATE_CONTEXT=()=>screen==="trainer"?{busy:trainer.busy(),scene:false,creating:false}:({busy:inboxDialog.open||screen==="creator"||(screen==="game"&&!!state.match&&(!state.match.done||state.match.finalResult?.won&&!state.match.finalCelebrationSeen)),scene:screen==="game"&&state.match?.phase==="scene",creating:screen==="creator"});
   window.STARTELF_PREPARE_UPDATE=async()=>{
     if(window.STARTELF_UPDATE_CONTEXT().busy)return false;

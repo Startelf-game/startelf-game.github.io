@@ -11,21 +11,55 @@ globalThis.StartelfTrainerMatch=(()=>{
     "Das war eine enttäuschende Leistung!","Spielt mutiger!","Beruhigt euch und kontrolliert das Spiel!"];
   const fields={GK:[],CB:[],LB:["RB","CB"],RB:["LB","CB"],DM:["CM","CB"],CM:["DM","AM"],AM:["CM","LW","RW"],LW:["RW","AM"],RW:["LW","AM"],ST:["AM"]};
   const secondary=p=>fields[p.role]||[];
-  function compatibility(p,role){return secondary(p).includes(role)?Math.min(7,F.fit(p.role,role)):F.fit(p.role,role);}
+  const attackRoles=new Set(["LW","AM","ST","RW"]);
+  function compatibility(p,role){
+    const fit=F.fit(p.role,role);
+    if(secondary(p).includes(role))return Math.min(7,fit);
+    return attackRoles.has(p.role)&&attackRoles.has(role)?Math.min(13,fit):fit;
+  }
+  const canPlay=(p,role)=>(p.role==="GK")===(role==="GK");
+  function positionFit(p,role){
+    if(p.role===role)return 0;
+    if(secondary(p).includes(role))return 1;
+    return compatibility(p,role)<=13?2:3;
+  }
   function tactic(input={}){
     return {formation:Object.hasOwn(F.formations,input.formation)?input.formation:setup.formation,
       ...Object.fromEntries(Object.keys(labels).map(key=>[key,clamp(Math.round(Number(input[key]??setup[key]))||0,0,labels[key].length-1)]))};
   }
   function rated(p,role){return p.rating-compatibility(p,role)*.65;}
+  function lineupScore(p,role,rotate,style){
+    return rated(p,role)+(p.form-50)*.20+(p.fitness-80)*(rotate?.76:.33)+(p.trust-50)*.08+
+      (style===2||style===4?(p.attributes.pace-p.rating)*.14:style===0?(p.attributes.passing-p.rating)*.14:0)+
+      (rotate?(p.fitness-88)*.15+(p.age<23?2.75:0):0);
+  }
+  function replacements(pool,role,{rotate=false,style=0,live=false}={}){
+    const healthy=pool.filter(p=>p.available!==false),compatible=healthy.filter(p=>canPlay(p,role));
+    const eligible=compatible.length||!live||role!=="GK"?compatible:healthy;
+    return eligible.map(player=>({player,fit:positionFit(player,role),strength:rated(player,role),
+      score:lineupScore(player,role,rotate,style)+(live?(player.fitness-80)*.30:0)}))
+      .sort((a,b)=>a.fit-b.fit||b.score-a.score||a.player.name.localeCompare(b.player.name));
+  }
+  function positionsFor(player,formation,lineup){
+    if(!player||player.available===false)return [];
+    return F.formations[formation].flatMap((role,index)=>{
+      if(!canPlay(player,role))return [];
+      const current=lineup[index]??null;
+      return [{role,index,current,fit:positionFit(player,role),strength:rated(player,role)}];
+    }).sort((a,b)=>a.fit-b.fit||Number(b.current?.id===player.id)-Number(a.current?.id===player.id)||
+      Number(!!a.current)-Number(!!b.current)||(a.current?rated(a.current,a.role):0)-(b.current?rated(b.current,b.role):0));
+  }
   function order(pool,form,preferred=[],rotate=false,style=0){
     const available=pool.filter(x=>x.available!==false),used=new Set();
-    return F.formations[form].map((role,slot)=>{
-      const manual=available.find(p=>p.id===preferred[slot]&&!used.has(p.id)&&((role==="GK")===(p.role==="GK")));
-      const position=p=>rated(p,role)+(p.form-50)*.20+(p.fitness-80)*(rotate?.76:.33)+(p.trust-50)*.08+
-        (style===2||style===4?(p.attributes.pace-p.rating)*.14:style===0?(p.attributes.passing-p.rating)*.14:0)+
-        (rotate?(p.fitness-88)*.15+(p.age<23?2.75:0):0);
-      const best=manual||available.filter(p=>!used.has(p.id)&&!((role!=="GK")&&(p.role==="GK")))
-        .sort((a,b)=>position(b)-position(a)||String(a.id).localeCompare(String(b.id)))[0];
+    const roles=F.formations[form];
+    const selected=roles.map((role,slot)=>{
+      const player=available.find(p=>p.id===preferred[slot]&&!used.has(p.id)&&canPlay(p,role));
+      if(player)used.add(player.id);
+      return player;
+    });
+    return roles.map((role,slot)=>{
+      const best=selected[slot]||available.filter(p=>!used.has(p.id)&&canPlay(p,role))
+        .sort((a,b)=>lineupScore(b,role,rotate,style)-lineupScore(a,role,rotate,style)||String(a.id).localeCompare(String(b.id)))[0];
       if(best)used.add(best.id);
       return best||null;
     });
@@ -46,13 +80,25 @@ globalThis.StartelfTrainerMatch=(()=>{
       phase:"preview",speech:false,paused:false,highlight:null,settled:false,
       sides:teams.map((team,i)=>side(team,i===own?tactics:opposition,i===own?selection:[],i===own&&rotation,i===own?moral:62))};
   }
+  function updatePreview(m,config,preferred,rotation){
+    if(m?.phase!=="preview")return;
+    const current=m.sides[m.own];
+    m.sides[m.own]=side(current,config,preferred,rotation&&!m.fixture.isFinal,current.moral);
+  }
   const shown=outcome=>["goal","own","save","post","injury","yellow","red","offside","var"].includes(outcome);
   const add=(m,text,kind="tactic",side=m.own)=>{m.feed.unshift({minute:m.minute,text,kind,side});};
   const available=(s,minute)=>F.pitch(s.lineup,minute);
   const listBench=s=>s.pool.filter(p=>p.available!==false&&!s.lineup.some(x=>x.id===p.id));
+  const onField=s=>s.lineup.filter(p=>p.end===90);
+  function liveReplacements(m,side,offId){
+    const s=m.sides[side],out=onField(s).find(p=>p.id===offId);
+    if(!out||s.subs>=5||m.minute>=90||!["live","half"].includes(m.phase))return [];
+    return replacements(listBench(s),out.role,{style:s.config.style,live:true});
+  }
   function substitute(m,side,offId,onId,reason="Wechsel"){
-    const s=m.sides[side],out=s.lineup.find(p=>p.id===offId&&p.end===90),incoming=listBench(s).find(p=>p.id===onId);
-    if(!out||!incoming||s.subs>=5||m.minute>=90||m.phase==="preview"||m.phase==="done")return false;
+    const incoming=liveReplacements(m,side,offId).find(x=>x.player.id===onId)?.player;
+    if(!incoming)return false;
+    const s=m.sides[side],out=onField(s).find(p=>p.id===offId);
     out.end=m.minute;
     s.lineup.push(assigned(incoming,out.role,m.minute));s.subs++;
     add(m,reason+": "+incoming.name+" ersetzt "+out.name+".","sub",side);
@@ -93,9 +139,12 @@ globalThis.StartelfTrainerMatch=(()=>{
       focus:"An der Seitenlinie wird mehr Konzentration gefordert.",waste:s.timeWaste?"Die Mannschaft soll das Tempo aus dem Spiel nehmen.":"Die Mannschaft spielt wieder direkt weiter."})[key]);
     return true;
   }
+  function fitnessAt(p,side,minute){
+    const minutes=Math.max(0,minute-p.start),load=.062+side.config.press*.022+side.config.tempo*.016;
+    return clamp(p.fitness-minutes*load,25,100);
+  }
   function perspective(side,minute){
-    const live=available(side,minute),load=minute*(.062+side.config.press*.022+side.config.tempo*.016);
-    const lineup=live.map(p=>({...p,fitness:clamp(p.fitness-load*(p.start?1-p.start/minute:1),25,100)}));
+    const lineup=available(side,minute).map(p=>({...p,fitness:fitnessAt(p,side,minute)}));
     const mean=lineup.reduce((n,p)=>n+p.rating,0)/Math.max(1,lineup.length);
     const rating=side.rating*.37+mean*.63+(side.moral-55)*.12+(side.boost||0)*.29-(11-lineup.length)*4.3;
     return {lineup,rating,attack:31+side.config.mentality*13};
@@ -108,12 +157,12 @@ globalThis.StartelfTrainerMatch=(()=>{
       +.032*(b.mentality-2)-.013*(b.focus??0)-(own.timeWaste?.12:0)-(other.timeWaste?.06:0);
   }
   function autoSub(m,index,forced=null){
-    const side=m.sides[index],open=side.lineup.filter(p=>p.end===90);
-    const player=forced||open.filter(p=>p.role!=="GK").sort((a,b)=>a.fitness-b.fitness||a.start-b.start)[0];
-    const bench=listBench(side);
+    const side=m.sides[index];
+    const player=forced||onField(side).filter(p=>p.role!=="GK")
+      .sort((a,b)=>fitnessAt(a,side,m.minute)-fitnessAt(b,side,m.minute))[0];
     if(!player)return false;
-    const next=bench.sort((a,b)=>rated(b,player.role)+b.fitness*.20-rated(a,player.role)-a.fitness*.20)[0];
-    return !!next&&substitute(m,index,player.id,next.id,forced?"Verletzungswechsel":"Auswechslung");
+    const next=liveReplacements(m,index,player.id)[0];
+    return !!next&&substitute(m,index,player.id,next.player.id,forced?"Verletzungswechsel":"Auswechslung");
   }
   function start(m){if(m.phase==="preview"||m.phase==="half"){m.phase="live";m.paused=false;return true;}return false;}
   function tick(m,rng,automatic=false,highlights=false){
@@ -182,5 +231,6 @@ globalThis.StartelfTrainerMatch=(()=>{
       tick(m,rng,true,false);
     }
   }
-  return {labels,speeches,setup,tactic,secondary,compatibility,order,make,start,tick,instant,substitute,configure,speech,instruction,listBench};
+  return {labels,speeches,setup,tactic,secondary,compatibility,canPlay,positionsFor,replacements,order,make,updatePreview,
+    start,tick,instant,substitute,configure,speech,instruction,onField,listBench,liveReplacements,fitnessAt};
 })();

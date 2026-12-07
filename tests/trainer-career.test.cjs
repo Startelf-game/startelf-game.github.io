@@ -62,6 +62,47 @@ test("lineup and live tactical decisions only affect subsequent ledger events",(
   assert(m.summary.rows[m.own].some(p=>p.passes>0&&p.completed<=p.passes));
 });
 
+test("recommended positions and replacements prioritize availability and position fit",()=>{
+  const player=(id,role,rating,fitness=90,available=true)=>({
+    id,name:id,role,rating,fitness,available,form:60,trust:60,age:25,attributes:{pace:rating,passing:rating},
+  });
+  const target=player("Stürmer","ST",65),keeper=player("Torwart","GK",96);
+  const xi=Array(11).fill(null);xi[9]=player("Startspieler","ST",50);
+  assert.equal(M.positionsFor(target,"4-3-3",xi)[0].index,9);
+  assert.deepEqual(M.positionsFor(keeper,"4-3-3",xi).map(x=>x.role),["GK"]);
+  const pool=[player("Gesperrt","ST",99,100,false),player("Innenverteidiger","CB",97),keeper,
+    player("Müder Stürmer","ST",70,56),player("Fitter Stürmer","ST",68,99),player("Spielmacher","AM",95)];
+  assert.deepEqual(M.replacements(pool,"ST").map(x=>x.player.id),
+    ["Fitter Stürmer","Müder Stürmer","Spielmacher","Innenverteidiger"]);
+  const locked=Array(11).fill(null);locked[4]=pool[1].id;
+  assert.equal(M.order(pool,"4-3-3",locked)[4].id,pool[1].id);
+  assert.equal(M.replacements(pool,"GK")[0].player.id,keeper.id);
+});
+
+test("changes from the preview reach kickoff and live recommendations exclude players already used",()=>{
+  const s=career("lineup-preview");employ(s);
+  const m=fixture(s),side=m.sides[m.own];
+  const backup=M.listBench(side).find(p=>p.role!=="GK");
+  assert(backup);
+  const spot=M.positionsFor(backup,side.config.formation,side.lineup)[0];
+  const preferred=side.lineup.map(p=>p.id);preferred[spot.index]=backup.id;
+  M.updatePreview(m,side.config,preferred,false);
+  assert.equal(m.sides[m.own].lineup[spot.index].id,backup.id);
+  assert.equal(m.phase,"preview");
+  assert.equal(m.sides[m.own].subs,0);
+  M.start(m);
+  const own=m.sides[m.own],out=own.lineup[spot.index];
+  const recommended=M.liveReplacements(m,m.own,out.id);
+  assert(recommended.length>0&&recommended.every(x=>x.player.role!=="GK"));
+  const pick=recommended[0].player;
+  assert(M.substitute(m,m.own,out.id,pick.id));
+  assert.equal(own.subs,1);
+  assert.equal(M.onField(own).find(p=>p.id===pick.id).role,out.role);
+  assert(!M.liveReplacements(m,m.own,pick.id).some(x=>x.player.id===out.id));
+  own.subs=5;
+  assert.deepEqual(M.liveReplacements(m,m.own,pick.id),[]);
+});
+
 test("the cup and league record the actual managed result exactly once",()=>{
   const s=career("real-results");employ(s);
   let count=0;
