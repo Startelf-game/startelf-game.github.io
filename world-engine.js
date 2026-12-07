@@ -125,7 +125,7 @@ window.StartelfWorldEngine = function StartelfWorldEngine(dataset, historical, o
     const seed=hash([w.simSeed||0,f.key,f.year,f.round,f.home,f.away].join(":"));
     const options={scope:f.key},sides=[f.home,f.away];
     const provided=player?{side:sides.indexOf(player.club),player}:null;
-    const plan=F.prepare(...sides.map(id=>people.footballTeam(w,id,f.day,options)),{seed,rng,provided});
+    const plan=F.prepare(...sides.map(id=>people.footballTeam(w,id,f.day,options)),{seed,rng,provided,detailed:w.trainerMode===true&&!w.preview});
     return {...plan,seed};
   }
   let archiveHook=null,fixtureHook=null;

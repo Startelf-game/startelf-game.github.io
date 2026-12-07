@@ -65,5 +65,23 @@ globalThis.StartelfCareerStorage=(()=>{
   }
   function saveArchive(entry){return use("archive","readwrite",s=>s.put(entry)).then(()=>true,()=>false);}
   function archives(){return use("archive","readonly",s=>s.getAll()).catch(()=>[]);}
-  return {writeActive,loadActive,saveArchive,archives,saveMatch,restoreMatch};
+  const trainerIndex="trainer:careers",trainerKey=id=>"trainer:career:"+id;
+  async function saveTrainer(career){
+    const snapshot=structuredClone(career),db=await open();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("active","readwrite"),store=tx.objectStore("active");
+      const index=store.get(trainerIndex);
+      index.onsuccess=()=>{
+        const rows=(index.result||[]).filter(row=>row.id!==snapshot.id);
+        rows.unshift({id:snapshot.id,name:snapshot.name,club:snapshot.club,nation:snapshot.nation,
+          day:snapshot.world.day,retired:snapshot.retired||false,matches:snapshot.record.played,trophies:snapshot.trophies.length});
+        store.put(snapshot,trainerKey(snapshot.id));
+        store.put(rows,trainerIndex);
+      };
+      tx.oncomplete=()=>resolve(true);tx.onabort=tx.onerror=()=>reject(tx.error);
+    });
+  }
+  const trainers=()=>use("active","readonly",s=>s.get(trainerIndex)).then(rows=>rows||[]);
+  const loadTrainer=id=>loadActive(trainerKey(id));
+  return {writeActive,loadActive,saveArchive,archives,saveMatch,restoreMatch,saveTrainer,trainers,loadTrainer};
 })();

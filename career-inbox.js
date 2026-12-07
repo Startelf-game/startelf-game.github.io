@@ -15,7 +15,7 @@ globalThis.StartelfInbox=(()=>{
   };
   const artGroups=Object.freeze(["coach","team","deal","medical","stadium","personal","nation"]);
   const open=item=>item.status==="open"&&!item.archived;
-  const requiresAction=item=>open(item)&&item.task==="event"&&item.priority>=2;
+  const requiresAction=item=>open(item)&&(item.task==="event"||item.task==="trainer")&&item.priority>=2;
   const inInbox=item=>!item.archived&&(!item.read||requiresAction(item));
   const rank=item=>item.urgent?3:item.priority||0;
   const own=(object,key)=>Object.hasOwn(object,key);

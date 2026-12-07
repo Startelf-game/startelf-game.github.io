@@ -17,6 +17,11 @@ globalThis.StartelfFootball=(()=>{
     "4-4-2":["GK","LB","CB","CB","RB","LW","CM","DM","RW","ST","ST"],
     "5-3-2":["GK","LB","CB","CB","CB","RB","DM","CM","AM","ST","ST"],
     "3-4-3":["GK","CB","CB","CB","LB","CM","DM","RB","LW","ST","RW"],
+    "4-1-4-1":["GK","LB","CB","CB","RB","DM","LW","CM","CM","RW","ST"],
+    "4-3-1-2":["GK","LB","CB","CB","RB","CM","DM","CM","AM","ST","ST"],
+    "3-5-2":["GK","CB","CB","CB","LB","DM","CM","AM","RB","ST","ST"],
+    "5-4-1":["GK","LB","CB","CB","CB","RB","LW","DM","CM","RW","ST"],
+    "4-2-2-2":["GK","LB","CB","CB","RB","DM","CM","AM","AM","ST","ST"],
   };
   const formNames=["Schreckliche Form","Sehr schlechte Form","Schlechte Form","Durchschnittliche Form","Gute Form","Sehr gute Form","Hervorragende Form","Weltklasseform"];
   const formIndex=form=>[27,36,45,56,64,72,81].filter(n=>form>=n).length;
@@ -173,7 +178,7 @@ globalThis.StartelfFootball=(()=>{
     }
     return [minute,side,shooter.id,creator?.id??null,Math.round(quality*1000),outcome,type,actionBy];
   }
-  function prepare(home,away,{seed,rng,neutral=false,provided}){
+  function prepare(home,away,{seed,rng,neutral=false,provided,detailed=false}){
     const r=rng(seed),teams=[home,away];
     const sides=teams.map((team,side)=>({rating:team.rating,attack:team.attack,formation:team.formation,
       lineup:select(team.pool,team.formation,r,provided?.side===side?provided.player:null)}));
@@ -186,6 +191,20 @@ globalThis.StartelfFootball=(()=>{
       for(const minute of times){
         const event=shot(own,opp,side,minute,rates,r,attempts);
         if(event){chances.push(event);attempts.set(event[2],(attempts.get(event[2])||0)+1);}
+      }
+    }
+    if(detailed){
+      const buildup=rng(seed^0x7d926a37);
+      for(const side of [0,1])for(const p of sides[side].lineup){
+        const involved=p.end-p.start,minute=Math.floor((p.start+p.end+1)/2);
+        const volume=p.role==="GK"?.29:roles[p.role][0]==="MF"?.68:p.role==="ST"?.32:.48;
+        const count=Math.floor(involved*volume*(.80+buildup()*.40));
+        const accuracy=clamp(.65+(p.attributes.passing-50)*.004,.40,.96);
+        let completed=0;for(let i=0;i<count;i++)completed+=Number(buildup()<accuracy);
+        chances.push([minute,side,p.id,null,count,"build",completed,null]);
+        const duels=Math.floor(involved*(p.role==="GK"?.014:.105)*(.55+buildup()*.9));
+        for(let i=0;i<duels;i++)chances.push([minute,side,p.id,null,0,"duel",Number(buildup()<.31+p.attributes.tackling*.0031),null]);
+        if(p.role!=="GK"&&buildup()<.17*involved/90)chances.push([minute,side,p.id,null,0,"yellow","foul",null]);
       }
     }
     chances.sort((a,b)=>a[0]-b[0]);
@@ -204,11 +223,17 @@ globalThis.StartelfFootball=(()=>{
   function settle(sides,events,seed,rng){
     const score=[0,0],own=[0,0],goals=[],marks=sides.map(s=>new Map(s.lineup.map(p=>[p.id,{
       id:p.id,role:p.role,start:p.start,minutes:p.end-p.start,g:0,a:0,xg:0,xa:0,shots:0,
-      saves:0,blocks:0,key:0,penSaves:0,cs:0,best:0,rating:p.rating,
+      saves:0,blocks:0,key:0,penSaves:0,cs:0,best:0,rating:p.rating,live:s.live===true,
     }]))),r=rng(seed);
     for(const e of events){
       const [minute,side,shooter,creator,xg,outcome,kind,actionBy]=e;
       const a=marks[side].get(shooter),b=marks[side].get(creator),opponent=marks[1-side].get(actionBy);
+      if(["build","duel","yellow","red","injury","offside","var"].includes(outcome)){
+        if(a&&outcome==="build"){a.passes=(a.passes||0)+xg;a.completed=(a.completed||0)+Number(kind);}
+        if(a&&outcome==="duel"){a.duels=(a.duels||0)+1;a.wins=(a.wins||0)+Number(kind);}
+        if(a&&["yellow","red","injury"].includes(outcome))a[outcome]=(a[outcome]||0)+(outcome==="injury"?xg:1);
+        continue;
+      }
       if(a){a.xg+=xg;a.shots++;}
       if(b){b.xa+=xg;b.key++;}
       if(outcome==="save"&&opponent){opponent.saves++;if(kind==="penalty")opponent.penSaves++;}
@@ -252,5 +277,5 @@ globalThis.StartelfFootball=(()=>{
     }
     return settle(plan.sides,events,seed,rng);
   }
-  return {roles,playable,slotRoles,formations,formNames,formIndex,fit,traits,prepare,settle,restoreScore,scored,bestPlayer,finishSkill,createSkill,pitch};
+  return {roles,playable,slotRoles,formations,formNames,formIndex,fit,traits,prepare,settle,restoreScore,scored,bestPlayer,finishSkill,createSkill,pitch,chanceRates,shot};
 })();

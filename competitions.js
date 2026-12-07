@@ -205,7 +205,7 @@ window.StartelfCompetitionEngine = function StartelfCompetitionEngine(E){
     const formationOptions=id=>({rating:strength(w,c,id),scope:f.key,country:nations[id]?.name||extras[id]?.country,national:id.startsWith("n:"),age:f.age});
     const provided=player?{side:sides.indexOf(player.side),player}:null;
     const prepared=F.prepare(...sides.map(side=>E.people.footballTeam(w,side,f.day,formationOptions(side))),{
-      seed,rng:E.rng,neutral:f.isFinal||f.type==="nation"&&!f.key.startsWith("qual:"),provided,
+      seed,rng:E.rng,neutral:f.isFinal||f.type==="nation"&&!f.key.startsWith("qual:"),provided,detailed:w.trainerMode===true&&!w.preview,
     });
     return {...prepared,seed};
   }

@@ -1,9 +1,9 @@
 {
-  "version": "4.1.0",
-  "name": "Nähere Schlüsselszenen und schnellere Ballaktionen",
+  "version": "5.0.0",
+  "name": "STARTELF Trainerkarriere",
   "notes": [
-    "Schlüsselszenen starten näher am Ball und aus einer tieferen Perspektive.",
-    "Rasen und Spieler werden direkt in getrennten WebGL-Ebenen gezeichnet. Trikots, Licht und Rasentexturen sind feiner, schnelle Kamerabewegungen laufen weicher.",
-    "Schüsse und Pässe starten früher nach dem Loslassen. Eine Zielmarkierung zeigt bei kurzen Wischern, wohin der Schuss zielt."
+    "Wähle im Hauptmenü zwischen Spielerkarriere und Trainerkarriere. Trainerkarrieren haben unabhängige Spielstände.",
+    "Übernimm einen Verein, stelle deinen Kader auf und beeinflusse den nächsten Spielabschnitt live mit Taktik, Wechseln und Ansprachen.",
+    "Entwickle Talente, verhandle Verträge und Transfers und arbeite dich mit Lizenzen und sportlichen Erfolgen bis zu Nationalteams hoch."
   ]
 }

@@ -1,0 +1,145 @@
+.trainer-shell {display:grid;gap:14px;min-width:0}
+.trainer-title {padding:8px 2px 2px}
+.trainer-title h1,.trainer-cover h1 {margin:0;font-size:clamp(1.9rem,6.6vw,3rem);line-height:1.04;letter-spacing:-.05em}
+.trainer-title p,.trainer-cover p {margin:8px 0 0;color:#dce7f1}
+.trainer-cover {
+  position:relative;display:grid;align-content:end;gap:12px;min-height:250px;overflow:hidden;padding:clamp(16px,4vw,27px);
+  border:1px solid #536a7c;border-radius:20px;background:#102234 center 42% / cover;color:#fbfdff
+}
+.trainer-cover-coach {background-image:linear-gradient(20deg,#071521 10%,#102136d4 45%,#10233624 100%),url("./life-art/inbox/coach-1.webp")}
+.trainer-cover-match {min-height:194px;text-align:center;background-image:linear-gradient(#0d2032c4,#060d17e6),url("./life-art/inbox/stadium-2.webp")}
+.trainer-overline {font-weight:770;font-size:.73rem;letter-spacing:.065em;text-transform:uppercase;color:#b9d1e5}
+.trainer-cover .primary {justify-self:start;min-width:min(100%,170px)}
+.trainer-cover .trainer-quiet {justify-self:start}
+.trainer-modes {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.trainer-mode-tile {
+  min-width:0;min-height:180px;padding:13px;border:1px solid #496178;border-radius:15px;
+  display:flex;flex-direction:column;justify-content:end;align-items:flex-start;text-align:left;color:#fff;
+  background:#102436 center / cover
+}
+.trainer-mode-tile b {font-weight:900;font-size:clamp(.93rem,3.8vw,1.3rem)}
+.trainer-mode-tile small {margin-top:5px;font-weight:600;line-height:1.35;color:#e3edf6}
+.trainer-mode-player {background-image:linear-gradient(0deg,#071522 12%,#0818277a 65%,#10243633),url("./life-art/inbox/team-2.webp")}
+.trainer-mode-coach {background-image:linear-gradient(0deg,#081422 12%,#0818277a 65%,#10243633),url("./life-art/inbox/coach-1.webp")}
+.trainer-card {min-width:0;margin:0;padding:clamp(12px,3vw,20px)}
+.trainer-card h2 {margin:0 0 12px;font-size:1.18rem;line-height:1.2}
+.trainer-card p {margin:7px 0;line-height:1.45}
+.trainer-card h3 {font-size:1rem;margin:10px 0}
+.trainer-card details {margin:10px 0;padding:8px 0}
+.trainer-card summary {cursor:pointer;font-weight:750}
+.trainer-card form {margin:8px 0}
+.trainer-empty,.trainer-caption {color:#bcccdb;font-size:.83rem;line-height:1.4}
+.trainer-grid,.trainer-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.trainer-grid label,.trainer-card>label,.trainer-card form>label:not(.trainer-check) {display:grid;gap:5px;font-size:.8rem;color:#c6d6e5;font-weight:720;min-width:0}
+.trainer-card input:not([type=checkbox]),.trainer-card select {width:100%;min-width:0;border-radius:8px;font-size:16px}
+.trainer-grid input {background:#0b1c2a}
+.trainer-metric {display:grid;gap:4px;padding:9px 10px;border:1px solid #344d63;border-radius:9px;background:#0b1b2b}
+.trainer-metric small,.trainer-row small,.trainer-player small,.trainer-mail small {display:block;color:#bfccdb;font-size:.77rem;line-height:1.35}
+.trainer-metric b {font-size:1.02rem;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.trainer-meters {display:grid;gap:7px;margin-bottom:12px}
+.trainer-meter {display:grid;align-items:center;grid-template-columns:140px minmax(0,1fr) 27px;gap:6px;color:#dbe8f3;font-size:.79rem}
+.trainer-meter meter {width:100%;height:13px;accent-color:#70aeee}
+.trainer-row,.trainer-player {display:flex;align-items:center;gap:9px;min-width:0;padding:9px 0;border-bottom:1px solid #31495f}
+.trainer-row:last-child,.trainer-player:last-child {border-bottom:0}
+.trainer-row>div,.trainer-player>div {flex:1;min-width:0;overflow-wrap:anywhere}
+.trainer-row time,.trainer-mail time {font-size:.68rem;color:#beccda;font-variant-numeric:tabular-nums;text-align:right}
+.trainer-player .trainer-ovr {margin-left:auto;color:#f9dd96;font-size:1.02rem;font-variant-numeric:tabular-nums}
+.trainer-face {width:36px;height:40px;flex:none;object-fit:cover;border-radius:7px;background:#203649}
+.trainer-face.portrait-large {width:76px;height:86px}
+.trainer-profile {display:flex;align-items:center;gap:13px;margin:0 0 13px}
+.trainer-profile h2 {margin:0}
+.trainer-actions,.trainer-pills {display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:8px 0}
+.trainer-actions button,.trainer-pills button {min-height:42px}
+.trainer-actions label {min-width:91px}
+.trainer-pills button.current,.trainer-actions button.current {background:#245c8d;border-color:#6297c9;color:#fff}
+.trainer-pills {border-bottom:1px solid #3b5367;padding-bottom:8px}
+.trainer-check {display:flex;align-items:center;gap:8px;min-height:36px;font-size:.81rem}
+.trainer-check input {height:17px;width:17px;accent-color:#f5ca6d}
+.trainer-form {display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.trainer-form span {padding:4px 8px;border-radius:6px;font-size:.78rem;font-weight:790;background:#35475a}
+.trainer-form .win {background:#204632;color:#c2f3ce}
+.trainer-form .loss {background:#542a3c;color:#ffd2dc}
+.trainer-fixture {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:8px}
+.trainer-fixture .trainer-club {justify-content:center;flex-direction:column;line-height:1.2;font-size:clamp(.77rem,3.2vw,1.1rem)}
+.trainer-fixture .trainer-crest,.trainer-fixture .trainer-flag {width:48px;height:48px}
+.trainer-club {display:inline-flex;align-items:center;gap:7px;min-width:0;overflow-wrap:anywhere}
+.trainer-crest,.trainer-flag {width:29px;height:29px;flex:none;margin:0}
+.trainer-flag {display:grid;place-items:center;background:#284862;border:1px solid #6c8499;border-radius:6px;font-weight:850;font-size:.72rem}
+.trainer-versus {color:#bcd3e8;font-size:.75rem}
+.trainer-score {display:grid;place-items:center;gap:3px;border:1px solid #5b778b;border-radius:9px;background:#0d2031;padding:7px 15px}
+.trainer-score strong {font-variant-numeric:tabular-nums;font-size:.75rem;color:#d5e7f7}
+.trainer-score b {white-space:nowrap;font-size:clamp(1.2rem,4.7vw,2rem);font-variant-numeric:tabular-nums}
+.trainer-offer {padding:12px 0;border-bottom:1px solid #3c5267}
+.trainer-offer:first-child {padding-top:0}
+.trainer-offer:last-child {border-bottom:0}
+.trainer-offer .trainer-metrics {margin-top:9px}
+.trainer-lineup {
+  position:relative;isolation:isolate;display:grid;align-content:space-evenly;gap:4px;aspect-ratio:0.91;min-height:310px;max-height:530px;
+  overflow:hidden;padding:9px 2px;border-radius:13px;border:1px solid #a2c3ad;
+  background:linear-gradient(135deg,#102d37a8,#071d18c2),url("./match-art/grass-hd.webp") center / cover
+}
+.trainer-lineup:before {content:"";position:absolute;inset:5px 6px;border:1px solid #cce3d6a8;border-radius:7px;z-index:-1;background:linear-gradient(transparent 49.8%,#cadfd69c 50%,transparent 50.2%)}
+.trainer-lineup:after {content:"";position:absolute;z-index:-1;left:50%;top:50%;width:32%;aspect-ratio:1;border:1px solid #cce3d6a8;border-radius:50%;transform:translate(-50%,-50%)}
+.trainer-lineup-row {display:grid;grid-template-columns:repeat(var(--places),minmax(0,1fr));width:100%;gap:3px;justify-items:center}
+.trainer-slot {background:#102539ec;border:1px solid #65869c;min-width:0;width:min(100%,100px);padding:4px 3px;border-radius:8px;display:grid;justify-items:center;gap:1px;color:#fff}
+.trainer-slot[aria-pressed=true] {border-color:#f2d781;box-shadow:0 0 0 2px #e6d07a80}
+.trainer-slot.out-of-role {border-color:#e4b475}
+.trainer-slot img {width:29px;height:31px}
+.trainer-slot strong {font-size:clamp(.60rem,2.4vw,.77rem);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trainer-slot small,.trainer-slot span {font-size:.61rem;font-variant-numeric:tabular-nums;color:#c0d5e6}
+.trainer-lineup .trainer-slot span {white-space:nowrap}
+.trainer-mail {
+  display:grid;width:100%;grid-template-columns:47px minmax(0,1fr) 52px;align-items:center;gap:8px;
+  border:0;border-bottom:1px solid #364d62;border-radius:0;text-align:left;padding:9px 0;background:none;color:#f3f8ff
+}
+.trainer-mail.unread strong {color:#ffdc91}
+.trainer-mail img {width:47px;height:39px;object-fit:cover;border-radius:7px}
+.trainer-mail small {margin-top:3px}
+.trainer-table {overflow:auto;margin-top:8px}
+.trainer-table table {width:100%;border-collapse:collapse;font-size:.79rem;white-space:nowrap}
+.trainer-table td,.trainer-table th {text-align:right;padding:8px 5px;border-bottom:1px solid #31485b}
+.trainer-table td:first-child,.trainer-table th:first-child {text-align:left}
+.trainer-table .selected {background:#223f56;color:#ffe1a0}
+.trainer-table .trainer-club {text-align:left;white-space:normal;width:100%}
+.trainer-progress {height:5px;background:#2c4152;border-radius:5px;overflow:hidden}
+.trainer-progress i {display:block;height:100%;background:#c9e76f}
+.trainer-feed {margin:0;padding:0;list-style:none}
+.trainer-feed li {display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:8px;padding:9px 0;font-size:.87rem;border-bottom:1px solid #365166}
+.trainer-feed li.big {color:#ffe499;font-weight:800}
+.trainer-feed time {color:#a7cce7;font-variant-numeric:tabular-nums;font-weight:800}
+.trainer-preview-form>div {padding:10px 0}
+.trainer-choice-list {display:grid;gap:6px}
+.trainer-choice-list button {min-height:44px;text-align:left;line-height:1.3}
+.trainer-choice-list small {display:block;color:#c1d5e6;margin-top:3px}
+.trainer-linkgrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.trainer-linkgrid button {min-width:0;min-height:95px;display:grid;justify-items:center;align-content:center;gap:4px}
+.trainer-linkgrid img {width:41px;height:41px;object-fit:contain}
+.trainer-trophy {width:54px;height:60px;object-fit:contain}
+.trainer-result {margin:0 0 8px;padding:10px 12px;border:1px solid #8da46a;border-radius:9px;background:#24372f;color:#e9f2d2}
+.trainer-result[hidden] {display:none}
+.trainer-row .positive {color:#b8efbc}.trainer-row .negative {color:#ffc1bc}
+.trainer-dialog {
+  padding:0;width:min(94vw,610px);max-width:none;max-height:min(90dvh,830px);margin:auto;
+  background:#0d1b2a;color:#ecf5ff;border:1px solid #5e778c;border-radius:15px;overflow:auto;overscroll-behavior:contain
+}
+.trainer-dialog::backdrop {background:#050b14cb}
+.trainer-dialog-top {position:sticky;top:0;z-index:2;display:flex;justify-content:end;padding:8px;background:#0d1b2aee}
+.trainer-dialog-body {padding:12px;display:grid;gap:9px}
+.trainer-dialog-body>h2,.trainer-dialog-body>p {margin:0}
+.trainer-dialog-art {display:block;width:100%;height:min(32dvh,240px);object-fit:cover;object-position:center}
+.trainer-decision {max-height:100dvh;width:min(100vw,700px)}
+.trainer-replay {overflow:hidden;display:none}
+.trainer-replay[open] {display:grid;grid-template-rows:auto minmax(290px,1fr) auto;height:min(86dvh,850px)}
+.trainer-replay-head {display:flex;justify-content:space-between;align-items:center;padding:8px 12px}
+.trainer-replay-pitch {position:relative;overflow:hidden;isolation:isolate;background:#243927}
+.trainer-replay-pitch canvas {position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0;background:transparent;pointer-events:none}
+.trainer-replay p {padding:8px 14px;margin:0}
+body.trainer-mode:not(.front-screen) #nav {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:#0b1c2b;border-color:#41617a}
+body.trainer-mode #nav .trainer-nav {display:grid;justify-items:center;align-content:center;min-width:0;position:relative;gap:4px;
+  padding:4px 1px;color:#dfeaf6;background:#10293d;border-radius:8px;font-size:clamp(.48rem,2.05vw,.73rem)}
+body.trainer-mode #nav .trainer-nav[aria-current=page] {background:#235a88;color:#fff}
+body.trainer-mode #nav .trainer-nav img {width:clamp(24px,8vw,43px);height:clamp(24px,8vw,43px);object-fit:contain}
+body.trainer-mode #nav .trainer-nav span {font-size:inherit;white-space:nowrap;overflow-wrap:normal}
+#trainer-badge {position:absolute;top:2px;right:3px;min-width:17px;padding:2px;border-radius:9px;background:#ff4d61;color:#0c1323;font-size:.62rem}
+@media(min-width:660px) {.trainer-metrics {grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:365px) {.trainer-mode-tile {min-height:153px}.trainer-player {gap:5px}.trainer-player .compact {padding:5px 6px}}
