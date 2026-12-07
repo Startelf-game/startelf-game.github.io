@@ -1,24 +1,26 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 require("../match-camera.js");
+require("../match-physics.js");
 require("../match-pass.js");
 const C=globalThis.StartelfMatchCamera;
 const P=globalThis.StartelfMatchPass;
+const {goal,bar}=StartelfMatchPhysics.pitch;
 
 const ball={x:7,y:21.5};
 const players=[{x:7,y:23.1,id:0,team:"home"},{x:-5,y:12,id:1,team:"home"},{x:17,y:22,id:2,team:"home"}];
-const fit=(width=393,height=760,b=ball,roster=players)=>C.frame(width,height,b,roster,7.6,2.65);
+const fit=(width=393,height=760,b=ball,roster=players)=>C.frame(width,height,b,roster,goal,bar);
 
 test("ground projection reverses across the playable area with depth-dependent sizes",()=>{
   const v=fit();
-  for(const p of [{x:-7.6,y:0},{x:33,y:12},ball,...players]){
+  for(const p of [{x:-goal,y:0},{x:33,y:12},ball,...players]){
     const screen=C.project(v,p.x,p.y);
     const ground=C.ground(v,screen.x,screen.y);
     assert(Math.abs(ground.x-p.x)<1e-8);
     assert(Math.abs(ground.y-p.y)<1e-8);
   }
   assert(C.project(v,0,26).scale>C.project(v,0,0).scale);
-  assert(C.project(v,0,0,2.65).y<C.project(v,0,0).y);
+  assert(C.project(v,0,0,bar).y<C.project(v,0,0).y);
 });
 
 test("perspective keeps the kick origin, receivers and goal on screen across layouts",()=>{
@@ -30,7 +32,7 @@ test("perspective keeps the kick origin, receivers and goal on screen across lay
   for(const [w,h] of [[320,510],[393,760],[660,610],[600,290]]){
     for(const {b,roster} of scenarios){
       const v=fit(w,h,b,roster);
-      for(const p of [C.project(v,b.x,b.y),C.project(v,-7.6,0,2.65),C.project(v,7.6,0,2.65),
+      for(const p of [C.project(v,b.x,b.y),C.project(v,-goal,0,bar),C.project(v,goal,0,bar),
                       ...roster.map(p=>C.project(v,p.x,p.y,1.75))]){
         assert(p.x>8&&p.x<w-8);
         assert(p.y>20&&p.y<h-20);
@@ -40,9 +42,9 @@ test("perspective keeps the kick origin, receivers and goal on screen across lay
 });
 
 test("the visible goal mouth maps back to its actual width and height",()=>{
-  const v=fit(),target=C.project(v,-4,0,1.52),goal=C.goalPoint(v,target.x,target.y);
-  assert(Math.abs(goal.x+4)<1e-8);
-  assert(Math.abs(goal.z-1.52)<1e-8);
+  const v=fit(),target=C.project(v,-3.1,0,1.52),hit=C.goalPoint(v,target.x,target.y);
+  assert(Math.abs(hit.x+3.1)<1e-8);
+  assert(Math.abs(hit.z-1.52)<1e-8);
 });
 
 test("the pass target uses the same projected position as its on-screen player",()=>{
@@ -60,7 +62,7 @@ test("close rebounds keep the ball and passing options in the playable center",(
         {id:0,team:"home",x,y:10},{id:1,team:"home",x:x-10,y:11},
         {id:2,team:"home",x:x+8,y:20},{id:10,team:"away",x:x+3,y:6},
       ];
-      const v=C.frame(w,h,b,close,7.6,2.65,header);
+      const v=C.frame(w,h,b,close,goal,bar,header);
       const touch=C.project(v,b.x,b.y);
       assert(touch.y>h*.45&&touch.y<h*.74);
       for(const player of close){
@@ -69,4 +71,17 @@ test("close rebounds keep the ball and passing options in the playable center",(
       }
     }
   }
+});
+
+test("orbit, pan and pinch keep the camera transform invertible",()=>{
+  const base=fit(),moved=C.pan(base,{x:190,y:400},{x:230,y:444});
+  assert(Math.hypot(moved.x-base.x,moved.y-base.y)>1);
+  const zoom=C.zoom(moved,1.7,{x:196,y:420});
+  assert(zoom.distance<moved.distance);
+  const a=C.ground(moved,196,420),b=C.ground(zoom,196,420);
+  assert(Math.hypot(a.x-b.x,a.y-b.y)<1e-8);
+  const side=C.change(zoom,{yaw:Math.PI*.78,pitch:.49});
+  const q=C.project(side,ball.x,ball.y,1.12);
+  const result=C.ground(side,q.x,q.y,1.12);
+  assert(Math.hypot(result.x-ball.x,result.y-ball.y)<1e-8);
 });

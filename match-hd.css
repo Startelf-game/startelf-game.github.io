@@ -194,3 +194,19 @@ body.in-scene {
   font-weight: 850;
   text-align: center;
 }
+.match-debug {
+  position: absolute;
+  z-index: 4;
+  top: max(75px, calc(env(safe-area-inset-top) + 60px));
+  left: 8px;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #86d8d1;
+  border-radius: 6px;
+  background: #05131ae0;
+  color: #d3fff2;
+  font: 10px/1.45 ui-monospace, monospace;
+  white-space: pre-wrap;
+  pointer-events: none;
+}

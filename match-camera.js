@@ -3,34 +3,36 @@
 globalThis.StartelfMatchCamera=(()=>{
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   function project(v,x,y,z=0){
-    const dx=x-v.eyeX,dy=y-v.eyeY,up=z*1.35-v.eyeZ;
+    const dx=x-v.eyeX,dy=y-v.eyeY,up=z-v.eyeZ;
     const toward=dx*v.side-dy*v.forward,right=dx*v.forward+dy*v.side;
     const depth=toward*v.cos-up*v.sin;
     const scale=v.focal/Math.max(.5,depth);
     return {x:v.cx+right*scale,y:v.cy-(toward*v.sin+up*v.cos)*scale,scale,depth};
   }
 
-  function ground(v,x,y){
+  function ground(v,x,y,z=0){
     const vertical=(v.cy-y)/v.focal;
     const down=v.sin-vertical*v.cos;
     if(down<=.01)return null;
-    const radius=v.eyeZ/down;
+    const radius=(v.eyeZ-z)/down;
     const right=(x-v.cx)/v.focal*radius,toward=(v.cos+vertical*v.sin)*radius;
     return {x:v.eyeX+toward*v.side+right*v.forward,y:v.eyeY-toward*v.forward+right*v.side,scale:v.focal/radius};
   }
 
   function frame(width,height,ball,players,goal,bar,inset=0){
     const close=ball.y<29&&Math.abs(ball.x)<26;
-    const pitch=(close?1.00:.88)+(height>width*1.14?.045:0);
+    const pitch=(close?.86:.77)+(height>width*1.14?.045:0);
     const sin=Math.sin(pitch),cos=Math.cos(pitch);
     // View the play diagonally from the near side and keep the goal ahead.
     const yaw=(ball.x<-12?1:-1)*(close?.37:.25);
     const side=Math.sin(yaw),forward=Math.cos(yaw);
     const y=clamp(ball.y+2,7,82),x=ball.x*.74;
-    const subjects=players.filter(p=>p.team!=="away"||Math.hypot(p.x-ball.x,p.y-ball.y)<22);
-    const distance=Math.max((close?15:23)+y*.55,...subjects.map(p=>9+((p.y-y)*forward-(p.x-x)*side)*cos));
-    const v={eyeX:x-side*distance*cos,eyeY:y+forward*distance*cos,eyeZ:distance*sin,
-      sin,cos,yaw,side,forward,focal:1,cx:0,cy:0};
+    const teammates=players.filter(p=>p.team!=="away").sort((a,b)=>
+      (a.id===0?-100:Math.hypot(a.x-ball.x,a.y-ball.y))-(b.id===0?-100:Math.hypot(b.x-ball.x,b.y-ball.y)));
+    const nearby=players.filter(p=>p.team==="away"&&Math.hypot(p.x-ball.x,p.y-ball.y)<9);
+    const subjects=[...teammates.slice(0,5),...nearby];
+    const distance=Math.max((close?9.5:18)+y*.53,...subjects.map(p=>9+((p.y-y)*forward-(p.x-x)*side)*cos));
+    const v=orbit({x,y,distance,pitch,yaw,focal:1,cx:0,cy:0});
     const goalPoints=[{x:-goal,y:0,z:bar},{x:goal,y:0,z:bar},{x:0,y:0,z:0}];
     const points=[...goalPoints,...subjects.flatMap(p=>[{x:p.x,y:p.y,z:1.9},p]),ball];
     const projected=points.map(p=>project(v,p.x,p.y,p.z||0));
@@ -53,12 +55,37 @@ globalThis.StartelfMatchCamera=(()=>{
     return v;
   }
 
+  function orbit(rig){
+    const {x,y,pitch,distance}=rig,yaw=Math.atan2(Math.sin(rig.yaw),Math.cos(rig.yaw)),sin=Math.sin(pitch),cos=Math.cos(pitch),side=Math.sin(yaw),forward=Math.cos(yaw);
+    return {...rig,yaw,eyeX:x-side*distance*cos,eyeY:y+forward*distance*cos,eyeZ:distance*sin,
+      sin,cos,side,forward};
+  }
+
+  function change(rig,options){
+    return orbit({...rig,...options,x:clamp(options.x??rig.x,-39,39),y:clamp(options.y??rig.y,-5,108),
+      pitch:clamp(options.pitch??rig.pitch,.39,1.34),distance:clamp(options.distance??rig.distance,4.2,110)});
+  }
+
+  function pan(rig,from,to){
+    const a=ground(rig,from.x,from.y),b=ground(rig,to.x,to.y);
+    if(a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<60)return change(rig,{x:rig.x+a.x-b.x,y:rig.y+a.y-b.y});
+    const dx=(to.x-from.x)*rig.distance/rig.focal,dy=(to.y-from.y)*rig.distance/rig.focal;
+    return change(rig,{x:rig.x-dx*rig.forward-dy*rig.side,y:rig.y-dx*rig.side+dy*rig.forward});
+  }
+
+  function zoom(rig,factor,point){
+    const next=change(rig,{distance:rig.distance/factor});
+    const before=ground(rig,point.x,point.y),after=ground(next,point.x,point.y);
+    return before&&after?change(next,{x:next.x+before.x-after.x,y:next.y+before.y-after.y}):next;
+  }
+
   function goalPoint(v,x,y){
     const up=(v.cy-y)/v.focal,right=(x-v.cx)/v.focal;
     const toward=v.cos+up*v.sin,dy=-toward*v.forward+right*v.side;
-    if(dy>=-.01)return null;
+    if(Math.abs(dy)<.005)return null;
     const radius=-v.eyeY/dy;
-    return {x:v.eyeX+(toward*v.side+right*v.forward)*radius,z:(v.eyeZ+(-v.sin+up*v.cos)*radius)/1.35};
+    if(radius<=0)return null;
+    return {x:v.eyeX+(toward*v.side+right*v.forward)*radius,z:v.eyeZ+(-v.sin+up*v.cos)*radius};
   }
-  return {project,ground,frame,goalPoint};
+  return {project,ground,frame,goalPoint,change,pan,zoom};
 })();

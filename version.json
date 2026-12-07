@@ -1,9 +1,9 @@
 {
-  "version": "3.8.0",
-  "name": "Direkte Wischsteuerung",
+  "version": "4.0.0",
+  "name": "Freie Kamera, 3D-Spieler und neue Ballphysik",
   "notes": [
-    "Wische vom Ball zum Mitspieler oder zum Tor. Die Szene erkennt die Aktion automatisch.",
-    "Ein schneller Wisch spielt den Ball kräftiger. Die Vorschau zeigt die Stärke während der Bewegung.",
-    "Zeichne eine Kurve, um den Ball mit Effet zu spielen. Kurze, kontrollierte Gesten in freien Raum lösen ein Dribbling aus."
+    "Wische auf freier Fläche, um die Kamera zu bewegen. Zwei Finger verschieben, drehen und zoomen die Ansicht. Mit der Maus drehen Rechtszug und Mausrad die Kamera beziehungsweise ändern den Zoom.",
+    "Schnelle Wischbewegungen und schnelle Endbewegungen ergeben deutlich härtere Schüsse. Die Maschen des Tors reagieren auf den Ballkontakt.",
+    "Ziele in verschiedene Höhen des Tors oder spiele den Ball als Flanke. Spieler, Ball, Tor und Spielfeld teilen sich eine realistische Skalierung."
   ]
 }
