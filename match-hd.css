@@ -1,4 +1,4 @@
-/* STARTELF portrait pitch, scoreboard and classic three-action controls. */
+/* STARTELF portrait pitch, scoreboard and gesture feedback. */
 body.in-scene {
   --field-lime: #d7ff54;
   --field-ink: #edf4fa;
@@ -14,14 +14,24 @@ body.in-scene {
 }
 .in-scene .pitch-wrap {
   display: block;
+  isolation: isolate;
   background: #243927;
 }
+.in-scene .pitch-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background: transparent;
+}
 .in-scene #pitch {
+  position: relative;
   display: block;
   height: 100%;
   width: 100%;
   object-fit: fill;
-  background: #243927;
+  background: transparent;
 }
 
 .match-hud {

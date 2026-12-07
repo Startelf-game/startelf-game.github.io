@@ -14,7 +14,7 @@ globalThis.StartelfMatchGesture=(()=>{
   function measure(points,width){
     if(points.length<2)return null;
     const start=points[0],end=points.at(-1),dx=end.x-start.x,dy=end.y-start.y,chord=Math.hypot(dx,dy);
-    if(chord<7)return null;
+    if(chord<6)return null;
 
     const scale=clamp(width/393,.82,1.42),samples=[{t:start.t,length:0}];
     let arcLength=0,signedArea=0;
@@ -59,21 +59,29 @@ globalThis.StartelfMatchGesture=(()=>{
   function read(scene,points,goal,bar){
     const view=scene.view,b=scene.b,stroke=measure(points,view.width);
     if(!stroke)return null;
-    const {start,end,p,curve}=stroke,ball=C.project(view.camera,b.x,b.y);
+    const heightOfBall=(b.z??0)+StartelfMatchPhysics.pitch.ball;
+    const {start,end,p,curve}=stroke,camera=view.camera,ball=C.project(camera,b.x,b.y,heightOfBall);
     const dx=end.x-start.x,dy=end.y-start.y;
-    const to=C.ground(view.camera,end.x,end.y);
-    const tip=C.ground(view.camera,ball.x+dx,ball.y+dy)??to;
+    const initial=!scene.actions,penalty=initial&&scene.kind==="penalty",corner=initial&&scene.kind==="corner";
+    const net=C.goalPoint(camera,end.x,end.y);
+    const atNet=net&&Math.abs(net.x)<goal+1.25&&net.z>-.55&&net.z<bar+.82;
+    const horizon=camera.cy-camera.focal*camera.sin/camera.cos;
+    const tip=C.ground(camera,ball.x+dx,Math.max(horizon+camera.focal*.038,ball.y+dy),heightOfBall);
     const direction=tip&&unit(tip.x-b.x,tip.y-b.y);
+    const stats={p,curve,speed:stroke.speed,average:stroke.average,peak:stroke.peak,final:stroke.final,acceleration:stroke.acceleration};
+    if(atNet&&!corner){
+      const target=unit(net.x-b.x,-b.y)??direction;
+      if(!target)return null;
+      const height=clamp(net.z,.15,bar+.44);
+      const profile=p<.41&&height>1.55?"chip":Math.abs(curve)>.12?"curl":height>.6?"driven":"ground";
+      return {...target,...stats,action:"shot",height,profile};
+    }
     if(!direction)return null;
     const {ux,uy,distance}=direction;
-    const initial=!scene.actions,penalty=initial&&scene.kind==="penalty",corner=initial&&scene.kind==="corner";
-    const net=C.goalPoint(view.camera,end.x,end.y);
-    const atNet=net&&Math.abs(net.x)<goal+1.25&&net.z>-.55&&net.z<bar+.82;
     const automatic= !penalty&&!atNet&&P.receiverAt(scene.players,view,end,{width:view.width,height:view.height});
     const receiverId=penalty||atNet?null:scene.passTarget??automatic;
     const receiver=scene.players.find(other=>other.id===receiverId);
     const receiverAim=receiver&&unit(receiver.x-b.x,receiver.y-b.y);
-    const stats={p,curve,speed:stroke.speed,average:stroke.average,peak:stroke.peak,final:stroke.final,acceleration:stroke.acceleration};
     const flank=(corner||Math.abs(b.x)>16&&b.y<34)&&Math.abs(b.x+ux*distance)<19;
     if(receiverAim){
       const high=C.project(view.camera,receiver.x,receiver.y,(receiver.height??177)*.0085);
@@ -85,12 +93,6 @@ globalThis.StartelfMatchGesture=(()=>{
     }
 
     const goalX=uy<-.04?b.x-b.y*ux/uy:Infinity;
-    if(atNet){
-      const target=unit(net.x-b.x,-b.y)??direction;
-      const height=clamp(net.z,.15,bar+.44);
-      const profile=p<.41&&height>1.55?"chip":Math.abs(curve)>.12?"curl":height>.6?"driven":"ground";
-      return {...target,...stats,action:"shot",height,profile};
-    }
     const aimedAtGoal=!corner&&(b.y<44||p>=.60)&&Math.abs(goalX)<goal+1.2;
     if(penalty||aimedAtGoal){
       const height=initial&&scene.kind==="free"?(p<.48?1.89:1.42):.19+Math.abs(curve)*.93;

@@ -1,7 +1,7 @@
 /* Original interpolated player meshes and a perspective turf plane for WebGL. */
 "use strict";
 globalThis.StartelfMatch3D=(()=>{
-  let context=null,loading=false;
+  let context=null;
   const palette=new Map(),assets=new Map();
   const matRGB=hex=>[1,3,5].map(i=>parseInt((/^#[0-9a-f]{6}$/i.test(hex)?hex:"#abb4b9").slice(i,i+2),16)/255);
   const clip=`
@@ -69,14 +69,16 @@ globalThis.StartelfMatch3D=(()=>{
       vec3 halfVector=normalize(key+normalize(eye-world));
       float diffuse=max(0.0,dot(n,key));
       float fill=max(0.0,dot(n,normalize(vec3(.71,.41,.42))));
-      float spec=pow(max(0.0,dot(n,halfVector)),22.0)*gloss*(.10+light.z*.41);
-      float weave=sin(local.z*335.0+local.x*257.0)*sin(local.x*278.0-local.y*196.0);
+      float spec=pow(max(0.0,dot(n,halfVector)),24.0)*gloss*(.09+light.z*.37);
+      float weave=sin(local.z*177.0+local.x*121.0)*sin(local.x*139.0-local.y*105.0);
       float folds=sin(local.z*52.0+local.x*27.0+cos(local.y*35.0)*2.1);
-      float finish=part<3.5?1.0+.026*folds+.05*weave*detail:1.0+.017*weave*detail;
-      float shade=.42+.55*diffuse+.15*fill;
-      vec3 tone=base*finish*shade*mix(vec3(1.05,1.02,.98),vec3(.83,.94,1.10),light.x);
+      float seam=1.0-smoothstep(.002,.008,abs(abs(local.x)-(.164+.015*cos(local.z*16.0))));
+      float knit=part<3.5?1.0+.036*folds+.026*weave*detail-.076*seam*detail:1.0+.013*weave*detail;
+      float rim=pow(1.0-max(0.0,dot(n,normalize(eye-world))),3.5)*(.022+light.x*.067);
+      float shade=.43+.53*diffuse+.18*fill;
+      vec3 tone=base*knit*shade*mix(vec3(1.05,1.02,.98),vec3(.83,.94,1.10),light.x);
       tone=mix(tone,tone*vec3(.92,1.005,1.045),light.y);
-      gl_FragColor=vec4(clamp(tone+vec3(spec*.88,spec*.94,spec),0.0,1.0),1.0);
+      gl_FragColor=vec4(clamp(tone+vec3(spec*.88,spec*.94,spec)+vec3(.73,.88,1.0)*rim,0.0,1.0),1.0);
     }`;
   const turfVertex=`
     attribute vec2 corner;
@@ -95,16 +97,19 @@ globalThis.StartelfMatch3D=(()=>{
       vec3 ray=forward+right*((ndc.x-center.x)/lens.x)+up*((ndc.y-center.y)/lens.y);
       if(ray.z>=-.008){gl_FragColor=vec4(.09,.15,.18,1.);return;}
       vec2 field=eye.xy-ray.xy*eye.z/ray.z;
-      vec3 color=texture2D(grass,fract(field/22.)).rgb;
+      vec3 color=texture2D(grass,field/18.).rgb;
       float strip=mod(floor(field.y/7.5),2.);
-      color*=mix(1.045,.90,strip);
+      color*=mix(1.065,.90,strip);
+      color*=.975+.036*sin(field.x*.37+cos(field.y*.40))*sin(field.y*.31);
       float gray=dot(color,vec3(.21,.72,.07));
       color=mix(color,gray*vec3(.90,1.06,.79),.17);
       float outer=max(max(abs(field.x)-dimensions.x*.5,-field.y),field.y-dimensions.y);
       color*=mix(1.,.72,smoothstep(0.,8.,outer));
-      float dark=smoothstep(.35,1.,distance(screen,vec2(.52,.56)));
-      color*=1.-conditions.x*.27-dark*.22;
-      color+=vec3(.116,.139,.111)*exp(-dot(screen-vec2(.21,.56),screen-vec2(.21,.56))*5.2)*conditions.z;
+      float dark=smoothstep(.25,1.0,length((screen-vec2(.52,.52))*vec2(.74,1.0)));
+      float distanceFade=smoothstep(18.,105.,length(field-eye.xy));
+      color*=1.-conditions.x*.22-dark*.17;
+      color+=vec3(.096,.117,.086)*exp(-dot(screen-vec2(.24,.56),screen-vec2(.24,.56))*5.2)*conditions.z;
+      color=mix(color,vec3(.24,.33,.32),distanceFade*.23);
       color=mix(color,vec3(.78,.85,.86),conditions.y*.56);
       color=mix(color,color*vec3(1.12,.99,.76),conditions.w*.29);
       gl_FragColor=vec4(color,1.);
@@ -129,13 +134,12 @@ globalThis.StartelfMatch3D=(()=>{
   }
 
   async function load(state){
-    if(loading||typeof DecompressionStream==="undefined")return;
-    loading=true;
     const manifest=await fetch("./match-art/mesh-motion.json").then(r=>r.json());
     const {gl}=state;
     for(const page of [...new Set(Object.values(manifest).map(row=>row[0]))]){
       const response=await fetch("./match-art/mesh-"+page+".deflate");
-      if(!response.ok||context!==state)return;
+      if(context!==state)return;
+      if(!response.ok)throw Error("Player animation unavailable");
       const decoded=await new Response(response.body.pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
       if(context!==state)return;
       for(const [name,row] of Object.entries(manifest)){
@@ -156,30 +160,51 @@ globalThis.StartelfMatch3D=(()=>{
     }
   }
 
-  function prepare(v,quality){
+  function prepare(fallback){
     if(context===false)return null;
     if(!context){
+      if(typeof DecompressionStream==="undefined"){context=false;return null;}
       try{
         const canvas=document.createElement("canvas");
-        const gl=canvas.getContext("webgl",{alpha:true,antialias:false,premultipliedAlpha:false,depth:true});
+        canvas.className="pitch-layer pitch-players";
+        const gl=canvas.getContext("webgl",{alpha:true,antialias:false,powerPreference:"high-performance",depth:true});
         if(!gl){context=false;return null;}
         const camera=["eye","right","up","forward","center","lens"];
-        const turf=program(gl,turfVertex,turfFragment,["corner"],[...camera,"grass","dimensions","conditions"]);
         const person=program(gl,personVertex,personFragment,["positionA","normalA","positionB","normalB","material"],
           [...camera,"root","body","facing","pose","haircut","faceVariant","colors[0]","light","stripe","detail"]);
-        const quad=buffer(gl,new Float32Array([-1,-1,1,-1,-1,1,1,1]));
-        const texture=gl.createTexture();
-        context={canvas,gl,turf,person,quad,texture,textureKey:null};
-        canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();assets.clear();context=false;});
-        load(context).catch(()=>{});
+        context={canvas,gl,person,terrain:null};
+        const turfCanvas=document.createElement("canvas");
+        turfCanvas.className="pitch-layer pitch-turf";
+        const gpu=turfCanvas.getContext("webgl",{alpha:false,antialias:false,depth:false,powerPreference:"high-performance"});
+        if(gpu){
+          const turf=program(gpu,turfVertex,turfFragment,["corner"],[...camera,"grass","dimensions","conditions"]);
+          const quad=buffer(gpu,new Float32Array([-1,-1,1,-1,-1,1,1,1]));
+          context.terrain={canvas:turfCanvas,gl:gpu,turf,quad,texture:gpu.createTexture(),textureKey:null,
+            anisotropy:gpu.getExtension("EXT_texture_filter_anisotropic")};
+          turfCanvas.addEventListener("webglcontextlost",()=>{turfCanvas.hidden=true;if(context)context.terrain=null;});
+        }
+        function useFallback(){
+          canvas.hidden=true;assets.clear();context=false;fallback();
+        }
+        canvas.addEventListener("webglcontextlost",useFallback);
+        load(context).catch(useFallback);
       }catch{context=false;return null;}
     }
-    const ratio=Math.min(v.dpr,quality.body===0?1.22:quality.body===1?1.70:2.1);
-    const w=Math.max(1,Math.round(v.width*ratio)),h=Math.max(1,Math.round(v.height*ratio));
-    const {canvas,gl}=context;
-    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-    gl.viewport(0,0,w,h);
     return context;
+  }
+
+  function resize({canvas,gl},v,ratio){
+    const w=Math.max(1,Math.round(v.width*ratio)),h=Math.max(1,Math.round(v.height*ratio));
+    if(canvas.width===w&&canvas.height===h)return false;
+    canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);
+    return true;
+  }
+
+  function mount(canvas,mid,fallback){
+    const state=prepare(fallback);
+    if(!state){fallback();return;}
+    if(state.terrain)mid.before(state.terrain.canvas);
+    canvas.before(state.canvas);
   }
 
   function bindCamera(gl,program,v){
@@ -196,14 +221,19 @@ globalThis.StartelfMatch3D=(()=>{
     gl.enableVertexAttribArray(where);gl.vertexAttribPointer(where,size,type,normalized,stride,offset);
   }
 
-  function ground(c,s,img){
-    const {view:v,weather,preset,environment:env}=s,state=prepare(v,preset);
+  function ground(s,img){
+    const {view:v,weather,preset,environment:env}=s,state=context?.terrain;
     if(!state||!img.complete||!img.naturalWidth)return false;
-    const {gl,turf,texture,quad,canvas}=state;
+    const detail=s.renderScale??1;
+    const {gl,turf,texture,quad,anisotropy,canvas}=state;
+    const changed=resize(state,v,Math.min(v.dpr,preset.body===0?1.10:preset.body>2?2.36:1.84)*detail);
+    if(!changed&&!canvas.hidden&&state.view===v&&state.weather===weather)return true;
+    state.view=v;state.weather=weather;
+    canvas.hidden=false;
     gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
     gl.useProgram(turf.id);bindCamera(gl,turf,v);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);
-    const resolution=preset.body===0?512:1024;
+    const resolution=preset.body===0?512:preset.body>1?2048:1024;
     if(state.textureKey!==resolution){
       const textureCanvas=document.createElement("canvas");
       textureCanvas.width=textureCanvas.height=resolution;
@@ -211,6 +241,10 @@ globalThis.StartelfMatch3D=(()=>{
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureCanvas);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+      if(anisotropy)gl.texParameterf(gl.TEXTURE_2D,anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,
+        Math.min(preset.body>=2?8:4,gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
       gl.generateMipmap(gl.TEXTURE_2D);state.textureKey=resolution;
     }
     const field=StartelfMatchPhysics.pitch;
@@ -218,7 +252,6 @@ globalThis.StartelfMatch3D=(()=>{
     gl.uniform4f(turf.u.conditions,weather.night,weather.cover,.48+weather.wet*.67,env.season===2?1:.2);
     gl.bindBuffer(gl.ARRAY_BUFFER,quad);attr(gl,turf.a.corner,2,gl.FLOAT,false);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(turf.a.corner);
-    c.drawImage(canvas,0,0,v.width,v.height);
     return true;
   }
 
@@ -234,17 +267,21 @@ globalThis.StartelfMatch3D=(()=>{
     return palette.get(key);
   }
 
-  function figures(c,s,roster,now,pose,pickKit){
+  function figures(s,roster,now,pose,pickKit){
     if(!assets.has("idle")||!assets.has("keeper"))return false;
-    const {view:v,preset,weather}=s,state=prepare(v,preset);
+    const {view:v,preset,weather}=s,state=context;
     if(!state)return false;
+    resize(state,v,Math.min(v.dpr,preset.body===0?1.42:preset.body===1?2.05:preset.body===2?2.55:3.1)*(s.renderScale??1));
     const {canvas,gl,person}=state,{u,a}=person;
+    canvas.hidden=false;
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);
     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.useProgram(person.id);bindCamera(gl,person,v);
     gl.uniform4f(u.light,weather.night,weather.cover,weather.wet,weather.dusk);
     gl.uniform1f(u.detail,preset.body>=2?1:.63);
     for(const p of roster){
+      const {x,y,scale,depth}=p.screen;
+      if(depth<.24||x<-scale*.95||x>v.width+scale*.95||y<-scale||y>v.height+scale*2.7)continue;
       const [name,t]=pose(p,s,now),mesh=assets.get(name)??assets.get(p.keeper?"keeper":"idle");
       const progress=mesh.loop?((t%1)+1)%1:Math.max(0,Math.min(.999,t));
       const f=progress*(mesh.loop?mesh.frames:mesh.frames-1),first=Math.floor(f),next=(first+1)%mesh.frames;
@@ -269,8 +306,7 @@ globalThis.StartelfMatch3D=(()=>{
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.indices);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0);
     }
     for(const i of Object.values(a))gl.disableVertexAttribArray(i);
-    c.drawImage(canvas,0,0,v.width,v.height);
     return true;
   }
-  return {ground,figures,ready:()=>assets.has("idle")&&assets.has("keeper")};
+  return {mount,ground,figures,ready:()=>assets.has("idle")&&assets.has("keeper")};
 })();

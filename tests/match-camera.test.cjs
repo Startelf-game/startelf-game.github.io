@@ -23,20 +23,23 @@ test("ground projection reverses across the playable area with depth-dependent s
   assert(C.project(v,0,0,bar).y<C.project(v,0,0).y);
 });
 
-test("perspective keeps the kick origin, receivers and goal on screen across layouts",()=>{
+test("the closer perspective keeps the ball, active player and goal on screen across layouts",()=>{
   const scenarios=[
     {b:ball,roster:players},
-    {b:{x:-33,y:.72},roster:[{x:-33,y:2},{x:12,y:14},{x:22,y:7}]},
-    {b:{x:12,y:68},roster:[{x:14,y:70},{x:-21,y:62},{x:22,y:75}]},
+    {b:{x:-33,y:.72},roster:[{id:0,x:-33,y:2},{id:1,x:12,y:14},{id:2,x:22,y:7}]},
+    {b:{x:12,y:68},roster:[{id:0,x:12,y:68.65},{id:1,x:-21,y:62},{id:2,x:22,y:75}]},
   ];
   for(const [w,h] of [[320,510],[393,760],[660,610],[600,290]]){
     for(const {b,roster} of scenarios){
       const v=fit(w,h,b,roster);
+      const {x,y}=roster[0],head=C.project(v,x,y,1.77),feet=C.project(v,x,y);
       for(const p of [C.project(v,b.x,b.y),C.project(v,-goal,0,bar),C.project(v,goal,0,bar),
-                      ...roster.map(p=>C.project(v,p.x,p.y,1.75))]){
+                      head]){
         assert(p.x>8&&p.x<w-8);
         assert(p.y>20&&p.y<h-20);
       }
+      assert(v.eyeZ<6&&v.pitch<.56);
+      assert(feet.y-head.y>Math.min(w,h)*.10);
     }
   }
 });
@@ -54,7 +57,7 @@ test("the pass target uses the same projected position as its on-screen player",
   assert.equal(P.receiverAt(players,{camera:v},{x:6,y:6},bounds),null);
 });
 
-test("close rebounds keep the ball and passing options in the playable center",()=>{
+test("close rebounds keep the ball and controlled player clear of the HUD",()=>{
   for(const [w,h,header] of [[320,553,108],[393,760,112],[660,610,72]]){
     for(const x of [-16,0,16]){
       const b={x,y:8.5};
@@ -65,10 +68,8 @@ test("close rebounds keep the ball and passing options in the playable center",(
       const v=C.frame(w,h,b,close,goal,bar,header);
       const touch=C.project(v,b.x,b.y);
       assert(touch.y>h*.45&&touch.y<h*.74);
-      for(const player of close){
-        const body=C.project(v,player.x,player.y,1.9);
-        assert(body.x>10&&body.x<w-10&&body.y>header&&body.y<h*.90);
-      }
+      const body=C.project(v,close[0].x,close[0].y,1.9);
+      assert(body.x>10&&body.x<w-10&&body.y>header&&body.y<h*.90);
     }
   }
 });
@@ -84,4 +85,14 @@ test("orbit, pan and pinch keep the camera transform invertible",()=>{
   const q=C.project(side,ball.x,ball.y,1.12);
   const result=C.ground(side,q.x,q.y,1.12);
   assert(Math.hypot(result.x-ball.x,result.y-ball.y)<1e-8);
+});
+
+test("camera smoothing crosses the orbit seam along the shortest arc",()=>{
+  const start=C.change(fit(),{yaw:Math.PI-.07}),end=C.change(start,{yaw:-Math.PI+.09,x:9});
+  const mid=C.approach(start,end,1/60);
+  assert(Math.abs(mid.yaw)>3);
+  assert(mid.x>start.x&&mid.x<end.x);
+  let rig=mid;
+  for(let i=0;i<12;i++)rig=C.approach(rig,end,1/60);
+  assert.equal(rig,end);
 });

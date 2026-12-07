@@ -14,7 +14,7 @@ globalThis.StartelfMatchRender=(()=>{
   const grass=image("grass-hd.webp"),stands=image("stands.webp"),grandstand=image("grandstand-hd.webp");
   const balls=[image("ball.webp"),image("ball-winter.webp")];
   const loaded=img=>img.complete&&img.naturalWidth>0;
-  let atlas=null,layout=null;
+  let atlas=null,layout=null,fallbackLoad=null;
   const frames=new Map(),palettes=new Map(),textures=new Map();
   async function decodePage(file){
     const bitmap=image(file);
@@ -46,7 +46,6 @@ globalThis.StartelfMatchRender=(()=>{
     layout=data;atlas=pages;
     for(let i=1;i<data.pages.length;i++)pages[i]=await decodePage(data.pages[i]);
   }
-  loadAthletes().catch(()=>{});
   const rgb=color=>/^#[0-9a-f]{6}$/i.test(color)?[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)):[220,225,222];
   function palette(kit,p,mode){
     const dark=rgb(kit.primary).reduce((a,b)=>a+b,0)<255;
@@ -155,10 +154,6 @@ globalThis.StartelfMatchRender=(()=>{
 
   function field(c,s,env,w,h){
     const {view:v,weather,preset}=s,edge=v.rail;
-    if(GL.ground(c,s,grass)){
-      markings(c,v);
-      return;
-    }
     const tile=texture(preset);
     c.fillStyle="#446c32";c.fillRect(0,edge,w,h-edge);
     if(tile)turf(c,v,w,h,edge,tile,s.cameraInput?{...preset,body:0}:preset);
@@ -190,7 +185,6 @@ globalThis.StartelfMatchRender=(()=>{
       }
     }
     c.restore();
-    markings(c,v);
   }
 
   function projectionSegment(v,a,b){
@@ -378,9 +372,12 @@ globalThis.StartelfMatchRender=(()=>{
         if(above)line(c,above.x,above.y,q.x,q.y);
       }
     }
+    const extremes=[pos(-g-1,end,v,h+.7),pos(g+1,end,v,h+.7),pos(-g-1,end+2.1*rear,v),pos(g+1,end+2.1*rear,v)];
+    if(extremes.every(p=>p.depth<.4)||extremes.every(p=>p.depth>.4)&&
+      (extremes.every(p=>p.x<-28)||extremes.every(p=>p.x>v.width+28)||extremes.every(p=>p.y<-28)||extremes.every(p=>p.y>v.height+28)))return;
     const frontL=pos(-g,end,v),frontR=pos(g,end,v),backL=pos(-g+.86,end+1.9*rear+1,v),backR=pos(g+.86,end+1.9*rear+1,v);
     if([frontL,frontR,backL,backR].every(q=>q.depth>.5))polygon(c,[[frontL.x,frontL.y],[frontR.x,frontR.y],[backR.x,backR.y],[backL.x,backL.y]],"#071d2233");
-    const high=s.preset.body>=2;
+    const high=s.preset.body>=2&&(s.renderScale??1)>.80;
     c.beginPath();
     const columns=high?35:25,rows=high?15:11;
     mesh(rows,columns,(u,t)=>point(mix(-g,g,u),F.netDepth(t*h),t*h));
@@ -510,7 +507,7 @@ globalThis.StartelfMatchRender=(()=>{
   function shadows(c,s,players){
     const {view:v,weather,preset}=s;
     for(const p of players){
-      const q=pos(p.x,p.y,v),u=q.scale;
+      const q=p.screen,u=q.scale;
       if(q.depth<1)continue;
       const tip=pos(p.x+1.6+weather.dusk*1.42,p.y+2.6+weather.night*.72,v);
       if(preset.body>0&&tip.depth>.5){
@@ -591,7 +588,7 @@ globalThis.StartelfMatchRender=(()=>{
   }
 
   function dress3D(c,p,s,kit,marked,now){
-    const {view:v}=s,foot=pos(p.x,p.y,v),height=(p.height??177)/100,head=pos(p.x,p.y,v,height);
+    const {view:v}=s,foot=p.screen,height=(p.height??177)/100,head=pos(p.x,p.y,v,height);
     if(foot.depth<.55||head.depth<.55)return;
     p.figureHeight=Math.hypot(foot.x-head.x,foot.y-head.y);
     const toward=Math.cos(p.angle)*(v.camera.eyeX-p.x)+Math.sin(p.angle)*(v.camera.eyeY-p.y);
@@ -679,37 +676,54 @@ globalThis.StartelfMatchRender=(()=>{
       if(s.thunderPending&&time>=s.thunderPending){StartelfMatchAudio.play("thunder");s.thunderPending=0;}
     }
   }
-  function draw(c,s,w,h,now,geom,guides){
+  function mount(canvas){
+    const middle=document.createElement("canvas");
+    middle.className="pitch-layer pitch-scenery";
+    canvas.before(middle);
+    GL.mount(canvas,middle,()=>{fallbackLoad??=loadAthletes().catch(()=>{});});
+    return middle.getContext("2d");
+  }
+  function clear(c,w,h,pixelW,pixelH){
+    const {canvas}=c;
+    if(canvas.width!==pixelW||canvas.height!==pixelH){canvas.width=pixelW;canvas.height=pixelH;}
+    else {c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);}
+    c.setTransform(pixelW/w,0,0,pixelH/h,0,0);
+  }
+  function draw(c,mid,s,w,h,now,geom,guides){
     const v=s.view,env=s.environment;
-    const cacheKey=[loaded(grass),loaded(stands),loaded(grandstand)].join(":");
-    if(!s.pitchCache||s.pitchCache.key!==cacheKey||s.pitchCache.view!==v){
+    const ratio=Math.min(v.dpr,s.preset.body>=2?2.16:1.75);
+    clear(c,w,h,v.pixelW,v.pixelH);
+    clear(mid,w,h,Math.round(w*ratio),Math.round(h*ratio));
+    const gpu=GL.ground(s,grass);
+    if(!gpu&&(!s.pitchCache||s.pitchCache.view!==v||s.pitchCache.grass!==loaded(grass)||s.pitchCache.canvas.width!==v.pixelW)){
       const canvas=s.pitchCache?.canvas||document.createElement("canvas");
       canvas.width=v.pixelW;canvas.height=v.pixelH;
       const ctx=canvas.getContext("2d",{alpha:false});
       ctx.setTransform(v.pixelW/w,0,0,v.pixelH/h,0,0);
-      field(ctx,s,env,w,h);staticStands(ctx,s,env,w);
-      s.pitchCache={key:cacheKey,view:v,canvas};
+      field(ctx,s,env,w,h);
+      s.pitchCache={grass:loaded(grass),view:v,canvas};
     }
-    // A one-to-one copy preserves the exact pixel grid of lines and textures.
-    c.setTransform(1,0,0,1,0,0);
-    c.drawImage(s.pitchCache.canvas,0,0);
-    c.setTransform(v.pixelW/w,0,0,v.pixelH/h,0,0);
-    c.imageSmoothingQuality="high";
-    stadiumLive(c,s,env,w,now);
-    flags(c,s,now);
-    const roster=[...s.players,s.gk].sort((a,b)=>pos(b.x,b.y,v).depth-pos(a.x,a.y,v).depth);
-    shadows(c,s,roster);surfaceTraces(c,s,roster,now);
+    if(!gpu)mid.drawImage(s.pitchCache.canvas,0,0,w,h);
+    markings(mid,v);
+    staticStands(mid,s,env,w);
+    stadiumLive(mid,s,env,w,now);
+    flags(mid,s,now);
+    const roster=[...s.players,s.gk].filter(p=>{
+      const q=p.screen=pos(p.x,p.y,v);
+      return q.depth>.24&&q.x>-q.scale&&q.x<w+q.scale&&q.y>-q.scale&&q.y<h+q.scale*2.7;
+    }).sort((a,b)=>b.screen.depth-a.screen.depth);
+    shadows(mid,s,roster);surfaceTraces(mid,s,roster,now);
     const keeperKit=p=>p.keeper?s.kits[2]:p.team==="home"?s.kits[0]:s.kits[1];
     const goalBehind=v.camera.eyeY>=0;
-    if(goalBehind)goal(c,s,geom,now);
-    if(v.camera.y>57)goal(c,s,geom,now,geom.length);
-    if(!s.drag?.aim)guides?.(c,s);
+    if(goalBehind)goal(mid,s,geom,now);
+    if(v.camera.y>57)goal(mid,s,geom,now,geom.length);
+    if(!s.drag?.aim)guides?.(mid,s);
     for(const p of roster){
       const marked=p.id===0||p.id===s.passTarget||p.id===s.drag?.aim?.target||p.id===s.motion?.passTarget;
-      const q=pos(p.x,p.y,v);
-      if(marked&&q.depth>1)ring(c,q.x,q.y,clamp(q.scale*.45,4,13),now,p.id===0?"#d9ff55":"#80dcff",p.id===0,s.quiet);
+      const q=p.screen;
+      if(marked&&q.depth>1)ring(mid,q.x,q.y,clamp(q.scale*.45,4,18),now,p.id===0?"#d9ff55":"#80dcff",p.id===0,s.quiet);
     }
-    const volume=GL.figures(c,s,roster,now,pose,keeperKit);
+    const volume=GL.figures(s,roster,now,pose,keeperKit);
     s.renderer=volume?"WebGL":"Canvas";
     for(const p of roster){
       const marked=p.id===0||p.id===s.passTarget||p.id===s.drag?.aim?.target||p.id===s.motion?.passTarget;
@@ -725,5 +739,5 @@ globalThis.StartelfMatchRender=(()=>{
       glow(c,w*.50,h*.30,w*.62,"rgba(234,216,124,"+(.11*Math.sin(t*Math.PI))+")");
     }
   }
-  return {draw,pos,ready:()=>Boolean(atlas&&atlas.filter(Boolean).length===layout.pages.length)};
+  return {mount,draw,pos,ready:()=>GL.ready()||Boolean(atlas&&atlas.filter(Boolean).length===layout.pages.length)};
 })();

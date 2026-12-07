@@ -20,38 +20,44 @@ globalThis.StartelfMatchCamera=(()=>{
   }
 
   function frame(width,height,ball,players,goal,bar,inset=0){
-    const close=ball.y<29&&Math.abs(ball.x)<26;
-    const pitch=(close?.86:.77)+(height>width*1.14?.045:0);
-    const sin=Math.sin(pitch),cos=Math.cos(pitch);
-    // View the play diagonally from the near side and keep the goal ahead.
-    const yaw=(ball.x<-12?1:-1)*(close?.37:.25);
-    const side=Math.sin(yaw),forward=Math.cos(yaw);
-    const y=clamp(ball.y+2,7,82),x=ball.x*.74;
-    const teammates=players.filter(p=>p.team!=="away").sort((a,b)=>
-      (a.id===0?-100:Math.hypot(a.x-ball.x,a.y-ball.y))-(b.id===0?-100:Math.hypot(b.x-ball.x,b.y-ball.y)));
-    const nearby=players.filter(p=>p.team==="away"&&Math.hypot(p.x-ball.x,p.y-ball.y)<9);
-    const subjects=[...teammates.slice(0,5),...nearby];
-    const distance=Math.max((close?9.5:18)+y*.53,...subjects.map(p=>9+((p.y-y)*forward-(p.x-x)*side)*cos));
-    const v=orbit({x,y,distance,pitch,yaw,focal:1,cx:0,cy:0});
-    const goalPoints=[{x:-goal,y:0,z:bar},{x:goal,y:0,z:bar},{x:0,y:0,z:0}];
-    const points=[...goalPoints,...subjects.flatMap(p=>[{x:p.x,y:p.y,z:1.9},p]),ball];
-    const projected=points.map(p=>project(v,p.x,p.y,p.z||0));
-    const minX=Math.min(...projected.map(p=>p.x)),maxX=Math.max(...projected.map(p=>p.x));
-    const minY=Math.min(...projected.map(p=>p.y)),maxY=Math.max(...projected.map(p=>p.y));
-    const margin=clamp(width*.06,15,28);
-    const top=Math.max(inset+12,height*.18),floor=height*.88;
-    const groundBall=project(v,ball.x,ball.y).y;
-    const roomBelowBall=close?(floor-height*.48)/Math.max(.075,maxY-groundBall):Infinity;
-    v.focal=Math.max(1,Math.min(width*1.95,height*1.45,(width-2*margin)/Math.max(.09,maxX-minX),
-      (floor-top)/Math.max(.13,maxY-minY),roomBelowBall));
-
-    // Compose around the ball, subject to keeping the goal and passing options in view.
-    const atBall=project(v,ball.x,ball.y);
-    const centerX=(minX+maxX)*v.focal*.5;
-    v.cx=clamp(width*.50-(atBall.x*.38+centerX*.62),margin-minX*v.focal,width-margin-maxX*v.focal);
-    const ballAnchor=height*(close?.59:.65);
-    const sceneAnchor=(top+floor-(minY+maxY)*v.focal)*.5;
-    v.cy=clamp((ballAnchor-atBall.y)*.86+sceneAnchor*.14,top-minY*v.focal,floor-maxY*v.focal);
+    const portrait=height>width,corner=ball.y<3&&Math.abs(ball.x)>27;
+    const long=ball.y>37,close=ball.y<13&&!corner;
+    const pitch=portrait?(long?.52:.47):.54;
+    const nearby=players.filter(p=>p.team!=="away"&&p.id!==0&&p.y<ball.y-1&&
+      Math.hypot(p.x-ball.x,p.y-ball.y)<26);
+    const option=nearby.reduce((best,p)=>!best||Math.hypot(p.x-ball.x,p.y-ball.y)<
+      Math.hypot(best.x-ball.x,best.y-ball.y)?p:best,null);
+    const aim=long&&option?{x:option.x*.65,y:option.y*.36}:corner?{x:0,y:8}: {x:0,y:0};
+    const yaw=Math.atan2(aim.x-ball.x,Math.max(-8,ball.y-aim.y))*.92+(ball.x<0?.075:-.075);
+    const distance=close?8.2:long?10.7:corner?10:9.6;
+    let focal=Math.min(width*(portrait?1.38:1.12),height*1.38);
+    const v=orbit({x:ball.x,y:ball.y,distance,pitch,yaw,focal:1,cx:0,cy:0});
+    const margin=clamp(width*.055,14,30),top=Math.max(inset+18,height*.19);
+    let anchorX=width*(corner?(ball.x>0?.56:.44):.50);
+    const anchorY=height*(long?.71:.73);
+    const origin=project(v,ball.x,ball.y,ball.z||0);
+    const subjects=[{x:-goal,y:0,z:bar},{x:goal,y:0,z:bar},{x:0,y:0,z:0}];
+    if(corner)subjects.push({x:0,y:8,z:1.8});
+    for(const p of subjects){
+      const q=project(v,p.x,p.y,p.z);
+      if(q.depth<1)continue;
+      const dx=q.x-origin.x,dy=q.y-origin.y;
+      focal=Math.min(focal,
+        dx<-.001?(anchorX-margin)/-dx:dx>.001?(width-margin-anchorX)/dx:Infinity,
+        dy<-.001?(anchorY-top)/-dy:dy>.001?(height*.94-anchorY)/dy:Infinity);
+    }
+    if(option&&!corner){
+      const target=project(v,option.x,option.y,1.1);
+      if(target.depth>3){
+        const x=anchorX+(target.x-origin.x)*focal;
+        const goalSpan=subjects.slice(0,2).map(p=>project(v,p.x,p.y,p.z).x*focal);
+        const shift=clamp(clamp(x,margin+10,width-margin-10)-x,-width*.13,width*.13);
+        anchorX=clamp(anchorX+shift,margin-Math.min(...goalSpan),width-margin-Math.max(...goalSpan));
+      }
+    }
+    v.focal=focal;
+    v.cx=anchorX-origin.x*v.focal;
+    v.cy=anchorY-origin.y*v.focal;
     return v;
   }
 
@@ -63,7 +69,7 @@ globalThis.StartelfMatchCamera=(()=>{
 
   function change(rig,options){
     return orbit({...rig,...options,x:clamp(options.x??rig.x,-39,39),y:clamp(options.y??rig.y,-5,108),
-      pitch:clamp(options.pitch??rig.pitch,.39,1.34),distance:clamp(options.distance??rig.distance,4.2,110)});
+      pitch:clamp(options.pitch??rig.pitch,.29,1.34),distance:clamp(options.distance??rig.distance,4.2,110)});
   }
 
   function pan(rig,from,to){
@@ -79,6 +85,16 @@ globalThis.StartelfMatchCamera=(()=>{
     return before&&after?change(next,{x:next.x+before.x-after.x,y:next.y+before.y-after.y}):next;
   }
 
+  function approach(rig,target,dt){
+    const yaw=Math.atan2(Math.sin(target.yaw-rig.yaw),Math.cos(target.yaw-rig.yaw));
+    if(Math.abs(yaw)<.002&&Math.abs(target.pitch-rig.pitch)<.002&&Math.abs(target.x-rig.x)+
+      Math.abs(target.y-rig.y)+Math.abs(target.distance-rig.distance)<.055)return target;
+    const blend=1-Math.exp(-dt*78);
+    return change(rig,{yaw:rig.yaw+yaw*blend,pitch:rig.pitch+(target.pitch-rig.pitch)*blend,
+      x:rig.x+(target.x-rig.x)*blend,y:rig.y+(target.y-rig.y)*blend,
+      distance:rig.distance+(target.distance-rig.distance)*blend});
+  }
+
   function goalPoint(v,x,y){
     const up=(v.cy-y)/v.focal,right=(x-v.cx)/v.focal;
     const toward=v.cos+up*v.sin,dy=-toward*v.forward+right*v.side;
@@ -87,5 +103,5 @@ globalThis.StartelfMatchCamera=(()=>{
     if(radius<=0)return null;
     return {x:v.eyeX+(toward*v.side+right*v.forward)*radius,z:v.eyeZ+(-v.sin+up*v.cos)*radius};
   }
-  return {project,ground,frame,goalPoint,change,pan,zoom};
+  return {project,ground,frame,goalPoint,change,pan,zoom,approach};
 })();

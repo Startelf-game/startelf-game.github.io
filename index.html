@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="de" data-startelf-build="4.0.0">
+<html lang="de" data-startelf-build="4.1.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1723">
-<link rel="stylesheet" href="./career-life.css?v=4.0.0">
-<link rel="stylesheet" href="./career-inbox.css?v=4.0.0">
+<link rel="stylesheet" href="./career-life.css?v=4.1.0">
+<link rel="stylesheet" href="./career-inbox.css?v=4.1.0">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/startelf-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -158,8 +158,8 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   background-size:5px 5px;background-repeat:no-repeat;
 }
 </style>
-<link rel="stylesheet" href="./career-shell.css?v=4.0.0">
-<link rel="stylesheet" href="./match-hd.css?v=4.0.0">
+<link rel="stylesheet" href="./career-shell.css?v=4.1.0">
+<link rel="stylesheet" href="./match-hd.css?v=4.1.0">
 </head>
 <body>
 <div class="shell">
@@ -179,25 +179,25 @@ img.competition-trophy.champion-cup{width:min(190px,55vw);height:min(185px,24dvh
   <button type="button" id="update-later" class="wide">Später</button>
  </section>
 </div>
-<script src="world-data.js?v=4.0.0"></script>
-<script src="world-data-extra.js?v=4.0.0"></script>
-<script src="rating-data.js?v=4.0.0"></script>
-<script src="football-sim.js?v=4.0.0"></script>
-<script src="performance-rating.js?v=4.0.0"></script>
-<script src="football-scenes.js?v=4.0.0"></script>
-<script src="career-people.js?v=4.0.0"></script>
-<script src="world-engine.js?v=4.0.0"></script>
-<script src="competitions.js?v=4.0.0"></script>
-<script src="career-storage.js?v=4.0.0"></script>
-<script src="match-environment.js?v=4.0.0"></script>
-<script src="match-camera.js?v=4.0.0"></script>
-<script src="match-physics.js?v=4.0.0"></script>
-<script src="match-pass.js?v=4.0.0"></script>
-<script src="match-gesture.js?v=4.0.0"></script>
-<script src="match-input.js?v=4.0.0"></script>
-<script src="match-3d.js?v=4.0.0"></script>
-<script src="match-audio.js?v=4.0.0"></script>
-<script src="match-render.js?v=4.0.0"></script>
+<script src="world-data.js?v=4.1.0"></script>
+<script src="world-data-extra.js?v=4.1.0"></script>
+<script src="rating-data.js?v=4.1.0"></script>
+<script src="football-sim.js?v=4.1.0"></script>
+<script src="performance-rating.js?v=4.1.0"></script>
+<script src="football-scenes.js?v=4.1.0"></script>
+<script src="career-people.js?v=4.1.0"></script>
+<script src="world-engine.js?v=4.1.0"></script>
+<script src="competitions.js?v=4.1.0"></script>
+<script src="career-storage.js?v=4.1.0"></script>
+<script src="match-environment.js?v=4.1.0"></script>
+<script src="match-camera.js?v=4.1.0"></script>
+<script src="match-physics.js?v=4.1.0"></script>
+<script src="match-pass.js?v=4.1.0"></script>
+<script src="match-gesture.js?v=4.1.0"></script>
+<script src="match-input.js?v=4.1.0"></script>
+<script src="match-3d.js?v=4.1.0"></script>
+<script src="match-audio.js?v=4.1.0"></script>
+<script src="match-render.js?v=4.1.0"></script>
 <script>
 'use strict';
 const KEY = 'startelf-career-v1';
@@ -640,22 +640,22 @@ function updateControls(){
  const target=s.passTarget===null?null:s.players.find(p=>p.id===s.passTarget);
  if(hint){
   hint.hidden=!!s.drag?.aim||!!target&&canAim(s);
-  hint.textContent=canAim(s)?"Am Ball wischen · Freie Fläche zum Umsehen":s.comment||"";
+  hint.textContent=canAim(s)?"Ball zum Ziel wischen":s.comment||"";
  }
  if(selection){
   selection.hidden=!target||!canAim(s)||!!s.drag?.aim;
   selection.textContent=target?"Passziel · "+target.name:"";
  }
 }
-let stopPitch=null,autoPitchReduced=false;
+let stopPitch=null;
 function mountPitch(canvas){
  stopPitch?.();
  const m=state.match,key=`${m.seed}:${m.index}`;
  if(!activeScene||activeScene.key!==key)activeScene=generateScene(m);
  const s=activeScene;mountedCanvas=canvas;
- const ctx=canvas.getContext("2d",{alpha:false});
+ const ctx=canvas.getContext("2d"),middle=StartelfMatchRender.mount(canvas);
  const config=StartelfMatchEnvironment.read();
- let preset=StartelfMatchEnvironment.quality(config.quality==="auto"&&autoPitchReduced?"low":config.quality);
+ const preset=StartelfMatchEnvironment.quality(config.quality);
  s.quiet=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  s.preset=preset;s.environment=ensureMatchEnvironment(m);s.weather=matchConditions(m);
  const ownAtHome=typeof m.fixture?.home==="number"?m.fixture.home===m.club:!m.fixture?.home||m.fixture.home===m.ownSide;
@@ -664,18 +664,20 @@ function mountPitch(canvas){
  const hud=document.querySelector(".match-hud");
  const loading=document.querySelector("#scene-loading"),power=document.querySelector("#match-power");
  const powerLabel=power.querySelector("b"),powerValue=power.querySelector("span");
- let cssW,cssH,measuredInset,last=performance.now(),lastDraw=0,acc=0,measure=true,wait=0,qualityAt=last,draws=0,slowWindows=0;
- let detachInput=()=>{};
+ let cssW,cssH,measuredInset,last=performance.now(),lastDraw=0,acc=0,measure=true,wait=0;
+ let frameSpan=0,frameCount=0,drawCost=0;
+ let input;
  const debug=document.querySelector("#match-debug");
  const observer=new ResizeObserver(()=>{measure=true;});
  observer.observe(canvas);observer.observe(hud);
- stopPitch=()=>{observer.disconnect();detachInput();stopPitch=null;};
+ s.renderScale=1;
+ stopPitch=()=>{observer.disconnect();input?.dispose();stopPitch=null;};
  function updateView(){
   const camera=s.camera,v=s.view;
   if(v.camera===camera)return;
   const C=StartelfMatchCamera,goal=C.project(camera,0,0),meter=C.project(camera,0,1);
-  const bar=C.project(camera,0,0,GH);
-  const rail=clamp(bar.depth>0?bar.y-18:cssH*.12,measuredInset+1,Math.max(measuredInset+2,cssH*.22));
+  const horizon=camera.cy-camera.focal*camera.sin/camera.cos;
+  const rail=clamp(horizon+13,measuredInset+13,Math.max(measuredInset+16,cssH*.70));
   s.view={...v,camera,rail,scale:goal.scale,scaleY:meter.y-goal.y,oy:clamp(goal.y,rail,cssH)};
  }
  function resize(){
@@ -689,37 +691,55 @@ function mountPitch(canvas){
   const pw=Math.max(1,Math.round(cssW*dpr)),ph=Math.max(1,Math.round(cssH*dpr));
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;s.pitchCache=null;}
   const C=StartelfMatchCamera;
-  if(!s.camera)s.camera=C.frame(cssW,cssH,s.b,s.players,GW,GH,inset);
-  else if(oldWidth&&oldHeight)s.camera=C.change(s.camera,{focal:s.camera.focal*width/oldWidth,
-    cx:s.camera.cx*width/oldWidth,cy:s.camera.cy*height/oldHeight});
+  if(!s.camera){s.camera=C.frame(cssW,cssH,s.b,s.players,GW,GH,inset);s.cameraTarget=null;}
+  else if(oldWidth&&oldHeight&&(width!==oldWidth||height!==oldHeight)){
+   const resized=rig=>C.change(rig,{focal:rig.focal*width/oldWidth,cx:rig.cx*width/oldWidth,cy:rig.cy*height/oldHeight});
+   s.camera=resized(s.camera);if(s.cameraTarget)s.cameraTarget=resized(s.cameraTarget);
+  }
   s.view={width:cssW,height:cssH,dpr,pixelW:pw,pixelH:ph};
   updateView();
  }
+ let powerText="",powerPercent=-1;
  function syncDrag(){
   const aim=s.drag?.aim;
   power.hidden=!aim;
   if(aim){
    const label=aim.action==="shot"?(aim.profile==="chip"?"Lupfer":"Schuss"):aim.action==="dribble"?"Dribbling":
       aim.profile==="cross"?"Flanke":aim.profile==="through"?"Steilpass":aim.profile==="lob"?"Bogenpass":"Pass";
-   powerLabel.textContent=aim.action!=="dribble"&&Math.abs(aim.curve)>.12?label+" mit Effet":label;
-   powerValue.textContent=Math.round(aim.p*100)+" %";
-   power.style.setProperty("--power",aim.p);
+   const nextText=aim.action!=="dribble"&&Math.abs(aim.curve)>.12?label+" mit Effet":label,nextPercent=Math.round(aim.p*100);
+   if(nextText!==powerText){powerText=nextText;powerLabel.textContent=powerText;}
+   if(nextPercent!==powerPercent){
+    powerPercent=nextPercent;powerValue.textContent=powerPercent+" %";
+    power.style.setProperty("--power",powerPercent/100);
+   }
   }
   updateControls();
  }
- detachInput=StartelfMatchInput.attach(canvas,s,{canAim:()=>canAim(s),canPass:()=>canPass(s),shoot:aim=>executeAim(s,aim),feedback:syncDrag});
+ input=StartelfMatchInput.attach(canvas,s,{canAim:()=>canAim(s),canPass:()=>canPass(s),shoot:aim=>executeAim(s,aim),feedback:syncDrag});
  function follow(dt,now){
+  const C=StartelfMatchCamera;
+  if(s.cameraTarget&&!s.drag){
+   s.camera=C.approach(s.camera,s.cameraTarget,dt);
+   if(s.camera===s.cameraTarget)s.cameraTarget=null;
+   return;
+  }
   if(s.cameraInput||s.drag||now<(s.manualCameraUntil||0))return;
   if(!s.motion&&!s.ending)return;
-  const C=StartelfMatchCamera,b=s.b,v=s.camera,q=C.project(v,b.x,b.y,b.z+BR);
-  const loose=q.depth<1||q.x<cssW*.17||q.x>cssW*.83||q.y<measuredInset+16||q.y>cssH*.77;
-  if(!loose&&s.motion?.type!=="think")return;
-  const track=clamp(dt*(s.quiet?2.8:5.7),0,.31),x=clamp(b.x,-36,36),y=clamp(b.y+1.3,0,L);
-  if(Math.abs(x-v.x)+Math.abs(y-v.y)>.15)s.camera=C.change(v,{x:v.x+(x-v.x)*track,y:v.y+(y-v.y)*track});
+  const b=s.b,v=s.camera,q=C.project(v,b.x,b.y,b.z+BR);
+  const top=Math.max(measuredInset+19,cssH*.25),bottom=cssH*.81;
+  const x=clamp(q.x,cssW*.19,cssW*.81),y=clamp(q.y,top,bottom);
+  if(q.depth>=1&&Math.abs(x-q.x)+Math.abs(y-q.y)<.8)return;
+  const blend=1-Math.exp(-dt*(s.quiet?4:8));
+  if(q.depth>=1){
+   s.camera=C.pan(v,q,{x:q.x+(x-q.x)*blend,y:q.y+(y-q.y)*blend});
+  }else{
+   const target=C.frame(cssW,cssH,b,s.players,GW,GH,measuredInset);
+   s.camera=C.approach(v,{...target,focal:v.focal,cx:v.cx,cy:v.cy},dt*.095);
+  }
  }
  canvas.addEventListener("keydown",e=>{
   if(!canAim(s)||s.drag)return;
-  if(e.key==="Escape"){s.passTarget=null;s.camera=StartelfMatchCamera.frame(cssW,cssH,s.b,s.players,GW,GH,measuredInset);updateControls();return;}
+  if(e.key==="Escape"){s.passTarget=null;s.cameraTarget=null;s.camera=StartelfMatchCamera.frame(cssW,cssH,s.b,s.players,GW,GH,measuredInset);updateControls();return;}
   if(canPass(s)&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){
    e.preventDefault();const teammates=s.players.filter(p=>p.team==="home"&&p.id!==0);
    if(teammates.length){
@@ -738,30 +758,31 @@ function mountPitch(canvas){
     distance:dist(point,s.b),profile:corner?"cross":"ground",height:corner?1.1:target?.id==null?.57:.14});
  });
  function loop(now){
-  if(mountedCanvas!==canvas||state.match?.phase!=="scene"){observer.disconnect();detachInput();return;}
+  if(mountedCanvas!==canvas||state.match?.phase!=="scene"){observer.disconnect();input.dispose();return;}
   if(measure&&!s.drag)resize();
   const elapsed=(now-last)/1000;last=now;
   const delta=Math.min(.155,elapsed);
-  if(elapsed>.25){qualityAt=now;draws=slowWindows=0;}
   s.visualClock=(s.visualClock||0)+delta;wait+=delta;
   if(loading&&!loading.hidden&&(StartelfMatchRender.ready()||wait>4))loading.hidden=true;
   acc+=delta;
-  while(acc>=1/120){stepScene(s,1/120);acc-=1/120;if(state.match?.phase!=="scene"){observer.disconnect();detachInput();return;}}
+  while(acc>=1/120){stepScene(s,1/120);acc-=1/120;if(mountedCanvas!==canvas||state.match?.phase!=="scene"){observer.disconnect();input.dispose();return;}}
   follow(delta,now);
   if(now-lastDraw>=1000/preset.fps-1){
+   const started=performance.now();
    updateView();
-   StartelfMatchRender.draw(ctx,s,cssW,cssH,s.visualClock,Field,drawMatchGuides);
+   input.refreshAim();
+   StartelfMatchRender.draw(ctx,middle,s,cssW,cssH,s.visualClock,Field,drawMatchGuides);
    if(debug)updateMatchDebug(debug,s);
+   const span=now-lastDraw;
+   if(lastDraw&&span<650){frameSpan+=span;drawCost+=performance.now()-started;frameCount++;}
    lastDraw=now;
-   draws++;
-  }
-  if(config.quality==="auto"&&preset.fps===60&&now-qualityAt>=2600){
-   const fps=1000*draws/(now-qualityAt);
-   slowWindows=fps<41?slowWindows+1:0;qualityAt=now;draws=0;
-   if(slowWindows>=2&&!s.drag){
-    autoPitchReduced=true;
-    preset=StartelfMatchEnvironment.quality("low");
-    s.preset=preset;s.pitchCache=null;s.particles=null;measure=true;
+   if(frameSpan>1450&&!s.drag){
+    const budget=1000/preset.fps;
+    const slow=frameSpan/frameCount>budget*1.17||drawCost/frameCount>budget*.74;
+    const fast=frameSpan/frameCount<budget*1.04&&drawCost/frameCount<budget*.48;
+    if(slow)s.renderScale=Math.max(.70,s.renderScale-.10);
+    else if(fast&&!s.cameraInput)s.renderScale=Math.min(1,s.renderScale+.06);
+    frameSpan=frameCount=drawCost=0;
    }
   }
   if(s.visualClock>(s.nextChant??9)){
@@ -872,7 +893,7 @@ function kick(s,id,aim){
  const {ux,uy,p,action,target,profile}=aim;
  player.angle=Math.atan2(uy,ux);
  const skill=id===0?state.match?.performanceBefore?.attributes?.reaction:undefined;
- const duration=(action==="shot"?.104-.039*p:.079-.016*p)*(skill==null?1:1.08-skill*.0012);
+ const duration=aim.header?.054:(action==="shot"?.063-.029*p:.048-.016*p)*(skill==null?1:1.06-skill*.001);
  const receiver=s.players.find(other=>other.id===target);
  const pose=aim.header?"header":profile==="cross"||profile==="lob"?"cross":profile==="chip"?"chip":action==="pass"?"pass":"kick";
  s.comment=action==="shot"?"Schuss":receiver?"Pass zu "+receiver.name:"Pass";
@@ -899,7 +920,7 @@ function releaseKick(s,id,aim){
  }
  const skill=clamp(mainSkill-(id===0?(100-(state.match?.physical?.decision??64))*.016+(state.match?.life?.pressure||0)*.23-(state.life?.experience||0)*.25:0),1,99);
  const speed=MatchBall.speedFor(aim,dynamic,player.form,id===0?state.energy:84,id===0&&!!state.life?.injury);
- const angle=Math.atan2(uy,ux)+(s.random()-.5)*(100-skill)*.00096;
+ const angle=Math.atan2(uy,ux)+(s.random()-.5)*(100-skill)*.00069;
  const velocity=MatchBall.launch({...aim,ux:Math.cos(angle),uy:Math.sin(angle)},speed,dynamic,aim.header?b.z:0);
  Object.assign(b,velocity);
  s.lastLaunch={aim:{...aim},speed,loft:Math.atan2(b.vz,Math.hypot(b.vx,b.vy)),spin:b.spin};
@@ -1286,13 +1307,20 @@ function drawMatchGuides(c,s){
    c.quadraticCurveTo(p.x,p.y,(p.x+next.x)*.5,(p.y+next.y)*.5);
   }
   c.lineTo(tip.x,tip.y);
-  const color=aim.action==="pass"?"#87ecff":"#dcff58",head=8+4*aim.p;
+  const color=aim.action==="pass"?"#87ecff":"#dcff58",head=6+3*aim.p;
   c.lineCap="round";c.lineJoin="round";
-  c.strokeStyle="#07161bd9";c.lineWidth=5.8;c.stroke();
-  c.strokeStyle=color;c.lineWidth=2.1+aim.p;c.stroke();
+  c.strokeStyle="#07161bc9";c.lineWidth=4.2;c.stroke();
+  c.strokeStyle=color;c.lineWidth=1.55+aim.p*.9;c.stroke();
   c.fillStyle=color;c.beginPath();c.moveTo(tip.x,tip.y);
   c.lineTo(tip.x-head*Math.cos(angle-.48),tip.y-head*Math.sin(angle-.48));
   c.lineTo(tip.x-head*Math.cos(angle+.48),tip.y-head*Math.sin(angle+.48));c.closePath();c.fill();
+  if(aim.action==="shot"&&aim.uy<-.04){
+   const x=s.b.x-s.b.y*aim.ux/aim.uy,y=aim.height??BR,q=pos(x,0,y);
+   if(q.depth>.5&&q.x>4&&q.x<s.view.width-4&&q.y>8&&q.y<s.view.height-8&&Math.hypot(q.x-tip.x,q.y-tip.y)>13){
+    c.beginPath();c.arc(q.x,q.y,5,0,Math.PI*2);c.strokeStyle="#14221e";c.lineWidth=3.1;c.stroke();
+    c.strokeStyle=Math.abs(x)>GW||y>GH?"#ffcd97":color;c.lineWidth=1.25;c.stroke();
+   }
+  }
  }
  c.restore();
 }
@@ -1365,18 +1393,18 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='club-select'&&!state.matches&&!state.match){state.club=Number(e.target.value);save();render();}});
 </script>
-<script src="trophy-data.js?v=4.0.0"></script>
-<script src="award-art.js?v=4.0.0"></script>
-<script src="career-life-data.js?v=4.0.0"></script>
-<script src="career-inbox.js?v=4.0.0"></script>
-<script src="career-staff.js?v=4.0.0"></script>
-<script src="career-finance.js?v=4.0.0"></script>
-<script src="career-awards.js?v=4.0.0"></script>
-<script src="career-life.js?v=4.0.0"></script>
-<script src="career-life-ui.js?v=4.0.0"></script>
+<script src="trophy-data.js?v=4.1.0"></script>
+<script src="award-art.js?v=4.1.0"></script>
+<script src="career-life-data.js?v=4.1.0"></script>
+<script src="career-inbox.js?v=4.1.0"></script>
+<script src="career-staff.js?v=4.1.0"></script>
+<script src="career-finance.js?v=4.1.0"></script>
+<script src="career-awards.js?v=4.1.0"></script>
+<script src="career-life.js?v=4.1.0"></script>
+<script src="career-life-ui.js?v=4.1.0"></script>
 <dialog id="startelf-inbox-dialog" class="inbox-dialog" aria-label="Posteingang"></dialog>
-<script src="career-inbox-ui.js?v=4.0.0"></script>
-<script src="career-v2.js?v=4.0.0"></script>
-<script src="pwa-update.js?v=4.0.0"></script>
+<script src="career-inbox-ui.js?v=4.1.0"></script>
+<script src="career-v2.js?v=4.1.0"></script>
+<script src="pwa-update.js?v=4.1.0"></script>
 </body>
 </html>

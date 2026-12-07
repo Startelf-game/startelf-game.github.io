@@ -1,9 +1,9 @@
 {
-  "version": "4.0.0",
-  "name": "Freie Kamera, 3D-Spieler und neue Ballphysik",
+  "version": "4.1.0",
+  "name": "Nähere Schlüsselszenen und schnellere Ballaktionen",
   "notes": [
-    "Wische auf freier Fläche, um die Kamera zu bewegen. Zwei Finger verschieben, drehen und zoomen die Ansicht. Mit der Maus drehen Rechtszug und Mausrad die Kamera beziehungsweise ändern den Zoom.",
-    "Schnelle Wischbewegungen und schnelle Endbewegungen ergeben deutlich härtere Schüsse. Die Maschen des Tors reagieren auf den Ballkontakt.",
-    "Ziele in verschiedene Höhen des Tors oder spiele den Ball als Flanke. Spieler, Ball, Tor und Spielfeld teilen sich eine realistische Skalierung."
+    "Schlüsselszenen starten näher am Ball und aus einer tieferen Perspektive.",
+    "Rasen und Spieler werden direkt in getrennten WebGL-Ebenen gezeichnet. Trikots, Licht und Rasentexturen sind feiner, schnelle Kamerabewegungen laufen weicher.",
+    "Schüsse und Pässe starten früher nach dem Loslassen. Eine Zielmarkierung zeigt bei kurzen Wischern, wohin der Schuss zielt."
   ]
 }
